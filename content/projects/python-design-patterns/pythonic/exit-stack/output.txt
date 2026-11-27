@@ -1,0 +1,11 @@
+=== normal batch ===
+boot db
+boot worker
+running: ['sbx:db', 'sbx:worker']
+cleanup worker
+cleanup db
+=== failing mid-batch ===
+boot db
+boot bad-node
+cleanup db
+caught -> failed: bad-node

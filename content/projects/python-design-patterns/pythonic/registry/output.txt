@@ -1,0 +1,4 @@
+Registered: ['exact', 'non_empty']
+exact -> 1.0
+non_empty -> 0.5
+same func: True, direct=1.0

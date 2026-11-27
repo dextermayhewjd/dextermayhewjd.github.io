@@ -75,6 +75,19 @@ hideMeta: true
 | [模板方法 · Template Method](behavioral/template-method/) | 固定处理步骤，把可变化的步骤留给调用方。 |
 | [访问者 · Visitor](behavioral/visitor/) | 针对一组对象类型增加新的操作。 |
 
+## GoF 之外：Python 工程高频补充
+
+### [Python 工程高频补充 · 4 种](pythonic/)
+
+现代 Python 框架里高频出现、但经典 22 种 GoF 未直接覆盖的扩展、资源生命周期与边界隔离模式。
+
+| 模式 | 解决的问题 |
+| --- | --- |
+| [注册表 · Registry](pythonic/registry/) | 用装饰器登记实现、按名称查找调用，新增扩展时不必回头修改中心分支。 |
+| [上下文与动态资源栈 · Context Manager & ExitStack](pythonic/exit-stack/) | 把准备与清理绑定到作用域；资源数量在运行期决定时，用 ExitStack 按逆序安全收尾。 |
+| [协议与惰性属性 · Protocol & cached_property](pythonic/protocol-cached-property/) | 用 Protocol 在不强迫继承的前提下约束接口，用 cached_property 零样板缓存首次计算结果。 |
+| [边界隔离与重试 · Fake Adapter & Retry](pythonic/fake-adapter-retry/) | 用内存 Fake 实现隔离慢速不稳定的外部服务，并只对瞬时错误执行有界重试。 |
+
 ## 资料来源
 
 示例来自 [back_to_design_pattern](https://github.com/dextermayhewjd/back_to_design_pattern/tree/42e623b8f6d94ec44884f45131e7f15570009577)，保留原项目的 [MIT 许可](license.txt)。本站增加中文问题索引、观察点和使用边界。

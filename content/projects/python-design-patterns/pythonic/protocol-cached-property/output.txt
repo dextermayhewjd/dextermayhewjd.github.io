@@ -1,0 +1,5 @@
+created sample
+computing token_count...
+first read: 4
+second read: 4
+cached in __dict__: True

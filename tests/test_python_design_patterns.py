@@ -21,6 +21,9 @@ PATTERNS = {
         "state strategy template-method visitor"
     ).split(),
 }
+SUPPLEMENT_PATTERNS = (
+    "registry exit-stack protocol-cached-property fake-adapter-retry".split()
+)
 
 
 class Page(HTMLParser):
@@ -161,6 +164,34 @@ class PythonDesignPatterns(unittest.TestCase):
             with self.subTest(disclosure=key):
                 self.assertIn(key, page.disclosures)
                 self.assertNotIn("open", page.disclosures[key])
+
+    def test_pythonic_supplement_pages_execute_and_match_output(self):
+        overview = self.page(BASE)
+        pythonic_url = f"{BASE}pythonic/"
+        self.assertIn(pythonic_url, overview.links)
+        pythonic_page = self.page(pythonic_url)
+        source_root = ROOT / "content/projects/python-design-patterns/pythonic"
+        for slug in SUPPLEMENT_PATTERNS:
+            with self.subTest(pattern=slug):
+                self.assertIn(f"{pythonic_url}{slug}/", pythonic_page.links)
+                page = self.page(f"{pythonic_url}{slug}/")
+                self.assertGreaterEqual(len(page.visible_examples), 2)
+                code = page.visible_examples[0]
+                self.assertEqual(
+                    code.strip(),
+                    (source_root / slug / "example.py").read_text().strip(),
+                )
+                result = subprocess.run(
+                    [sys.executable, "-I", "-c", code], cwd=self.temp.name,
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                expected_out = page.visible_examples[1].strip()
+                self.assertEqual(result.stdout.strip(), expected_out)
+                self.assertEqual(
+                    expected_out,
+                    (source_root / slug / "output.txt").read_text().strip(),
+                )
 
 
 if __name__ == "__main__":
