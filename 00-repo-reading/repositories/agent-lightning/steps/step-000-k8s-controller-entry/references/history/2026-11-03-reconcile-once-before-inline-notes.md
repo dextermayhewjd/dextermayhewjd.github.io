@@ -81,7 +81,7 @@ Kubernetes Job 数据节选（这里以 JSON 展示 `.raw` 中的字段）：
 }
 ```
 
-**`job_status` 就是第二份数据的 `status` 子对象。** `conditions` 与 `succeeded/failed` 同属这个子对象：前者是 Job 条件列表，后者是成功/失败的 Pod 计数。不是先读一份状态，再向 Kubernetes 请求另一份状态。通用字段含义集中在 [Kubernetes Job status](../../../../../kubernetes/03-workloads/job-status.md)。
+**`job_status` 就是第二份数据的 `status` 子对象。** `conditions` 与 `succeeded/failed` 同属这个子对象：前者是 Job 条件列表，后者是成功/失败的 Pod 计数。不是先读一份状态，再向 Kubernetes 请求另一份状态。通用字段含义集中在 [Kubernetes Job status](../../../../../kubernetes/legacy/03-workloads/job-status.md)。
 
 本例的数据交接：
 
@@ -269,7 +269,7 @@ elif state is None and job_status.get("failed", 0) > 0:
 
 通用 Kubernetes Job 可能要求多个 Pod 成功，也可能容许失败后重试。当前项目 `build_job_spec:72–77` 设置了 `backoffLimit=0` 与 `restartPolicy="Never"`，这是失败兜底的项目上下文；该函数内部仍未独立阅读。模板中的完成数量及其他策略不在这里被统一改写，不能把兜底推广到任意模板。
 
-Kubernetes 文档也区分完成计数与终态条件的发布时机；例如 v1.31 及以后，终态条件等待该 Job 的所有 Pod 终止。这里只核对字段语义，没有复现一次真实集群时序。见 [Job 状态基础](../../../../../kubernetes/03-workloads/job-status.md)。
+Kubernetes 文档也区分完成计数与终态条件的发布时机；例如 v1.31 及以后，终态条件等待该 Job 的所有 Pod 终止。这里只核对字段语义，没有复现一次真实集群时序。见 [Job 状态基础](../../../../../kubernetes/legacy/03-workloads/job-status.md)。
 
 </details>
 

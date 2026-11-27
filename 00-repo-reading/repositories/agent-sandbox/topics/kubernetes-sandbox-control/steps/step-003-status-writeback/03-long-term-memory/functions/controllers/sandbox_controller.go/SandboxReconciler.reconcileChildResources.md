@@ -14,7 +14,7 @@
 
 本页此前在 Step 001 中用来定位调用与返回，当时主读 [reconcilePod](SandboxReconciler.reconcilePod.md#find-pod)。前一步的具体解释和个人记录继续保留在下文，原 scope 可从顶部来源卡回查。
 
-基础回查：[所有者关系](../../../../../../../../../kubernetes/02-resource-model/ownership-and-identity.md) · [Pod 与就绪](../../../../../../../../../kubernetes/03-workloads/pod-node-and-readiness.md) · [PVC 与挂载](../../../../../../../../../kubernetes/04-runtime-environment/volumes-and-pvc.md) · [Service](../../../../../../../../../kubernetes/04-runtime-environment/service-and-pod-address.md)。本函数的代码、解释、原话和未知继续保留在下文。
+基础回查：[所有者关系](../../../../../../../../../kubernetes/legacy/02-resource-model/ownership-and-identity.md) · [Pod 与就绪](../../../../../../../../../kubernetes/legacy/03-workloads/pod-node-and-readiness.md) · [PVC 与挂载](../../../../../../../../../kubernetes/legacy/04-runtime-environment/volumes-and-pvc.md) · [Service](../../../../../../../../../kubernetes/legacy/04-runtime-environment/service-and-pod-address.md)。本函数的代码、解释、原话和未知继续保留在下文。
 
 - 源码定位：[controllers/sandbox_controller.go:507–594](https://github.com/dextermayhewjd/agent-sandbox/blob/37ced32b5d500f1c4baf4eaa38d5cfaedd2998e1/controllers/sandbox_controller.go#L507)。
 - 首次接触：Kubernetes 主题 Step 000，2026-11-05；此前在父函数中按接口认识，本轮开始单独阅读。

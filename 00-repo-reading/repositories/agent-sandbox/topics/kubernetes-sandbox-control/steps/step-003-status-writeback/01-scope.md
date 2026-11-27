@@ -115,7 +115,7 @@ if statusUpdateErr := r.updateStatus(...); statusUpdateErr != nil {
 
 **停止位置**：能区分新状态的计算、状态写请求、旧版本冲突和后续重新协调。nodeNameOnlyChange、事件与指标方法先按职责理解；若对冲突后的事件来路有疑问，只回查最小的 watch/事件过滤依据，不通读框架。
 
-通用背景继续复用[对象与 API 写回](../../../../../kubernetes/02-resource-model/objects-spec-status.md#local-object-and-api)。本步不追加新的 Kubernetes 基础课程，也不进入 WarmPool 的实现。
+通用背景继续复用[对象与 API 写回](../../../../../kubernetes/legacy/02-resource-model/objects-spec-status.md#local-object-and-api)。本步不追加新的 Kubernetes 基础课程，也不进入 WarmPool 的实现。
 
 <details>
 <summary>源码版本与已确认边界</summary>

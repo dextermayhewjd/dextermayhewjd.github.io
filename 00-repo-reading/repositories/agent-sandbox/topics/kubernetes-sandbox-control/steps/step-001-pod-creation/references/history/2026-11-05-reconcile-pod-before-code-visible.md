@@ -223,7 +223,7 @@ if err := r.Create(ctx, pod, client.FieldOwner(sandboxControllerFieldOwner)); er
 
 因此，前面的模板回答“这个 Pod 怎样运行”，这里的引用回答“这个 Pod 属于谁”；二者一起随下一条 Create 提交。
 
-通用解释：[对象与 API 写回](../../../../../../../kubernetes/02-resource-model/objects-spec-status.md)、[资源所有者](../../../../../../../kubernetes/02-resource-model/ownership-and-identity.md)。
+通用解释：[对象与 API 写回](../../../../../../../kubernetes/legacy/02-resource-model/objects-spec-status.md)、[资源所有者](../../../../../../../kubernetes/legacy/02-resource-model/ownership-and-identity.md)。
 
 </details>
 
@@ -241,7 +241,7 @@ return pod, 0, nil
 2. 0 表示本次没有返回重建等待时长；nil 表示本例创建没有返回错误。
 3. 父函数继续计算观察状态，再由外层 Reconcile 按需写回 Sandbox.status。
 
-返回 [reconcileChildResources 的运行信息段](../../02-short-term-memory/functions/controllers/sandbox_controller.go/SandboxReconciler.reconcileChildResources.md#pod-observed-fields)。运行与就绪的区别可回查 [Pod、节点与就绪](../../../../../../../kubernetes/03-workloads/pod-node-and-readiness.md)。
+返回 [reconcileChildResources 的运行信息段](../../02-short-term-memory/functions/controllers/sandbox_controller.go/SandboxReconciler.reconcileChildResources.md#pod-observed-fields)。运行与就绪的区别可回查 [Pod、节点与就绪](../../../../../../../kubernetes/legacy/03-workloads/pod-node-and-readiness.md)。
 
 ## 我的直接表述（原话）
 

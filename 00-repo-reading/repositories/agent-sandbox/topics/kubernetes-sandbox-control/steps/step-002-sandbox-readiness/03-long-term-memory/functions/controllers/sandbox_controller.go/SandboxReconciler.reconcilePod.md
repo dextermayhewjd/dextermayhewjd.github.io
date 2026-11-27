@@ -73,7 +73,7 @@
 
 **第 4 项不是第 1 项的内部实现。** 两次查询可能找到同一个对象，但第一项能发现一组带标记的候选，第四项定位一个特定名称的对象。
 
-通用概念可回查 [List 与 Get](../../../../../../../../../kubernetes/01-architecture/api-server.md#list-and-get)；本页继续解释这个控制器为何组合两路结果。
+通用概念可回查 [List 与 Get](../../../../../../../../../kubernetes/legacy/01-architecture/api-server.md#list-and-get)；本页继续解释这个控制器为何组合两路结果。
 
 入口的日志和 Trace 先省略。1686–1695 行先按 namespace 和跟踪标记找候选：
 
@@ -238,7 +238,7 @@ pod.SetGroupVersionKind(corev1.SchemeGroupVersion.WithKind("Pod"))
 
 **这里的 reference 是资源之间的归属记录：这个 Pod 由哪一份 Sandbox 控制。** 它保存在 Pod 的 metadata.ownerReferences 中。前面的 sandboxOwnedPods 读取这种关系来筛选已有 Pod；这里为新 Pod 写入这种关系，使下一轮也能认出它。
 
-共同机制见[归属引用的写入与读取](../../../../../../../../../kubernetes/02-resource-model/ownership-and-identity.md#write-and-read-owner-reference)，当前代码及个人表述仍保留在本页。
+共同机制见[归属引用的写入与读取](../../../../../../../../../kubernetes/legacy/02-resource-model/ownership-and-identity.md#write-and-read-owner-reference)，当前代码及个人表述仍保留在本页。
 
 ```go
 if err := ctrl.SetControllerReference(sandbox, pod, r.Scheme); err != nil {
@@ -272,7 +272,7 @@ if err := r.Create(ctx, pod, client.FieldOwner(sandboxControllerFieldOwner)); er
 
 因此，前面的模板回答“这个 Pod 怎样运行”，这里的引用回答“这个 Pod 属于谁”；二者一起随下一条 Create 提交。
 
-通用解释：[对象与 API 写回](../../../../../../../../../kubernetes/02-resource-model/objects-spec-status.md)、[资源所有者](../../../../../../../../../kubernetes/02-resource-model/ownership-and-identity.md)。
+通用解释：[对象与 API 写回](../../../../../../../../../kubernetes/legacy/02-resource-model/objects-spec-status.md)、[资源所有者](../../../../../../../../../kubernetes/legacy/02-resource-model/ownership-and-identity.md)。
 
 </details>
 
@@ -295,7 +295,7 @@ return pod, 0, nil
 2. 0 表示本次没有返回重建等待时长；nil 表示本例创建没有返回错误。
 3. 父函数继续计算观察状态，再由外层 Reconcile 按需写回 Sandbox.status。
 
-返回 [reconcileChildResources 的运行信息段](SandboxReconciler.reconcileChildResources.md#pod-observed-fields)。运行与就绪的区别可回查 [Pod、节点与就绪](../../../../../../../../../kubernetes/03-workloads/pod-node-and-readiness.md)。
+返回 [reconcileChildResources 的运行信息段](SandboxReconciler.reconcileChildResources.md#pod-observed-fields)。运行与就绪的区别可回查 [Pod、节点与就绪](../../../../../../../../../kubernetes/legacy/03-workloads/pod-node-and-readiness.md)。
 
 </details>
 

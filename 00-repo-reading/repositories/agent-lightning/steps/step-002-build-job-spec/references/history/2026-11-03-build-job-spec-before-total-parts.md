@@ -125,7 +125,7 @@ metadata:
 
 这时它仍是文字，`{{ job_name }}` 也仍在文本里。当前这几行只是**取得模板并检查是否存在**，后面的渲染才会使用具体的任务数据。
 
-这里的文件是用于生成**完整 Job 清单**的 Jinja 文本模板；生成后的 Job 内部还有 Kubernetes 的 `spec.template`，它描述 Pod。两种“模板”的位置见 [Job 清单与 Pod 模板](../../../../../kubernetes/03-workloads/job-manifest-and-pod-template.md)。
+这里的文件是用于生成**完整 Job 清单**的 Jinja 文本模板；生成后的 Job 内部还有 Kubernetes 的 `spec.template`，它描述 Pod。两种“模板”的位置见 [Job 清单与 Pod 模板](../../../../../kubernetes/legacy/03-workloads/job-manifest-and-pod-template.md)。
 
 | 需要回查时打开 | 读完回到哪里 |
 | --- | --- |
@@ -200,7 +200,7 @@ env:
     value: ""
 ```
 
-同名项已存在时清空并写入新的 name/value，不存在则追加。这里修改的是**待提交的 Job 配置**；之后 Kubernetes 创建 Pod/容器时才应用它。通用的字段层次与作用见[容器镜像、命令与 env](../../../../../kubernetes/04-runtime-environment/container-image-and-env.md)。
+同名项已存在时清空并写入新的 name/value，不存在则追加。这里修改的是**待提交的 Job 配置**；之后 Kubernetes 创建 Pod/容器时才应用它。通用的字段层次与作用见[容器镜像、命令与 env](../../../../../kubernetes/legacy/04-runtime-environment/container-image-and-env.md)。
 
 <a id="image-boundary"></a>
 

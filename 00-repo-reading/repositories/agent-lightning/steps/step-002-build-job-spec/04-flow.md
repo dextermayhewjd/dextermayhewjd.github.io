@@ -33,7 +33,7 @@
 
 镜像来自真实模板的 image 字段，用 input.image_name 生成 :openai 引用；本函数不构建或拉取镜像。准备镜像的 pull_images.py 只定位，模板的 imagePullPolicy 说明与容器环境变量分工保存在通用基础资料。整个函数同时处理 Job 层元数据/生命周期和 Pod/容器配置，不把它缩成只处理容器。
 
-已补充纯 Kubernetes 的 [Job 清单与 Pod 模板](../../../kubernetes/03-workloads/job-manifest-and-pod-template.md)、[镜像、命令与环境变量](../../../kubernetes/04-runtime-environment/container-image-and-env.md)。Jinja2 实例、AGL 字段和代理地址继续留在项目函数卡，避免把项目行为写成 Kubernetes 标准。
+已补充纯 Kubernetes 的 [Job 清单与 Pod 模板](../../../kubernetes/legacy/03-workloads/job-manifest-and-pod-template.md)、[镜像、命令与环境变量](../../../kubernetes/legacy/04-runtime-environment/container-image-and-env.md)。Jinja2 实例、AGL 字段和代理地址继续留在项目函数卡，避免把项目行为写成 Kubernetes 标准。
 
 使用真实模板和原始函数的两个片段完成本地核对：Jinja 渲染生成预期镜像与任务文本；URL/env 片段为各容器补三项、覆盖同名项并保留其他项。没有执行 YAML 解析或完整函数，没有请求真实服务。用户已有的模板检查理解与其余尚待确认的校准分别记录。
 
@@ -94,7 +94,7 @@ Jinja2 Environment、变量名复用、AGL 环境变量、Gateway 路径和本�
 
 按已经展开的讲解范围评估，Kubernetes Controller 的主干已覆盖：查询与匹配任务/Job、构造并提交 Job、周期协调和事件回写，可以阶段性收束，不必为“读完目录”继续展开每个辅助函数。此评估只说明讲解范围，不代表用户已确认所有细节，也不包括另一个 local runner 的完整实现。
 
-补准对象边界：当前源码展示的是 Agent Lightning 构造并提交 Job；Pod 的创建由 Kubernetes Job 控制器承担，节点选择与容器启动由后续 Kubernetes 组件推进。已有[Job 生命周期总览](../../../kubernetes/00-overview/job-lifecycle.md)可用于回查，因此不能把“看过 manifest 构造”直接记为“完整验证 Pod 运行”。
+补准对象边界：当前源码展示的是 Agent Lightning 构造并提交 Job；Pod 的创建由 Kubernetes Job 控制器承担，节点选择与容器启动由后续 Kubernetes 组件推进。已有[Job 生命周期总览](../../../kubernetes/legacy/00-overview/job-lifecycle.md)可用于回查，因此不能把“看过 manifest 构造”直接记为“完整验证 Pod 运行”。
 
 推荐下一块围绕真实模板的启动前提：`command` 要执行 `/agl/agents/smith_agent.py`，这个文件怎样进入容器？源码路径为 `job-template-openai.yaml:19` 的启动命令，回查 `52–61` 行的 volumeMounts/ConfigMap 卷，再回查 `run.sh:104–106` 创建 ConfigMap 的命令。这里适合先形成一个完整文件交接，再看 Agent 的内部行为；目前只是候选定位，尚未建立新步骤或函数卡。
 

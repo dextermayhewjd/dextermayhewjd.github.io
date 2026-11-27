@@ -12,7 +12,7 @@
 
 [本步 scope](../../01-scope.md#reading-navigation) → **Reconcile（本页）** → [reconcileChildResources（子函数卡）](../../03-long-term-memory/functions/controllers/sandbox_controller.go/SandboxReconciler.reconcileChildResources.md) → [回到 Reconcile](#after-child-resources)
 
-基础回查：[对象、内存与 API 写回](../../../../../../../kubernetes/02-resource-model/objects-spec-status.md) · [协调循环](../../../../../../../kubernetes/01-architecture/reconciliation.md)。下文保留本函数的具体场景和解释。
+基础回查：[对象、内存与 API 写回](../../../../../../../kubernetes/legacy/02-resource-model/objects-spec-status.md) · [协调循环](../../../../../../../kubernetes/legacy/01-architecture/reconciliation.md)。下文保留本函数的具体场景和解释。
 
 - 源码定位：[controllers/sandbox_controller.go:366–501](https://github.com/dextermayhewjd/agent-sandbox/blob/37ced32b5d500f1c4baf4eaa38d5cfaedd2998e1/controllers/sandbox_controller.go#L366)。
 - 首次接触：Kubernetes 主题 Step 000，2026-11-05；此前只在结构图中定位，本轮开始函数级阅读。

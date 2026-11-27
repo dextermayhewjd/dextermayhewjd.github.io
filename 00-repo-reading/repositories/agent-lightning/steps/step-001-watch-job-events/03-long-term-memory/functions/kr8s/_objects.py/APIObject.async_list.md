@@ -34,7 +34,7 @@
 
 ### 本次传入什么
 
-基础概念分别见 [kr8s 与资源对象](../../../../../../../kubernetes/90-clients/python/kr8s.md)、[Job 与 Pod](../../../../../../../kubernetes/03-workloads/pods-and-jobs.md)、[Namespace](../../../../../../../kubernetes/02-resource-model/namespaces.md)、[Labels 与 Selector](../../../../../../../kubernetes/02-resource-model/labels-and-selectors.md)。看清当前需要的概念后，回到下面的调用合同。
+基础概念分别见 [kr8s 与资源对象](../../../../../../../kubernetes/legacy/90-clients/python/kr8s.md)、[Job 与 Pod](../../../../../../../kubernetes/legacy/03-workloads/pods-and-jobs.md)、[Namespace](../../../../../../../kubernetes/legacy/02-resource-model/namespaces.md)、[Labels 与 Selector](../../../../../../../kubernetes/legacy/02-resource-model/labels-and-selectors.md)。看清当前需要的概念后，回到下面的调用合同。
 
 | 实参 | 本次取值与作用 |
 | --- | --- |
@@ -58,7 +58,7 @@
 Job.async_list(...) -> async iteration -> Job instance -> .raw -> jobs list
 ```
 
-本次收集每个 Job 的 `.raw` 字典式资源数据。`cast` 的作用、Job 实例与 `.raw` 的区别集中在 [kr8s 基础说明](../../../../../../../kubernetes/90-clients/python/kr8s.md)中；当前返回合同仍是逐项得到 Job，再由父函数收集数据。
+本次收集每个 Job 的 `.raw` 字典式资源数据。`cast` 的作用、Job 实例与 `.raw` 的区别集中在 [kr8s 基础说明](../../../../../../../kubernetes/legacy/90-clients/python/kr8s.md)中；当前返回合同仍是逐项得到 Job，再由父函数收集数据。
 
 因此，父调用在值的处理上可以写成下面的等价形式：
 

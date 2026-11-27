@@ -449,7 +449,7 @@ scope 保留用户认可的 3.1、3.2 和 [1]–[5] 编号，原 3.4 的导航�
 
 后续回写按“本轮结果（None/SUCCEEDED/FAILED）× Gateway 原状态（QUEUING/RUNNING）”列成六种组合。只有 QUEUING + SUCCEEDED 要先补 RUNNING，补写失败则跳过；依据为项目的 VALID_TRANSITIONS 与服务端检查。最后一个 PATCH 使用局部 `state` 作为请求参数，成功更新的是服务端记录，没有刷新手上的 Rollout 快照。
 
-已将父卡按“完整模型、数据形状与样本、连续骨架与函数面包屑、已读缺失分支、已有 Job 的三段代码与决策表”重排，保留全部旧原话、未知与来源；[重排前快照](references/history/2026-11-03-reconcile-once-before-status-data-model.md)保留此前版面。通用字段说明进入纯 Kubernetes 的 [Job status](../../../kubernetes/03-workloads/job-status.md)，项目特有的计数兜底留在父卡。
+已将父卡按“完整模型、数据形状与样本、连续骨架与函数面包屑、已读缺失分支、已有 Job 的三段代码与决策表”重排，保留全部旧原话、未知与来源；[重排前快照](references/history/2026-11-03-reconcile-once-before-status-data-model.md)保留此前版面。通用字段说明进入纯 Kubernetes 的 [Job status](../../../kubernetes/legacy/03-workloads/job-status.md)，项目特有的计数兜底留在父卡。
 
 证据为固定提交 `0029dbb35c467799d35fee81d15d80264b0d1bd3` 的源码，以及 Kubernetes 官方 JobStatus/JobCondition 与 Job 终态说明。计数是 Pod 级统计，不自动等于 Job 整体结果；本项目显式设置 backoffLimit=0，但计数兜底仍不能推广为任意 Job 的通用判定。实际函数配合内存桩的 14 组本地样例通过，三个连续代码片段与本地源码一致，439 处项目内链接与锚点通过核对；没有查询真实集群。以上解释尚未被用户确认理解。
 

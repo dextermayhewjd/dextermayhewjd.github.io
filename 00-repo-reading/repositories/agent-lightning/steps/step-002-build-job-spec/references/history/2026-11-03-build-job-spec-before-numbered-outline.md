@@ -145,7 +145,7 @@ image: "example/swe-task:openai"
 | 需要回查的材料 | 读完返回哪里 |
 | --- | --- |
 | [真实模板](https://github.com/dextermayhewjd/agent-lightning/blob/0029dbb35c467799d35fee81d15d80264b0d1bd3/examples/swe_smith/job-template-openai.yaml#L4) | 回到本段 `env.from_string(template).render(...)`，继续看输入填到哪里 |
-| [Job 清单与 Pod 模板](../../../../../kubernetes/03-workloads/job-manifest-and-pod-template.md) | 回到模板的 `spec.template`，确认它描述 Pod |
+| [Job 清单与 Pod 模板](../../../../../kubernetes/legacy/03-workloads/job-manifest-and-pod-template.md) | 回到模板的 `spec.template`，确认它描述 Pod |
 
 <details>
 <summary>已讨论的补充：转义、模板来源与镜像边界</summary>
@@ -154,7 +154,7 @@ image: "example/swe-task:openai"
 
 模板在上游[读取为文本](https://github.com/dextermayhewjd/agent-lightning/blob/0029dbb35c467799d35fee81d15d80264b0d1bd3/agentlightning/verl/agl_rollout_manager.py#L283)，本函数不再按路径打开文件。两种“模板”也要分开：Jinja 文本模板用于生成整个 Job 清单，Job 内的 `spec.template` 是 Kubernetes 的 Pod 模板。
 
-SWE-smith 模板另有 `imagePullPolicy: IfNotPresent`；[镜像、命令与 env 的通用说明](../../../../../kubernetes/04-runtime-environment/container-image-and-env.md)已保存在 k8s 目录。准备镜像的 [`pull_images.py`](https://github.com/dextermayhewjd/agent-lightning/blob/0029dbb35c467799d35fee81d15d80264b0d1bd3/examples/swe_smith/pull_images.py)仅定位，未作为当前子函数展开。
+SWE-smith 模板另有 `imagePullPolicy: IfNotPresent`；[镜像、命令与 env 的通用说明](../../../../../kubernetes/legacy/04-runtime-environment/container-image-and-env.md)已保存在 k8s 目录。准备镜像的 [`pull_images.py`](https://github.com/dextermayhewjd/agent-lightning/blob/0029dbb35c467799d35fee81d15d80264b0d1bd3/examples/swe_smith/pull_images.py)仅定位，未作为当前子函数展开。
 
 </details>
 

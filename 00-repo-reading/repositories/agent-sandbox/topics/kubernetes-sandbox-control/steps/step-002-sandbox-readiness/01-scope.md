@@ -116,7 +116,7 @@ conditions := r.computeConditions(...)
 
 本步已按上述范围整理[收束总结](05-task-flow.md)。用户已表达的主判断与助手补充的边界分别保留；未确认的细节继续见函数卡的未知项。
 
-其他三个条件函数先保留职责与源码定位，完整挂起、终态、失败恢复和写回冲突处理按需后置。共同概念见 [Pod 与就绪](../../../../../kubernetes/03-workloads/pod-node-and-readiness.md)。
+其他三个条件函数先保留职责与源码定位，完整挂起、终态、失败恢复和写回冲突处理按需后置。共同概念见 [Pod 与就绪](../../../../../kubernetes/legacy/03-workloads/pod-node-and-readiness.md)。
 
 <details>
 <summary>源码版本和已确认范围</summary>

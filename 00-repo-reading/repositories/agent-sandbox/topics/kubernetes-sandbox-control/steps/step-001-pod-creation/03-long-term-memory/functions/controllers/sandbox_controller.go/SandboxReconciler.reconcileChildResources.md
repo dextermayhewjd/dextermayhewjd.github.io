@@ -4,7 +4,7 @@
 
 [本步 scope](../../../../../step-000-sandbox-reconcile/01-scope.md#reading-navigation) → [Reconcile：458 行进入](SandboxReconciler.Reconcile.md#child-resource-call) → **reconcileChildResources（本页）** → [回到 Reconcile：安排后续协调与状态写回](SandboxReconciler.Reconcile.md#after-child-resources)
 
-基础回查：[所有者关系](../../../../../../../../../kubernetes/02-resource-model/ownership-and-identity.md) · [Pod 与就绪](../../../../../../../../../kubernetes/03-workloads/pod-node-and-readiness.md) · [PVC 与挂载](../../../../../../../../../kubernetes/04-runtime-environment/volumes-and-pvc.md) · [Service](../../../../../../../../../kubernetes/04-runtime-environment/service-and-pod-address.md)。本函数的代码、解释、原话和未知继续保留在下文。
+基础回查：[所有者关系](../../../../../../../../../kubernetes/legacy/02-resource-model/ownership-and-identity.md) · [Pod 与就绪](../../../../../../../../../kubernetes/legacy/03-workloads/pod-node-and-readiness.md) · [PVC 与挂载](../../../../../../../../../kubernetes/legacy/04-runtime-environment/volumes-and-pvc.md) · [Service](../../../../../../../../../kubernetes/legacy/04-runtime-environment/service-and-pod-address.md)。本函数的代码、解释、原话和未知继续保留在下文。
 
 - 源码定位：[controllers/sandbox_controller.go:507–594](https://github.com/dextermayhewjd/agent-sandbox/blob/37ced32b5d500f1c4baf4eaa38d5cfaedd2998e1/controllers/sandbox_controller.go#L507)。
 - 首次接触：Kubernetes 主题 Step 000，2026-11-05；此前在父函数中按接口认识，本轮开始单独阅读。

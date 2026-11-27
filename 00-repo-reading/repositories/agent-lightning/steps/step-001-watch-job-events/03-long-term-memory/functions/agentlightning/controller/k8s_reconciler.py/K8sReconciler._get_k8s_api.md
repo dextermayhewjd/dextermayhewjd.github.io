@@ -41,7 +41,7 @@ return self._k8s_api
 
 ### 与前一次查询的关系
 
-`_query_rollouts` 直接使用已保存的 Gateway 客户端 `self._api`；本函数返回的是 Kubernetes 客户端 `self._k8s_api`。两类服务与变量对应见 [本项目的客户端对照](../../../../../../../references/kubernetes-integration.md#two-clients)；通用概念见 [Kubernetes API Server](../../../../../../../../kubernetes/01-architecture/api-server.md)。
+`_query_rollouts` 直接使用已保存的 Gateway 客户端 `self._api`；本函数返回的是 Kubernetes 客户端 `self._k8s_api`。两类服务与变量对应见 [本项目的客户端对照](../../../../../../../references/kubernetes-integration.md#two-clients)；通用概念见 [Kubernetes API Server](../../../../../../../../kubernetes/legacy/01-architecture/api-server.md)。
 
 ### 读完返回哪里
 

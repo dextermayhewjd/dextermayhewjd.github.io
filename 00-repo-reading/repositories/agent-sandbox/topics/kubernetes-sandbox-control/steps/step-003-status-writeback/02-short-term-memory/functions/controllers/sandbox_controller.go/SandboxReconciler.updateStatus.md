@@ -165,7 +165,7 @@ return nil
 
 </details>
 
-返回 [Reconcile 的状态写回段](SandboxReconciler.Reconcile.md#status-writeback-call)。共同基础见[内存对象与 API 写回](../../../../../../../../../kubernetes/02-resource-model/objects-spec-status.md#local-object-and-api)。
+返回 [Reconcile 的状态写回段](SandboxReconciler.Reconcile.md#status-writeback-call)。共同基础见[内存对象与 API 写回](../../../../../../../../../kubernetes/legacy/02-resource-model/objects-spec-status.md#local-object-and-api)。
 
 ## 我的直接表述（原话）
 

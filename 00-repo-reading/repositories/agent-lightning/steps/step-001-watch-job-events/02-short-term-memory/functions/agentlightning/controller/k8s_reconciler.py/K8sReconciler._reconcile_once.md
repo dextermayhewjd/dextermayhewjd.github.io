@@ -73,7 +73,7 @@
 }
 ```
 
-代码中的 `job` 来自这份 Job 的 `.raw`，可以像字典一样按键取值。这里先看出：**Gateway 还记着“运行中”，Kubernetes 已提供“成功完成”的信息。** 后面沿代码看怎样把两边对齐。通用字段含义可回查 [Kubernetes Job status](../../../../../../../../kubernetes/03-workloads/job-status.md)。
+代码中的 `job` 来自这份 Job 的 `.raw`，可以像字典一样按键取值。这里先看出：**Gateway 还记着“运行中”，Kubernetes 已提供“成功完成”的信息。** 后面沿代码看怎样把两边对齐。通用字段含义可回查 [Kubernetes Job status](../../../../../../../../kubernetes/legacy/03-workloads/job-status.md)。
 
 本函数显式输入只有 `self`，这两份数据由内部查询取得；正常返回 `None`。创建 Job、更新 Gateway 是过程中的动作。
 
@@ -257,7 +257,7 @@ elif state is None and job_status.get("failed", 0) > 0:
 
 通用 Kubernetes Job 可能要求多个 Pod 成功，也可能容许失败后重试。当前项目 `build_job_spec:72–77` 设置了 `backoffLimit=0` 与 `restartPolicy="Never"`，这是失败兜底的项目上下文；该函数内部仍未独立阅读。模板中的完成数量及其他策略不在这里被统一改写，不能把兜底推广到任意模板。
 
-Kubernetes 文档也区分完成计数与终态条件的发布时机；例如 v1.31 及以后，终态条件等待该 Job 的所有 Pod 终止。这里只核对字段语义，没有复现一次真实集群时序。见 [Job 状态基础](../../../../../../../../kubernetes/03-workloads/job-status.md)。
+Kubernetes 文档也区分完成计数与终态条件的发布时机；例如 v1.31 及以后，终态条件等待该 Job 的所有 Pod 终止。这里只核对字段语义，没有复现一次真实集群时序。见 [Job 状态基础](../../../../../../../../kubernetes/legacy/03-workloads/job-status.md)。
 
 </details>
 

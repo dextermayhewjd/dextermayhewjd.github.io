@@ -42,7 +42,7 @@ Agent Lightning K8sReconciler -> Kubernetes API: Job
 
 - `self._namespace` 来自 `config.k8s_runner.namespace`，仓库默认值为 `default`。
 - `MANAGED_BY_SELECTOR` 为 `app.kubernetes.io/managed-by=agentlightning`，选择由本应用管理的 Job。
-- `Job.async_list` 同时使用这两项条件与 Kubernetes 客户端。通用的作用域与匹配规则分别见 [Namespace](../../kubernetes/02-resource-model/namespaces.md)和 [Labels/Selectors](../../kubernetes/02-resource-model/labels-and-selectors.md)。
+- `Job.async_list` 同时使用这两项条件与 Kubernetes 客户端。通用的作用域与匹配规则分别见 [Namespace](../../kubernetes/legacy/02-resource-model/namespaces.md)和 [Labels/Selectors](../../kubernetes/legacy/02-resource-model/labels-and-selectors.md)。
 
 <a id="build-job-spec-knowledge-boundary"></a>
 
@@ -52,10 +52,10 @@ Agent Lightning K8sReconciler -> Kubernetes API: Job
 
 | 内容 | 归属 | 当前处理 |
 | --- | --- | --- |
-| Job 清单、`spec.template` 与 Pod/容器的层级关系 | `03-workloads/` | 已写入 [Job 清单与 Pod 模板](../../kubernetes/03-workloads/job-manifest-and-pod-template.md) |
-| `containers[].image`、`command/args`、`env` 的作用，以及 `imagePullPolicy` | `04-runtime-environment/` | 已写入 [镜像、命令与环境变量](../../kubernetes/04-runtime-environment/container-image-and-env.md)；目前只解释已遇到的基本用法 |
+| Job 清单、`spec.template` 与 Pod/容器的层级关系 | `03-workloads/` | 已写入 [Job 清单与 Pod 模板](../../kubernetes/legacy/03-workloads/job-manifest-and-pod-template.md) |
+| `containers[].image`、`command/args`、`env` 的作用，以及 `imagePullPolicy` | `04-runtime-environment/` | 已写入 [镜像、命令与环境变量](../../kubernetes/legacy/04-runtime-environment/container-image-and-env.md)；目前只解释已遇到的基本用法 |
 | 地址要从容器所在网络可达，默认 Pod 网络中 localhost 的含义 | `04-runtime-environment/` | 已在同一篇记录基本边界，后续遇到具体网络问题再展开 |
-| Namespace、Labels 和 Selector 的通用作用 | `02-resource-model/` | 复用已有 [Namespace](../../kubernetes/02-resource-model/namespaces.md) 与 [Labels/Selector](../../kubernetes/02-resource-model/labels-and-selectors.md)，不另写一份 |
+| Namespace、Labels 和 Selector 的通用作用 | `02-resource-model/` | 复用已有 [Namespace](../../kubernetes/legacy/02-resource-model/namespaces.md) 与 [Labels/Selector](../../kubernetes/legacy/02-resource-model/labels-and-selectors.md)，不另写一份 |
 | Pod 的 `restartPolicy`、Job 的 `backoffLimit`、`activeDeadlineSeconds`、`ttlSecondsAfterFinished` | `03-workloads/` | 字段语义属于 Kubernetes；尚未逐项阅读的部分，等实际展开时再补正文 |
 | `resources.requests/limits`、`volumes/volumeMounts` 的机制 | `04-runtime-environment/` | 当前只定位模板字段，正式阅读时再补 |
 

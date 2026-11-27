@@ -80,7 +80,7 @@
 | [3] 调度与运行 | 创建 Pod 对象之后，Scheduler、kubelet 和运行时继续完成实际启动 | 必须知道职责交接；本轮不读这些组件的内部源码 |
 | [4] 调用方使用 | 调用方观察状态，在环境可用后使用，之后释放资源 | 保留最终去向；具体访问、领取和回收在后续范围展开 |
 
-共享基础中的[整体运行流程](../../../../../kubernetes/00-overview/job-lifecycle.md)可用于理解 [1] 与 [3] 的边界，但不要求先把这些区域变成新的源码阅读任务。
+共享基础中的[整体运行流程](../../../../../kubernetes/legacy/00-overview/job-lifecycle.md)可用于理解 [1] 与 [3] 的边界，但不要求先把这些区域变成新的源码阅读任务。
 
 <a id="reading-navigation"></a>
 
@@ -175,7 +175,7 @@ pod, recreateRequeue, podErr := r.reconcilePod(...)
 
 **第一处仍从 reconcilePod 的 2.1 查询和分支骨架定位，重点读到 2.3 的实际创建，再沿 2.4 返回。** 只按接口回查相关辅助函数；当前不预建它们的函数卡。
 
-基础卡点可按需回看 [对象与 API 写回](../../../../../kubernetes/02-resource-model/objects-spec-status.md)、[所有者关系](../../../../../kubernetes/02-resource-model/ownership-and-identity.md)和 [Pod 与就绪](../../../../../kubernetes/03-workloads/pod-node-and-readiness.md)。无需先通读共享专题。
+基础卡点可按需回看 [对象与 API 写回](../../../../../kubernetes/legacy/02-resource-model/objects-spec-status.md)、[所有者关系](../../../../../kubernetes/legacy/02-resource-model/ownership-and-identity.md)和 [Pod 与就绪](../../../../../kubernetes/legacy/03-workloads/pod-node-and-readiness.md)。无需先通读共享专题。
 
 **停止位置**：能指认“对象在哪里组装、归属在哪里设置、哪行提交创建、返回给谁”；既有 Pod 接纳、挂起、失败重建、退避、复杂元数据修复和 kubelet 内部留待具体问题出现。
 
