@@ -12,21 +12,31 @@ generate 的 return result 不跳过 finally。当前无需再次清理 Proxy �
 
 ## 2. 已读部分怎样完成交接
 
-沿用本轮认可的结构图：显示调用归属，标出后台执行和完成回调；不把每一个返回值画成额外节点。
+<!-- task-flow:start -->
 
-```python
-generate 的 finally
-└─ schedule_terminate_paddock(...)  # 准备回收协程、参数和名称。
-   └─ schedule_lifecycle_task(...)
-      ├─ asyncio.create_task(...)  # 为传入的回收协程创建 Task。
-      │  └─ [后台执行] terminate_paddock_best_effort(...)
-      │       # 创建 release_task，发起实际释放并限时等待。
-      └─ track_lifecycle_task(...)  # 登记上面创建的同一个 Task。
-         └─ [完成回调] _discard_lifecycle_task(...)
-              # 已结束的 Task 从集合移除，并读取结果。
+**看样本返回**　`generate` 在 `finally` 中安排并登记清理任务，随后交回 Step 008 的 Sample 列表。
+
+**看沙箱释放**　从 [3] 转到后台执行体 [6]，沿 `_call_paddock_terminate` 找到 Paddock 的释放接口。
+
+```text
+[1] generate · finally                              环境已初始化，安排本次回收
+├─ [2] schedule_terminate_paddock(...)              把清理协程交给调度器
+│  └─ [3] schedule_lifecycle_task(...)
+│     ├─ asyncio.create_task(...)                   创建外层清理 Task
+│     │  ⇢ [6] terminate_paddock_best_effort(...)   后台发起释放并限时等待
+│     │     └─ _call_paddock_terminate(...)         内层释放 Task 的执行入口
+│     │        └─ paddock.terminate(...)            实际调用 Paddock 的释放接口
+│     └─ [4] track_lifecycle_task(task)             登记 [3] 创建的同一个 Task
+│        └─ task.add_done_callback(...)             注册完成回调
+│           ⇢ [7] _discard_lifecycle_task(task)     移除已结束 Task 的登记，读取结果
+└─ [5] result                                       finally 正常结束，样本交回调用方
 ```
 
-图为关系示意，不是逐行运行代码。正常同步调用按以下交接完成：
+图中 `⇢` 表示由事件循环调度。[6] 由 [3] 创建的 Task 执行，[7] 在该 Task 结束后触发。[5] 可以在沙箱释放完成前发生。
+
+<!-- task-flow:end -->
+
+沿正常返回路径核对三个交接：
 
 - [schedule_terminate_paddock](02-short-term-memory/functions/dressage/paddock/lifecycle.py/schedule_terminate_paddock.md) 把 terminate_paddock_best_effort(...) 返回的协程直接传入通用调度器。源码没有 cleanup_coro 这个变量。
 - [schedule_lifecycle_task](02-short-term-memory/functions/dressage/paddock/lifecycle.py/schedule_lifecycle_task.md) 创建 Task，再交给 [track_lifecycle_task](02-short-term-memory/functions/dressage/paddock/lifecycle.py/track_lifecycle_task.md) 保存。登记表按 loop 区分普通 set 集合，不是 TaskGroup。

@@ -1,0 +1,15 @@
+{{- $path := path.Join "00-repo-reading/repositories" . "01-scope.md" -}}
+{{- $scope := readFile $path -}}
+{{- $match := findRESubmatch "(?ms)^### 3\\.2 [^\\n]+\\n.*?^```text\\n(.*?)\\n^```[ \\t]*$" $scope 1 -}}
+{{- if not $match }}{{ errorf "Missing Scope 3.2 tree in %s" $path }}{{ end -}}
+<div class="reading-task-columns">
+{{- range split (index (index $match 0) 1) "\n" }}
+  {{- if . }}
+    {{- $columns := split . "\t" -}}
+    {{- if ne (len $columns) 2 }}{{ errorf "Expected a label and a call separated by a tab in %s: %q" $path . }}{{ end -}}
+    <span>{{ strings.TrimRight " 　" (index $columns 0) }}</span><code>{{ index $columns 1 }}</code>
+  {{- else }}
+    <span class="reading-task-gap" aria-hidden="true"></span>
+  {{- end }}
+{{- end }}
+</div>

@@ -77,11 +77,99 @@ finally:
 
 ### 3.2 本步调用骨架与阅读顺序
 
+```text
+Dressage 客户端         沙箱服务端 / 后台任务                Claude CLI              Dressage Proxy / SGLang
+        │                          │                              │                            │
+        ├── POST 题目 ────────────▶│ 登记 turn                    │                            │
+        │◀── HTTP 202 ─────────────┤                              │                            │
+        │                          ├── 启动并等待 ───────────────▶│                            │
+        ├── GET 状态 ─────────────▶│                              ├── messages/tools ─────────▶│
+        │◀── inflight ─────────────┤                              │                            │ 生成并记录 ID
+        │                          │                              │◀── text/tool_calls ────────┤
+        │                          │                              │ 可执行工具并再次请求       │
+        │                          │◀── CLI 退出、收集结果 ───────┤                            │
+        │                          │ 保存 TurnRecord              │                            │
+        ├── GET 状态 ─────────────▶│                              │                            │
+        │◀── committed + 结果 ─────┤                              │                            │
+        ▼
+  generate 接住 call_payload
+```
+
 <a id="model-request-reading"></a>
 
 **2026-11-14 补读接续**：保留原首轮记录，从第 8 项 [send_message 的 CLI Task 调用](02-short-term-memory/functions/blackbox_server/adapters/claude_code.py/ClaudeCodeAdapter.send_message.md#launch-cli-task)进入第 9 项；在 [_run_claude_turn 第 2 段后](02-short-term-memory/functions/blackbox_server/adapters/claude_code.py/ClaudeCodeAdapter._run_claude_turn.md#model-request-during-cli)跨 HTTP 进入 9.1–9.2。当前已讨论 _handle_proxy 的转换/归属主干；2026-11-15 已定位实际发送语句，当前进入 9.2b 的 _chat_completions_pipeline，先看请求内容与 session/turn 归属，后续阶段待逐段展开。
 
 本轮选一个**有效的 Anthropic 请求、stream=True、正常生成成功**的阅读场景；这是选定分支，不是已抓取到真实 CLI 请求。只追一次请求的去程、单步记录和响应回程，不通读全部协议、抢占、版本恢复或上下文重写算法。
+
+**客户端调用树 · 提交题目，等待同一个 turn 的结果**
+
+方括号对应下方阅读表。沿缩进进入函数，沿 `←` 找到接收返回值的调用者。`★` 连接后台任务的启动点，`◆` 连接结果的保存与读取。
+
+```text
+generate
+└─ [1] await BlackboxAgentPaddock.call_agent(...)       # 用已有 state 定位沙箱
+   └─ [2] await BlackboxServerClient.call_agent(...)    # 确定 turn_id
+      │
+      ├─ [3] _post_agent_with_retry(...)
+      │  └─ POST messages ──▶ [4] api.sessions.send_message
+      │                       └─ [5] BlackboxServer.submit_turn
+      │                          ├─ 登记 turn，安排 _run_turn(...) ──▶ ★
+      │                          └─ ← submission，交回 HTTP 路由
+      │  ← [6] HTTP 202，客户端 call_agent 接住 submit_response
+      │
+      └─ [13–14] _poll_turn(...)                        # 按同一 session_id、turn_id 查询
+         ├─ [15] _get_turn_with_retry(...) ──GET──▶ 查询 turn
+         │  ← [16] queued / inflight：继续查询
+         │  ← [16] committed：读到后台已保存的结果 ◆
+         └─ [17] _committed_call_payload(...)
+            ← 结果字典，交回 _poll_turn
+         ← call_payload，交回 BlackboxServerClient.call_agent
+      ← call_payload，交回 BlackboxAgentPaddock.call_agent
+   ← [18] call_payload，交回 generate
+
+generate 继续：agent_response_text(call_payload) → failure_from_payload_state(...)
+```
+
+**服务端调用树 · 后台运行 Agent，将结果保存到 TurnRecord**
+
+```text
+★ [7] BlackboxServer._run_turn(...)
+└─ [8] await ClaudeCodeAdapter.send_message(...)
+   └─ [9] 创建并等待 _run_claude_turn(...) 的 Task
+      ├─ create_subprocess_exec(...)                    # 启动 Claude CLI
+      │
+      │  CLI 运行期间，每次模型请求独立往返：
+      │  CLI ──HTTP──▶ [9.1] _proxy → [9.2] _handle_proxy
+      │                 └─ [9.2a] _stream_anthropic_messages_proxy
+      │                    └─ HTTP ──▶ [9.2b] chat_completions
+      │                                 └─ _chat_completions_pipeline
+      │                                    ├─ [9.2b.1] _build_prompt_tokens(...)
+      │                                    │  ← prompt_payload["input_ids"] 交给生成调用
+      │                                    └─ [9.2c] generate_preemptible(...)
+      │                                       └─ [9.2c.1] _generate_with_optional_request_id
+      │                                          └─ [9.2c.2] SGLangRouterClient.generate
+      │                                       ← router_response，交回 Proxy 流水线
+      │
+      │  [9.2d] Proxy 保存本轮生成的 token ID 和对应 logprob
+      │  CLI ◀── [9.2e] 文本或 tool_calls 沿代理链返回
+      │  若 CLI 执行了工具，可携工具结果再次从 [9.1] 发起请求
+      │
+      └─ [9.3] 收集 CLI stdout，等待进程退出            # 可与模型请求交错
+         ← outputs、trace_events、usage，交回 send_message 的等待器
+   ← [10–11] AdapterResponse，交回 _run_turn
+
+[12] _run_turn 将 AdapterResponse 保存到 TurnRecord，标记 COMMITTED ◆
+     后台 Task 返回 None。客户端在上树 [16] 通过后续 GET 取得结果。
+```
+
+**一次模型请求结束后，哪些数据进入下一轮？**
+
+- **[9.2b.1] Token In**　首轮完整编码。后续轮次满足接续条件时，`_tokenize_rendered_suffix` 只编码新增后缀，`merge_tokens` 将增量接到历史 ID 后，形成新的 `input_ids`。
+- **[9.2d] Token Out**　Proxy 保存本轮生成的 ID 和对应 logprob；保存的 ID 可成为后续轮次的历史前缀。
+- **[9.2e] CLI 响应**　CLI 收到文本或结构化工具调用，据此继续执行；工具结果随下一次模型请求进入 [9.2b.1]。
+
+<details>
+<summary>源码对照：generate 的调用参数与 Paddock 的委派</summary>
 
 **先看调用处已有的材料。** 以下来自 generate 的正常成功路径，省略中间的异常分支：
 
@@ -115,43 +203,7 @@ return await self._client.call_agent(               # 委派给客户端
 )
 ```
 
-下面分开画客户端提交链与服务端后台链，使用 Python 高亮显示注释，并非可执行程序。create_task 安排后台执行；HTTP 202 的返回不需要等待后台任务完成。
-
-```python
-# 客户端提交链：先收到提交回复，再通过查询等待结果。
-BlackboxAgentPaddock.call_agent  # 确定沙箱入口，转交题目资料
-  -> BlackboxServerClient.call_agent
-       -> BlackboxServerClient._post_agent_with_retry  # 组合地址，交给公共函数发送
-            -> POST /v1/sessions/{session_id}/messages  # 默认 mode=async
-       == HTTP ==> api.sessions.send_message
-                    -> BlackboxServer.submit_turn
-                         -> create_task(server._run_turn(...))  # 安排下面的后台链，不在此等待它结束。
-                    <- submission
-       <== HTTP 202 ==  # _post_agent_with_retry 把 HTTP 响应交回 call_agent。
-       -> BlackboxServerClient._poll_turn  # call_agent 接着查询；可与后台执行同时进行。
-            -> BlackboxServerClient._get_turn_with_retry  # 补上重试设置。
-                 -> get_json_with_retry  # 公共 HTTP 层执行 GET 和重试。
-                      -> GET /v1/sessions/{session_id}/turns/{turn_id}
-            # queued/inflight 继续等待；committed 取回后台保存的结果。
-       <- call_payload  # 这里才是执行结果，不是最初的 HTTP 202。
-  <- call_payload  # 逐层返回 generate
-agent_response_text(call_payload)  # 将结果整理成字符串
-```
-
-```python
-# 服务端后台链：在自己的 Task 中执行，结果保存在服务端记录里。
-BlackboxServer._run_turn
-  -> ClaudeCodeAdapter.send_message
-       -> [9] ClaudeCodeAdapter._run_claude_turn
-            -> create_subprocess_exec(...)  # 第 2 段：启动 CLI。
-            # 运行期间的两项工作可以交错进行：
-            # 外部 CLI == HTTP ==> [9.1] _build_app 内的 _proxy -> [9.2] _handle_proxy
-            # 响应先回 CLI；[9.3] 本 Python 协程同时读取 stdout，最后等待进程退出。
-       <- outputs, trace_events, usage  # 经等待器交回 send_message。
-  <- AdapterResponse  # send_message 收尾后，经等待器交回 _run_turn。
-  # _run_turn 保存结果、设置 Event、移除活跃登记，后台 Task 结束。
-  # 它返回 None；执行结果不会沿最初的 POST 请求返回。
-```
+</details>
 
 `async` 指这里的提交协议，不表示 Python 调用方发出任务就结束。外层 await call_agent 仍要等待客户端返回调用结果。
 
@@ -173,12 +225,12 @@ BlackboxServer._run_turn
 | 9.1. 跨 HTTP：Proxy 接收入口 · 补读定位 | 从 [_run_claude_turn 的 CLI 运行位置](02-short-term-memory/functions/blackbox_server/adapters/claude_code.py/ClaudeCodeAdapter._run_claude_turn.md#model-request-during-cli) 切到 [_build_app 内的 _proxy](02-short-term-memory/functions/blackbox_server/proxy/rollout_llm_proxy.py/RolloutLLMProxy._build_app._proxy.md#proxy-http-entry)；当前已建卡 | 看接收函数如何委派 _handle_proxy；这是外部 CLI 发出的请求，不是 Python 直接子调用 |
 | 9.2. RolloutLLMProxy._handle_proxy · 已讨论主干 | [_handle_proxy 函数卡](02-short-term-memory/functions/blackbox_server/proxy/rollout_llm_proxy.py/RolloutLLMProxy._handle_proxy.md#handle-proxy-map)，由上一行 HTTP 入口委派 | 先确认 Anthropic → OpenAI 请求转换与直接上游；在第 3 段进入下面的发送路径，不能直接跳过上游生成回到 9.3 |
 | 9.2a. 转发出口 · 只认发送职责 | 从 [_handle_proxy 第 3 段](02-short-term-memory/functions/blackbox_server/proxy/rollout_llm_proxy.py/RolloutLLMProxy._handle_proxy.md#handle-proxy-forward) 进入 [_stream_anthropic_messages_proxy 发送段](02-short-term-memory/functions/blackbox_server/proxy/rollout_llm_proxy.py/RolloutLLMProxy._stream_anthropic_messages_proxy.md#send-upstream)；其下一层 _send_stream_request:1445 尚未建卡 | 按用户最新深度要求，只认这层发出已整理的 HTTP 请求，不再单独深入 _send_stream_request；接到 9.2b 的外部 Proxy 处理主线 |
-| 9.2b. 上游接收与处理主线 · 已讨论主干 | [chat_completions 接收入口](02-short-term-memory/functions/dressage/proxy/server.py/create_app.chat_completions.md#chat-completions-entry)（[响应模式对照](02-short-term-memory/functions/dressage/proxy/server.py/create_app.chat_completions.md#response-modes)）→ [_chat_completions_pipeline 完整主线](02-short-term-memory/functions/dressage/proxy/server.py/create_app._chat_completions_pipeline.md#pipeline-overview) | 接同一份 OpenAI 请求，接清六段主干。当前从第 2 段进入下一行的 token 构建分支；读完返回第 3 段生成委派。 |
-| 9.2b.1. 消息转 token · 当前回查 | [_build_prompt_tokens 函数卡](02-short-term-memory/functions/dressage/proxy/server.py/create_app._build_prompt_tokens.md) | 从 pipeline 第 2 段进入；先看首请求如何委派完整分词，定位 tokenizer 调用与 input_ids 输出。读完回 pipeline 第 3 段；TITO 合并内部暂不展开。 |
+| 9.2b. 上游接收与处理主线 · 已讨论主干 | [chat_completions 接收入口](02-short-term-memory/functions/dressage/proxy/server.py/create_app.chat_completions.md#chat-completions-entry)（[响应模式对照](02-short-term-memory/functions/dressage/proxy/server.py/create_app.chat_completions.md#response-modes)）→ [_chat_completions_pipeline 完整主线](02-short-term-memory/functions/dressage/proxy/server.py/create_app._chat_completions_pipeline.md#pipeline-overview) | 沿同一次模型请求读：9.2b.1 准备输入 ID → 9.2c 推理 → 9.2d 保存输出 ID → 9.2e 响应交回 CLI。 |
+| 9.2b.1. Token In · 构造本轮输入 | [_build_prompt_tokens 函数卡](02-short-term-memory/functions/dressage/proxy/server.py/create_app._build_prompt_tokens.md)；按需进入 [_tokenize_rendered_suffix](02-short-term-memory/functions/dressage/proxy/tito/tito_tokenizer.py/Qwen35TITOTokenizer._tokenize_rendered_suffix.md) | 首轮完整编码。后续可接续时只编码新增后缀，由 `merge_tokens` 拼上历史 ID。带着 `input_ids` 进入 9.2c。 |
 | 9.2c. GenerationController.generate_preemptible · 正常主干已讨论 | [本步父函数卡](02-short-term-memory/functions/dressage/proxy/generation_controller.py/GenerationController.generate_preemptible.md) | 已讨论登记、后端调用、累计和返回；现在从第 2 段进入下面两层委派，暂停与抢占恢复暂缓 |
 | 9.2c.1. _generate_with_optional_request_id · 已讨论实参，兼容细节按需回查 | generate_preemptible 第 2 段调用处；[本步函数卡](02-short-term-memory/functions/dressage/proxy/generation_controller.py/GenerationController._generate_with_optional_request_id.md) | 看输入参数怎样交给客户端、request_id 等参数怎样兼容；完整源码已核对并补入卡片，理解反馈待继续；不把建卡当作掌握 |
 | 9.2c.2. SGLangRouterClient.generate · 本层阅读收束 | _generate_with_optional_request_id 委派；[本步函数卡](02-short-term-memory/functions/dressage/proxy/sglang_client.py/SGLangRouterClient.generate.md) | 从请求组装读到 HTTP 发送与结果返回；_coerce_response 先只认转换职责。读完经辅助方法返回控制器的 response，再接回 9.2d |
-| 9.2d. 回流水线：记录这一次交互 · 内部暂不展开 | 回到 [pipeline 本步函数卡](02-short-term-memory/functions/dressage/proxy/server.py/create_app._chat_completions_pipeline.md) 第 5 段；调用位置 :2479，_record_step_atomically 定义 :1137 | 看生成结果怎样进入本次 StepRecord，以及如何组织 OpenAI 响应；单步记录写入按必要深度回查，不进入会话 finalize 或 Sample 转换 |
+| 9.2d. Token Out · 接回并记录本轮生成 | 回到 [pipeline 本步函数卡](02-short-term-memory/functions/dressage/proxy/server.py/create_app._chat_completions_pipeline.md#pipeline-record) 第 5 段；调用位置 :2479，_record_step_atomically 定义 :1137 | 沿 `router_response.output_ids` 看本轮生成的 ID 和对应 logprob 怎样进入 StepRecord。响应在 9.2e 回 CLI；下一轮的历史前缀接回 9.2b.1 |
 | 9.2e. 回本地 Proxy：响应交回 CLI · 先保留交接 | 回 [_stream_anthropic_messages_proxy 的响应段](02-short-term-memory/functions/blackbox_server/proxy/rollout_llm_proxy.py/RolloutLLMProxy._stream_anthropic_messages_proxy.md#response-return)，再回 _handle_proxy / _proxy | 接上游响应流，读选定 Anthropic 响应转换与返回；流式 Response 的数据由生成器后续发送，不把返回响应对象当成流已读完。响应回 CLI 后再进入 9.3 |
 | 9.3. 返回 _run_claude_turn：输出与结果 | 接回 [第 3 段](02-short-term-memory/functions/blackbox_server/adapters/claude_code.py/ClaudeCodeAdapter._run_claude_turn.md#read-stdout)与[第 4 段](02-short-term-memory/functions/blackbox_server/adapters/claude_code.py/ClaudeCodeAdapter._run_claude_turn.md#return-result) | 继续理解读取 stdout、等待退出和整理三项结果，再回第 10 项 send_message。实际读取与 CLI 请求可交错，本行表示阅读返回 |
 | 10. 返回 send_message：适配器收尾 | 从 CLI 返回 [ClaudeCodeAdapter.send_message 第 3 段下半部分](02-short-term-memory/functions/blackbox_server/adapters/claude_code.py/ClaudeCodeAdapter.send_message.md#receive-cli-result) | await 接住三项结果 → 第 4 段代理收尾、组织 AdapterResponse → finally 完成后返回下一行的 _run_turn 第 2 段末尾 |

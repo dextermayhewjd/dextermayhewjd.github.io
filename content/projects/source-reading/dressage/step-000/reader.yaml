@@ -1,0 +1,4 @@
+context: 本步走原生路径。Paddock 负责环境与 Agent 交互，Dressage Proxy 记录模型轨迹，generate 取回答、读轨迹并交回训练样本。
+flow: dressage/topics/01-native-agent-rollout/steps/step-000-slime-bridge-and-interfaces
+links:
+  blackbox_dispatch.generate: '#card-generate'

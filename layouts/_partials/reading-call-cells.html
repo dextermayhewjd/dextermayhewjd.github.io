@@ -1,0 +1,5 @@
+{{- $cells := split .row "\t" -}}
+{{- if or (lt (len $cells) 2) (gt (len $cells) 3) }}{{ errorf "Invalid tab-separated reading row: %q" .row }}{{ end -}}
+<span>{{ strings.TrimSpace (index $cells 0) }}</span>
+<code>{{ strings.TrimRight " " (index $cells 1) }}</code>
+<span class="reading-call-note">{{ if eq (len $cells) 3 }}{{ $note := strings.TrimPrefix "# " (index $cells 2) }}{{ with index (default (dict) .noteLinks) $note }}<a href="{{ . }}">{{ $note }}</a>{{ else }}{{ $note }}{{ end }}{{ end }}</span>

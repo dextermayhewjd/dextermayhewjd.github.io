@@ -1,0 +1,20 @@
+{{- $path := "00-repo-reading/repositories/slime/topics/01-coding-agent-rl/steps/step-001-harness-to-adapter/05-task-flow.md" -}}
+{{- $blocks := findRE "(?m)^\x60\x60\x60text\nBaseAdapter\\._run_turn\\(request\\)[^\n]*\n(?:[^\x60\n]*\n)+\x60\x60\x60$" (readFile $path) -}}
+{{- if ne (len $blocks) 1 }}{{ errorf "Expected one _run_turn task-flow skeleton in %s" $path }}{{ end -}}
+{{- $tree := strings.TrimSuffix "\n\x60\x60\x60" (strings.TrimPrefix "\x60\x60\x60text\n" (index $blocks 0)) -}}
+{{- $stages := findRESubmatch "(?m)^[^#\n]*?([\\w.]+)\\([^#\n]*# ([1-7])\\. ([^；\n]+)；Step [0-9]+" .Page.RawContent -}}
+{{- if ne (len $stages) 7 }}{{ errorf "Expected seven numbered _generate stages in %s" .Page.Path }}{{ end -}}
+<section class="step-context" aria-label="本步在整体任务中的位置">
+  <div class="scope-overview">
+  <p><strong>Coding Agent 任务主线</strong> <code>_generate</code></p>
+  <ol>
+    {{- range $stages }}
+    <li{{ if eq (index . 1) "harness.run" }} aria-current="step"{{ end }}>
+      <span>{{ index . 2 }} · {{ index . 3 }}</span><code>{{ index . 1 }}</code>
+    </li>
+    {{- end }}
+  </ol>
+  <p class="step-handoff">第 4 项中，<code>harness.run</code> 等待 CLI 退出。期间 CLI 通过 <code>HTTP POST /v1/messages</code> 发起一次请求，Adapter 进入 <a href="#card-baseadapter-_run_turn"><code>BaseAdapter._run_turn</code></a>。</p>
+  </div>
+</section>
+<div data-call-tree aria-label="BaseAdapter._run_turn 调用骨架"><p><code>common.py</code> · 正常执行路径</p><pre>{{ $tree }}</pre></div>

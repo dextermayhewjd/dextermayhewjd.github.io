@@ -1,0 +1,6 @@
+{{- range .groups }}
+  <section class="reading-topic">
+    <h2>{{ if $.picker }}{{ .label }}{{ else }}{{ .title }}{{ end }}</h2>
+    {{ range .pages }}<a href="{{ .RelPermalink }}"{{ if eq .Path $.page.Path }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>{{ end }}
+  </section>
+{{- end }}

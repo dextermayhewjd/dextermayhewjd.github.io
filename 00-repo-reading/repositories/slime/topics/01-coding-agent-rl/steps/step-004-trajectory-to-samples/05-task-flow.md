@@ -17,35 +17,35 @@
 先看 `finish_session` 直接执行的①–⑤，再沿③进入 manager 内部。编号表示执行顺序，缩进表示调用归属；“遍历叶子”“补写文本”是函数内的处理阶段。入口在 `examples/coding_agent_rl/generate.py`，Adapter 在 `slime/agent/adapters/common.py`，轨迹处理在 `slime/agent/trajectory.py`；下图使用缩写路径。
 
 ```text
-_generate:326–336 交入 session_id、base_sample、reward、extra_metadata
-└─ BaseAdapter.finish_session [adapters/common.py:314–345]
-   ├─ ① await self.shutdown_session(sid) [330 → 294–312]
+_generate 交入 session_id、base_sample、reward、extra_metadata     generate.py:326–336
+└─ BaseAdapter.finish_session(...)                              adapters/common.py:314–345
+   ├─ ① await self.shutdown_session(sid)                         调用：330；adapters/common.py:294–312
    │  → 标记 sid 关闭，等待未结束的请求 Task；超时后取消仍未结束的 Task
    │  → 等收尾完成后回到 finish_session:331；配置与轨迹仍在
    │
-   ├─ ② 取出会话配置，读长度上限 [common.py:331–332]
-   │  → self.store.pop(sid, None) 交出并移除 Session
+   ├─ ② self.store.pop(sid, None)，取出会话配置                   adapters/common.py:331–332
+   │  → 取出 BaseAdapter 中登记的 Session，轨迹仍在 manager 中
    │  → max_context_tokens → max_sample_tokens；无配置时取 0
    │
-   ├─ ③ self.manager.get_trajectory(...) [333–339 → trajectory.py:405–442]
+   ├─ ③ self.manager.get_trajectory(...)                         调用：333；trajectory.py:405–442
    │  → 接收 sid、base_sample、reward、extra_metadata 和长度上限
-   │  ├─ 按 sid 取 root [422–424]
+   │  ├─ 从 TrajectoryManager 的树中按 sid 取根节点                trajectory.py:422–424
    │  │  → 无树时直接返回 []；有树时继续
-   │  ├─ 遍历叶子，跳过占位根 [427–435]
-   │  │  ├─ root.leaves() → 叶子节点
-   │  │  ├─ routing_leaf.path_from_root() → 本条节点路径 chain
-   │  │  └─ self._chain_to_samples(chain, ...) → 本路径的样本列表
+   │  ├─ 遍历 MessageNode 叶子，跳过占位根                        trajectory.py:427–435
+   │  │  ├─ root.leaves() → 叶子节点                             trajectory.py:427
+   │  │  ├─ routing_leaf.path_from_root() → 本条节点路径 chain     trajectory.py:430
+   │  │  └─ self._chain_to_samples(chain, ...) → 本路径的样本列表  trajectory.py:431–434
    │  │     → 用 samples.extend(...) 汇总各路径结果
-   │  └─ 赋奖励并移除会话记录 [437–442]
+   │  └─ s.reward = reward，随后移除会话记录                      trajectory.py:437–442
    │     → 每个 Sample 赋完整 reward，移除该 sid 的树与轮次计数
-   │     → samples 返回 finish_session:340；响应文本待补
+   │     → 列表交回 Adapter，响应文本待补
    │
-   ├─ ④ 逐个补写 s.response [common.py:340–344]
+   ├─ ④ 逐个补写 s.response                                      adapters/common.py:340–344
    │  → 读取 response_length，取样本末尾的响应 token
    │  └─ self.tokenizer.decode(..., skip_special_tokens=False)
    │     → 文本写回同一个 Sample；无响应 token 时写入空字符串
    │
-   └─ ⑤ return samples [common.py:345]
+   └─ ⑤ return samples                                           adapters/common.py:345
       → 同一份列表交回 _generate:337，随后由调用方检查结果
 ```
 

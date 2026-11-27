@@ -1,0 +1,14 @@
+tree: |
+  prepare_workspace 接住就绪沙箱、工作目录和本题配置    swe.py:187–209
+  ├─ ① ensure_agent_user，准备账号、目录权限与 Git 设置    agent/sandbox.py:409–420
+  ├─ ② Scaleswe 的两项准备配置依次、独立检查    swe.py:196–203
+  │  ├─ apply_before_repo_set_cmd（有 swepro 时，本例跳过）    swe.py:212–222
+  │  │  → 有准备命令才写入并执行初始化脚本
+  │  └─ apply_pre_commands（有 pre_commands 时，本例执行）    swe.py:225–235
+  │     → 整理命令，在工作目录中运行准备脚本
+  ├─ ③ 以 agent 身份将题目文字写入工作区的 PROBLEM_STATEMENT.md    swe.py:204–208
+  └─ ④ _repository_tree，借助临时索引取得准备后的 Git 树标识    swe.py:241–262
+     → baseline 交回调用方，保留到运行结束后用于比较补丁    generate.py:285–298
+links:
+  baseline: '#card-workspace-baseline'
+  PROBLEM_STATEMENT.md: '#card-workspace-problem'

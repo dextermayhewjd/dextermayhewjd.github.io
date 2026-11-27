@@ -71,10 +71,10 @@ Kubernetes 不认识题目文本。应用/适配层要把题目映射为环境�
 
 | 当前问题 | Kubernetes 知识 | 现有阅读入口 |
 | --- | --- | --- |
-| 为什么 Python 发出请求后别的组件会行动？ | API、CRD、自定义对象、watch、controller/reconcile | [协调循环](../../kubernetes/01-architecture/reconciliation.md) |
-| 谁把环境放到某台机器上？ | Pod、Node、scheduler、kubelet、容器运行时 | [Pod 与节点、就绪](../../kubernetes/03-workloads/pod-node-and-readiness.md) |
-| 为什么创建成功还要等待？ | spec、status、Ready | [对象与状态](../../kubernetes/02-resource-model/objects-spec-status.md) |
-| 两个 Trial 怎样各得一份，结束谁负责删？ | Claim 绑定、UID、ownerReference、并发更新 | [身份与所有权](../../kubernetes/02-resource-model/ownership-and-identity.md) |
+| 为什么 Python 发出请求后别的组件会行动？ | API、CRD、自定义对象、watch、controller/reconcile | [协调循环](../../kubernetes/legacy/01-architecture/reconciliation.md) |
+| 谁把环境放到某台机器上？ | Pod、Node、scheduler、kubelet、容器运行时 | [Pod 与节点、就绪](../../kubernetes/legacy/03-workloads/pod-node-and-readiness.md) |
+| 为什么创建成功还要等待？ | spec、status、Ready | [对象与状态](../../kubernetes/legacy/02-resource-model/objects-spec-status.md) |
+| 两个 Trial 怎样各得一份，结束谁负责删？ | Claim 绑定、UID、ownerReference、并发更新 | [身份与所有权](../../kubernetes/legacy/02-resource-model/ownership-and-identity.md) |
 
 建议下一处从“一份 Claim 如何取得环境”进入，再回查“池如何补充”。可复用既有 [Claim scope](../../agent-sandbox/topics/kubernetes-sandbox-control/steps/step-005-claim-ownership/01-scope.md) 与 [WarmPool scope](../../agent-sandbox/topics/kubernetes-sandbox-control/steps/step-004-warmpool-reconcile/01-scope.md)，不新增重复步骤。原 Step 003 尚未完成的状态写回问题保留，不因推荐新入口就标记完成。
 

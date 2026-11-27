@@ -25,39 +25,31 @@
 
 ### 3.1 本步在 Harbor 接入主线中的位置
 
-沿用 Step 010、011 的整体主线，各步保持相同图形结构。**本步从环境就绪后继续 Agent.setup，再进入 Agent.run；模型请求发生在等待 Agent 执行的期间。本步深入范围停在 Gateway 对公共 Proxy 的接入边界；后面的协议转换、后端生成和 StepRecord 写入另列共享补读。** 具体入口与返回位置见 3.2；图中回调和 HTTP 均标明交互方式，不当作同一同步调用栈。
+沿用 Step 010、012、013 的公共调用树。先在 `on_job_start` 回查路由配置，再从 Step 013 接入 `Agent.setup`。本步重点是 `_run_agent`：Harbor 等待 CLI 执行期间，模型请求经 Gateway 找到本次 Trial 的 Proxy。HTTP 往返在 3.2 的⑤展开，公共 Proxy 内部见 3.3。
 
-图内标注直接对应本步：**[本步]** 是当前展开位置，**[交给 Step …]** 是停止与交接位置；其余节点保留作整体背景。
-
-```python
-# 关系示意，不是可执行代码；标记的是本步观察位置。
-Slime 的 rollout hook
-  -> generate_rollout_harbor_sync                 # 训练入口；API-only 路线不必执行这里。
-       -> _run_harbor_rollout -> _run_round -> _run_partition
-            -> _CREATE_JOB(job_config)          # 创建 Job 时组成各次尝试的配置。
-            -> plugin.on_job_start(job)  # [本步前置回查] 路由配置/回调在运行前登记，不是到这里才执行。
-            -> Harbor Job.run
-                 -> _run_trials_with_queue -> TrialQueue -> Trial.run  # 队列交接后进入一次尝试。
-                      -> _prepare                # 环境与 Agent 准备。
-                           -> Environment.start
-                                -- 目标接缝 --> K8s 适配 -> Agent Sandbox -> Pod  # 待对齐/验证。
-                           -> Agent.setup  # [本步] _setup_agent 调用已选 Agent.setup；安装入口仅短回顾。
-                      -> _run
-                           -> _run_agent  # [本步] _run_agent_phase 把 instruction/environment/context 交给 Agent.run。
-                           -> _collect_artifacts  # [交给 Step 015] Agent 阶段结束后继续日志、产物和评测。
-                           -> _run_verifier      # 使用题目的验证规则取得评分。
-                      -> _finalize               # 清理环境并发出生命周期事件。
-                           == END 事件 ==> plugin._on_end
-                                            # 回调内部的轨迹处理留到实际接入时回查。
-            <- JobResult
-            -> plugin.on_job_end(...)           # 整份 Job 返回后的插件收尾。
-            -> _bundle_samples                   # 训练路线的结果转换。
-       <- Sample 组与 metrics
-  <- RolloutFnTrainOutput
-
-# Agent.run 期间的模型交互，不是等 Trial 结束才发请求：
-Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务  # [本步] 看 Gateway 接入与响应出口；公共 Proxy 内部另行补读。
-# 只做 API 评估时，调用方也可以从 Harbor Job 进入，不启动 Slime 训练。
+```text
+阅读位置  	阶段　　              	调用树                                              	公共交接说明
+          	Slime 发起 rollout　　	generate_rollout_harbor_sync                     	# Slime 从配置的入口发起一批任务。
+          	Dressage 组织批次     	├─ _run_harbor_rollout                           	# 组织整批工作，接回各轮结果，恢复样本组顺序。
+          	　　　　              	│  ├─ _run_round → _run_partition                	# 按运行配置分区，每个分区运行一个 Harbor Job。
+★ 前置回查	　　　　              	│  │  ├─ await plugin.on_job_start(job)          	# Job 运行前，插件挂接路由与生命周期回调。
+          	Harbor 执行任务       	│  │  ├─ result = await job.run()                	# Dressage 在这里等待该分区的 JobResult。
+          	　　　　              	│  │  │  ├─ _run_trials_with_queue               	# 将待运行配置交给队列，等待各次尝试的结果。
+          	　　　　              	│  │  │  │  └─ … → Trial.run                     	# 以下展开其中一次尝试。
+          	　　　　              	│  │  │  │     ├─ _prepare
+          	　　　　              	│  │  │  │     │  ├─ … → Environment.start
+★ 准备    	　　　　              	│  │  │  │     │  └─ … → Agent.setup
+          	　　　　              	│  │  │  │     ├─ _run
+★ 执行    	　　　　              	│  │  │  │     │  ├─ _run_agent                  	# Agent 执行期间，经 Gateway 和 Dressage Proxy 请求模型。
+          	　　　　              	│  │  │  │     │  ├─ _collect_artifacts
+          	　　　　              	│  │  │  │     │  └─ _run_verifier
+          	　　　　              	│  │  │  │     └─ finally → _finalize            	# 收尾并保存本次尝试的结果。
+          	　　　　              	│  │  │  │                  END ⇒ plugin._on_end 	# 插件收到一次 Trial 的结束事件。
+          	　　　　              	│  │  │  └─ return self._job_result              	# Job 汇总 TrialResult，将 JobResult 交回 _run_partition。
+          	Dressage 交回样本     	│  │  ├─ await plugin.on_job_end(result)         	# job.run() 已返回，插件收到整个 Job 的结果。
+          	　　　　              	│  │  └─ … → _bundle_samples(...)                	# 将尝试的轨迹转换为训练样本。
+          	　　　　              	│  └─ return ordered, metrics                    	# 排好序的样本组与指标交回批量入口。
+          	　　　　              	└─ return RolloutFnTrainOutput(...)              	# Slime 接回整批样本组与指标。
 ```
 
 <a id="reading-navigation"></a>
@@ -66,38 +58,62 @@ Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务  # [本步] 看 Gate
 
 <a id="routing-reading-purpose"></a>
 
-本轮问题是 **Harbor Agent 怎样接入已有的模型请求通道**。本节分三部分，每部分各有调用骨架和函数导航；第一、第二部分保留已有阅读背景，当前从第三部分继续。
+①–⑥ 从上到下表示执行时刻。下方三组函数卡沿用已有阅读编号。
 
-[第一部分：Agent 准备与执行](#reading-part-1) · [第二部分：配置与路由登记](#reading-part-2) · [第三部分：当前接续](#reading-part-3)
+<!-- scope-trees:start -->
 
-编号沿用原来的函数路标，不重新编号。**三部分是阅读组织顺序**：第二部分回查发生得更早的准备工作，真实触发与返回关系在各图中标明；不表示程序先完整跑完第一部分才运行第二部分。
+普通单步任务，沿用 Claude Code、无 user-agent、无 load/resume 的正常路径。树枝表示调用层级，⇒ 表示事件回调，HTTP 箭头表示 CLI 运行期间的一次请求与响应。
+
+```text
+执行时刻       	调用树                                                                       	执行与交接
+               	_run_partition
+① Job 运行前   	├─ DressageHarborPlugin.on_job_start(job)                                    	取得 Gateway 地址与租约，登记生命周期回调。
+               	│  └─ _inject_agent_routing(...)                                             	将地址和 trial token 引用写进 Agent 配置。
+               	└─ result = await job.run()                                                  	Dressage 等待整个 Job。下面跟入队列中的一次尝试。
+               	   └─ … → Trial.run
+
+② Trial 开始   	      ├─ _emit(START)
+               	      │  ⇒ DressageHarborPlugin._on_start(event)
+               	      │     └─ GatewayLease.register(spec)
+               	      │        └─ GatewayRuntime.call(...)
+               	      │           └─ GatewayRuntime._register(spec)                          	在网关循环创建 Proxy，写入 _routes[digest]。
+               	      │  ← record.handle 接住 AttemptHandle                                  	路由进入 READY。回调返回 Trial.run。
+
+③ 准备 Agent   	      ├─ Trial._prepare
+               	      │  └─ … → with_default_user(...)                                       	接 Step 013，此时环境已启动并完成准备。
+               	      │     └─ Trial._setup_agent()
+               	      │        └─ … → BaseInstalledAgent.setup(...)                          	在环境中准备安装目录，在 Harbor 本地准备日志目录。
+               	      │           ├─ await self.install(environment)                         	本例进入 ClaudeCode.install，复用或安装 CLI。
+               	      │           └─ 按需探测并记录 CLI 版本
+               	      │  ← _prepare 返回 Trial.run                                           	准备结束，开始执行题目。
+
+④ 开始执行     	      └─ SingleStepTrial._run
+               	         ├─ SingleStepTrial._run_agent()
+               	         │  ├─ Trial._run_agent_phase(...)
+               	         │  │  ├─ _emit(AGENT_START)
+               	         │  │  │  ⇒ DressageHarborPlugin._on_agent_start(event)
+               	         │  │  │     └─ AttemptHandle.open_turn(turn_id)                     	激活②登记的路由，回到执行阶段。
+
+⑤ CLI 运行期间 	         │  │  ├─ await ClaudeCode.run(...)                                  	将题目交给 CLI，Harbor 等待它完成。
+               	         │  │  │   CLI ──HTTP──▶ _GatewayASGI.__call__
+               	         │  │  │                 └─ _GatewayASGI._handle_http(...)
+               	         │  │  │                    ├─ binding = runtime._routes.get(digest) 	从请求头取 token，按摘要查到②登记的绑定。
+               	         │  │  │                    └─ binding.proxy.app(..., tracked_send)  	交给这次尝试的 Proxy。
+               	         │  │  │   CLI ◀──响应── 本次 HTTP 请求的 send                       	CLI 继续做题，可以再次请求模型；Harbor 仍在等待。
+
+⑥ CLI 完成后   	         │  │  └─ finally → _emit(AGENT_END)                                 	正常路径上，ClaudeCode.run 已返回，执行阶段记录结束时间。
+               	         │  │     ⇒ plugin._on_agent_end → _quiesce(record)                  	收尾本轮路由，返回 _run_agent。
+               	         │  └─ finally → await _sync_agent_output(...)                       	同步输出，返回 SingleStepTrial._run。
+               	         └─ await _upload_agent_logs()                                       	接 Step 015 的日志、产物与评测。
+```
+
+<!-- scope-trees:end -->
 
 <a id="reading-part-1"></a>
 
 #### 第一部分：Harbor 的 Agent 准备与执行 · 保留已有背景
 
 先恢复“怎样运行到 Claude CLI”。配置来源和 START 路由登记接第二部分；执行期间的激活和 HTTP 请求接第三部分。本段保留原 1–2.2 的入口，按需要回看。
-
-```python
-# 普通单步任务：install_only=False，user_agent=None。
-Trial.run
-  == START ==> plugin._on_start         # 第二部分：登记本次 Trial 的路由。
-  -> Trial._prepare
-       -> with_default_user(...)
-            -> [1] Trial._setup_agent(...)
-                 -> [1.1] BaseInstalledAgent.setup(...)
-                      -> self.install(environment)  # 具体安装内部仍暂缓。
-  <- _prepare 返回
-  -> SingleStepTrial._run
-       -> [2] SingleStepTrial._run_agent
-            -> [2.1] Trial._run_agent_phase(...)
-                 -> _emit(AGENT_START)  # 第三部分：激活本轮交互。
-                 -> [2.2] ClaudeCode.run(...)
-                      == HTTP ==> Gateway  # 第三部分：请求分派与响应出口。
-                 -> _emit(AGENT_END)
-            -> _sync_agent_output(...)
-       -> _upload_agent_logs           # 后续日志、产物与评测交给 Step 015。
-```
 
 | 阅读顺序与入口 | 从哪里进入 | 读到哪里停、返回哪里 |
 | --- | --- | --- |
@@ -114,27 +130,6 @@ Trial.run
 
 为了知道第一部分的 CLI 地址和路由从哪里来，回查 Job 运行前的配置，以及某次 Trial START 时的登记。这里保留原 3–3.4 的入口；GatewayRuntime.call 的调度细节仍按需，不恢复为默认必读。
 
-```python
-# 较早的运行前准备：修改 AgentConfig，并把事件处理函数交给 Harbor。
-_run_partition
-  -> [3] plugin.on_job_start(job)
-       -> 取得 Gateway 租约与地址
-       -> [3.1] _inject_agent_routing(...)  # 写入地址与 token 引用。
-       -> 登记 Trial 生命周期回调
-  <- 返回后才调用 job.run()
-
-# Job 运行中的某次尝试：通过事件触发登记，不是上面函数继续直接调用。
-Trial.run
-  == START ==> [3.2] plugin._on_start(event)
-       -> [3.3] GatewayLease.register(spec)
-            -> [3.3.1] GatewayRuntime.call(...)
-                 -- 在网关循环执行 --> [3.4] GatewayRuntime._register(spec)
-                      -> _create_proxy(spec)
-                      -> self._routes[digest] = binding
-                      <- AttemptHandle，经前两层交回 record.handle
-  -> Trial._prepare                    # 接回第一部分的准备阶段。
-```
-
 | 阅读顺序与入口 | 从哪里进入 | 读到哪里停、返回哪里 |
 | --- | --- | --- |
 | 3. 运行前路由准备 · 用途已讨论 | [on_job_start](02-short-term-memory/functions/dressage/integrations/harbor/plugin.py/DressageHarborPlugin.on_job_start.md#job-start-mainline) | 取得网关、注入待运行配置、登记回调；返回后才调用 job.run |
@@ -150,7 +145,7 @@ Trial.run
 
 #### 第三部分：路由激活与请求分派 · 当前接续
 
-承接前两部分已有的 Agent、Gateway、路由 binding 和 handle；下面保留此次收窄后的骨架、入口及停止位置。
+承接前两部分已有的 Agent、Gateway、路由 binding 和 handle；下表定位⑤的一次请求，以及⑥的执行阶段返回。
 
 <a id="current-reading"></a>
 
@@ -161,24 +156,6 @@ Trial.run
 > **返回哪里**：外层 _run_agent 在 finally 同步输出，再回到 SingleStepTrial._run 的日志上传；详细日志、产物与评测由 Step 015 接续。
 >
 > **本步收束边界**：不再新增一批辅助函数。接清这段后可整理接入主线的首轮总结；公共 Proxy 的请求生成主线已于 2026-11-16 补读并按用户要求收束，记录与响应转换内部保留按需回查；真实运行验证仍待进行。
-
-```python
-# 正常执行顺序的关系示意；方括号编号与下表对应。
-# 前置：START 已登记路由，Trial._prepare 已完成环境与 Agent 准备。
-Trial._run_agent_phase
-  -> _emit(AGENT_START)
-       == 已登记回调 ==> [3.5] plugin._on_agent_start
-            -> [3.5.1] record.handle.open_turn(...)  # 必要时短回查：设置 turn、激活路由。
-       <- 回到执行阶段
-  -> ClaudeCode.run
-       == HTTP ==> _GatewayASGI.__call__ -> [4] _GatewayASGI._handle_http
-            -> 按 token 找到 binding
-            -> binding.proxy.app(...)  # 公共 Proxy：本步只认交接合同。
-            <- 经本次请求的 send 返回响应，CLI 继续执行
-  -> _emit(AGENT_END)                 # 只接回作用与返回位置。
-  <- _run_agent 的 finally 同步输出
-  <- SingleStepTrial._run            # 后面的日志、产物与评测交给 Step 015。
-```
 
 <a id="reading-sequence"></a>
 

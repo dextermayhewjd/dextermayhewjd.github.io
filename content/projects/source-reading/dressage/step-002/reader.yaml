@@ -1,0 +1,4 @@
+flow: dressage/topics/01-native-agent-rollout/steps/step-002-proxy-client-and-prewarm-claim
+stageContinuation: handle = await claim_prewarm
+links:
+  blackbox_dispatch.generate: '#card-generate'

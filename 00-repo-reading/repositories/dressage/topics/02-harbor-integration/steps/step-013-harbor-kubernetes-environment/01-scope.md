@@ -29,39 +29,31 @@
 
 ### 3.1 本步在 Harbor 接入主线中的位置
 
-沿用 Step 010、011 的整体主线，各步保持相同图形结构。**本步当前只读环境对象创建、启动调用与运行接口合同；具体 Agent Sandbox 操作未实现，后续阅读显式假设接口满足要求。** 具体入口与返回位置见 3.2；图中回调和 HTTP 均标明交互方式，不当作同一同步调用栈。
+沿用 Step 010、012 的公共调用树。★ 标出本步的准备流程及后端启动位置。环境对象的来路接 Step 012，Agent 准备交给 Step 014。
 
-图内标注直接对应本步：**[本步]** 是当前展开位置，**[交给 Step …]** 是停止与交接位置；其余节点保留作整体背景。
-
-```python
-# 关系示意，不是可执行代码；标记的是本步观察位置。
-Slime 的 rollout hook
-  -> generate_rollout_harbor_sync                 # 训练入口；API-only 路线不必执行这里。
-       -> _run_harbor_rollout -> _run_round -> _run_partition
-            -> _CREATE_JOB(job_config)          # 创建 Job 时组成各次尝试的配置。
-            -> plugin.on_job_start(job)          # 挂接路由配置与生命周期回调。
-            -> Harbor Job.run
-                 -> _run_trials_with_queue -> TrialQueue -> Trial.run  # [本步] Trial.create 内的 _init_agent_environment 创建后端对象（早于 Trial.run）。
-                      -> _prepare                # 环境与 Agent 准备。
-                           -> Environment.start  # [本步] _prepare 中启动环境，核对就绪与超时。
-                                -- 目标接缝 --> K8s 适配 -> Agent Sandbox -> Pod  # [本步先认合同] 具体适配与冷创建验证待实施。
-                           -> Agent.setup  # [交给 Step 014] 环境准备好后，从这里继续。
-                      -> _run
-                           -> _run_agent         # 把题目交给 Agent，执行中请求模型。
-                           -> _collect_artifacts # 收集产物；按评测模式安排环境停止。
-                           -> _run_verifier      # 使用题目的验证规则取得评分。
-                      -> _finalize  # [本步按需回查] 环境停止合同；停止也可能已在 _run 中发生。
-                           == END 事件 ==> plugin._on_end
-                                            # 回调内部的轨迹处理留到实际接入时回查。
-            <- JobResult
-            -> plugin.on_job_end(...)           # 整份 Job 返回后的插件收尾。
-            -> _bundle_samples                   # 训练路线的结果转换。
-       <- Sample 组与 metrics
-  <- RolloutFnTrainOutput
-
-# Agent.run 期间的模型交互，不是等 Trial 结束才发请求：
-Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务
-# 只做 API 评估时，调用方也可以从 Harbor Job 进入，不启动 Slime 训练。
+```text
+阅读位置  	阶段　　              	调用树                                              	公共交接说明
+          	Slime 发起 rollout　　	generate_rollout_harbor_sync                     	# Slime 从配置的入口发起一批任务。
+          	Dressage 组织批次     	├─ _run_harbor_rollout                           	# 组织整批工作，接回各轮结果，恢复样本组顺序。
+          	　　　　              	│  ├─ _run_round → _run_partition                	# 按运行配置分区，每个分区运行一个 Harbor Job。
+          	　　　　              	│  │  ├─ await plugin.on_job_start(job)          	# Job 运行前，插件挂接路由与生命周期回调。
+          	Harbor 执行任务       	│  │  ├─ result = await job.run()                	# Dressage 在这里等待该分区的 JobResult。
+          	　　　　              	│  │  │  ├─ _run_trials_with_queue               	# 将待运行配置交给队列，等待各次尝试的结果。
+          	　　　　              	│  │  │  │  └─ … → Trial.run                     	# 以下展开其中一次尝试。
+★         	　　　　              	│  │  │  │     ├─ _prepare
+★         	　　　　              	│  │  │  │     │  ├─ … → Environment.start
+          	　　　　              	│  │  │  │     │  └─ … → Agent.setup
+          	　　　　              	│  │  │  │     ├─ _run
+          	　　　　              	│  │  │  │     │  ├─ _run_agent                  	# Agent 执行期间，经 Gateway 和 Dressage Proxy 请求模型。
+          	　　　　              	│  │  │  │     │  ├─ _collect_artifacts
+          	　　　　              	│  │  │  │     │  └─ _run_verifier
+          	　　　　              	│  │  │  │     └─ finally → _finalize            	# 收尾并保存本次尝试的结果。
+          	　　　　              	│  │  │  │                  END ⇒ plugin._on_end 	# 插件收到一次 Trial 的结束事件。
+          	　　　　              	│  │  │  └─ return self._job_result              	# Job 汇总 TrialResult，将 JobResult 交回 _run_partition。
+          	Dressage 交回样本     	│  │  ├─ await plugin.on_job_end(result)         	# job.run() 已返回，插件收到整个 Job 的结果。
+          	　　　　              	│  │  └─ … → _bundle_samples(...)                	# 将尝试的轨迹转换为训练样本。
+          	　　　　              	│  └─ return ordered, metrics                    	# 排好序的样本组与指标交回批量入口。
+          	　　　　              	└─ return RolloutFnTrainOutput(...)              	# Slime 接回整批样本组与指标。
 ```
 
 <a id="reading-navigation"></a>
@@ -70,7 +62,7 @@ Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务
 
 **当前范围：只看调用合同，暂缓具体后端。** start 接口已读，剩余六个运行方法已按确认范围建卡，仍待逐项接清。下面只链接本地函数卡，卡片建立不代表阅读完成。
 
-**阅读导航随实际问题更新。** 图中保留真实调用关系；表中的编号用于定位阅读入口。逐段带读时更新当前函数、停留位置、回查入口和返回位置，不按卡片清单一次读完。已讨论内容与待读内容分别标明。
+**阅读导航随实际问题更新。** 左栏顺读四个动作，中栏的函数编号对应下方阅读表，右栏说明该动作的结果或执行条件。逐段带读时更新当前函数、停留位置、回查入口和返回位置，不按卡片清单一次读完。已讨论内容与待读内容分别标明。
 
 <a id="current-reading"></a>
 
@@ -82,29 +74,46 @@ Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务
 >
 > **本步边界**：未逐项阅读的运行接口和实际适配验证仍保留，推荐下一入口不等于 Step 013 全部完成。其余接口可否在后续真实消费位置回查，作为后续安排建议。
 
-```python
-# 已读：对象在 Trial 初始化时创建。
-[1] Trial._init_agent_environment -> self.agent_environment
+<!-- scope-trees:start -->
 
-# 已读：运行到 _prepare 后才真正调用启动。
-Trial._prepare
-  -> [2] _setup_agent_environment -> [2.1] _start_agent_environment
-       -> [3] await self.agent_environment.start(...)
-  -> [3A.0] run_healthcheck(...)         # 用途已讨论；细节按需回查。
-       -> [3A] self.exec(...) -> ExecResult  # 读到 1592 行时再进接口卡。
-       # exec 返回后，接回 1594 行的 result.return_code 判断。
-  -> [3B.0] _upload_injected_skills(...)  # 用途已讨论：准备目标目录并上传技能。
-       -> [3B] upload_dir(...)          # 上传本地 source 到环境内 target_dir。
-  -> with_default_user(...)              # 当前返回处：临时设置默认用户。
-       -> _setup_agent(...)              # Agent 准备交给 Step 014。
+**接 Step 012 · 环境对象从哪里来**
 
-# 其余接口地图：按需要回查，不是 _prepare 下面连续执行一遍。
-[3B] upload_file / upload_dir             # 本地文件/目录进入环境。
-     download_file / download_dir        # 环境中的文件/目录回到本地。
-[3C] stop(delete=...)                     # 停止与删除要求；调用发生在后续收尾阶段。
-
-# [4] 具体 Agent Sandbox 实现、冷创建与回收验证：后续实施，不在本轮下钻。
+```text
+[1] 创建对象 	Trial.__init__ → self._init_agent_environment()
+             	└─ self.agent_environment = EnvironmentFactory.create_environment_from_config(...) 	# Trial 保存工厂返回的环境对象，供 _prepare 启动。
 ```
+
+**本步主树 · Trial 怎样准备环境并交给 Agent**
+
+```text
+本步动作   	调用骨架                                                      	结果或条件
+           	Trial._prepare
+启动环境   	├─ [2] await self._setup_agent_environment()
+           	│  └─ [2.1] await self._start_agent_environment()
+           	│     └─ await asyncio.wait_for(...)
+           	│        └─ [3] self.agent_environment.start(force_build=...) 	# 启动 [1] 保存的环境，完成后回到 _prepare。
+
+检查就绪   	├─ [3A.0] await self.agent_environment.run_healthcheck()
+           	│  └─ [3A] result = await self.exec(hc.command, ...)          	# 有检查配置时执行命令，返回码为 0 即通过。
+
+上传技能   	├─ [3B.0] await self._upload_injected_skills()
+           	│  └─ … → [3B] await self.agent_environment.upload_dir(...)   	# 有注入技能且目标目录已确定时，逐个上传。
+
+交给 Agent 	└─ with self.agent_environment.with_default_user(...)
+           	   └─ await self._setup_agent()                               	# 本例 user_agent=None，接 Step 014 的 Agent 准备。
+```
+
+**本步接口回查 · 文件传输与环境回收**
+
+```text
+[3B] 本地 → 环境 	upload_file(...)、upload_dir(...)                          	# 技能上传使用 upload_dir。
+     环境 → 本地 	download_file(...)、download_dir(...)
+[3C] 正常停止    	SingleStepTrial._run → … → self._stop_agent_environment()  	# separate 模式在 verifier 前停止，shared 模式在 verifier 后停止。
+     最终清理    	Trial.run 的 finally → _finalize → _stop_agent_environment 	# 已标记停止时直接返回，否则调用下方接口。
+     停止接口    	self.agent_environment.stop(delete=...)                    	# 按环境配置传入 delete。
+```
+
+<!-- scope-trees:end -->
 
 <a id="reading-sequence"></a>
 
@@ -118,7 +127,7 @@ Trial._prepare
 | 3A. 命令执行 · 按需回查 | [BaseEnvironment.exec（含 ExecResult）](02-short-term-memory/functions/harbor/environments/base.py/BaseEnvironment.exec.md)；卡已建，待讨论 | 看 command/cwd/env/timeout_sec/user，输出 return_code/stdout/stderr；从 _prepare 的健康检查调用回查，读完返回该调用方，后端实现暂缓。 |
 | 3B.0. 技能上传 · 用途已讨论 | [Trial._upload_injected_skills](02-short-term-memory/functions/harbor/trial/trial.py/Trial._upload_injected_skills.md#upload-skills-mainline) | 先看 source 与目标目录的对应，再按需进入 upload_dir；返回 _prepare 后继续默认用户与 Agent 准备 |
 | 3B. 文件与目录传输 · 待讨论 | [upload_file](02-short-term-memory/functions/harbor/environments/base.py/BaseEnvironment.upload_file.md) · [upload_dir](02-short-term-memory/functions/harbor/environments/base.py/BaseEnvironment.upload_dir.md) · [download_file](02-short-term-memory/functions/harbor/environments/base.py/BaseEnvironment.download_file.md) · [download_dir](02-short-term-memory/functions/harbor/environments/base.py/BaseEnvironment.download_dir.md)；四卡已建，按一组方向合同阅读 | 区分本地路径与环境路径，明确上传/下载方向；每卡保留真实消费场景，不把四个方法当作 _prepare 中连续执行的步骤。 |
-| 3C. 停止与删除 · 待讨论 | [BaseEnvironment.stop](02-short-term-memory/functions/harbor/environments/base.py/BaseEnvironment.stop.md)；卡已建；[已读 Trial 收尾位置](../step-011-harbor-trial-lifecycle/02-short-term-memory/functions/harbor/trial/trial.py/Trial._finalize.md) | 看 delete 的含义与谁在何时调用 stop，读完返回 _stop_agent_environment 和 _finalize；资源是否释放留给实测，不是在 _prepare 中停止环境。 |
+| 3C. 停止与删除 · 待讨论 | <a id="environment-stop-contract"></a>[BaseEnvironment.stop](02-short-term-memory/functions/harbor/environments/base.py/BaseEnvironment.stop.md)；卡已建；[已读 Trial 收尾位置](../step-011-harbor-trial-lifecycle/02-short-term-memory/functions/harbor/trial/trial.py/Trial._finalize.md) · [接 Step 018 的后端 stop](../step-018-harbor-sandbox-backend/01-scope.md#backend-stop) | 看 delete 的含义与谁在何时调用 stop，读完返回 _stop_agent_environment 和 _finalize；资源是否释放留给实测，不是在 _prepare 中停止环境。 |
 | 4. 实现与验证 · 实施待办 | 尚未进入具体 Agent Sandbox Environment；不预建实现卡 | 适配类缺口、冷创建、文件/命令/回收验证继续保留。可以待后续正常主线读清后回访，不能据接口阅读声称已接入。 |
 
 **本轮按当前调用逐段展开。** run_healthcheck 的用途已讨论，重试细节按需回查。技能上传用途已讨论，当前回到 with_default_user，先认其临时设置默认用户的用途；_setup_agent 是 Step 014 的入口；本例 user_agent=None，相关 user-agent/bridge 分支暂略。_write_stream_handle 只认辅助记录，不另开机制专题。

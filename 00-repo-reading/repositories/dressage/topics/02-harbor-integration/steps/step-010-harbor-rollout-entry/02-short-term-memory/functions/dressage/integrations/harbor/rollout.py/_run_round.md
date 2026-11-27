@@ -72,6 +72,8 @@ execution_round += 1
 
 </details>
 
+<a id="partition-pending"></a>
+
 ### 1. 先看工作怎样分区（915 行）
 
 **输入**：`pending` 是本轮待执行的 `_GroupWork` 列表。每项已经带着模板和 `spec`；本次把它传给 `_partition_work`，函数内部接收参数的名字是 `work`。

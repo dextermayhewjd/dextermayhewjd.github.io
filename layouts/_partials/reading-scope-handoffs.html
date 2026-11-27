@@ -1,0 +1,66 @@
+{{- $path := path.Join "00-repo-reading/repositories" .step "01-scope.md" -}}
+{{- $excerpt := findRESubmatch "(?s)<!-- scope-trees:start -->(.*?)<!-- scope-trees:end -->" (readFile $path) -}}
+{{- if ne (len $excerpt) 1 }}{{ errorf "Expected one call-tree excerpt in %s" $path }}{{ end -}}
+{{- $noteLinks := dict -}}
+{{- $indented := false -}}
+{{- with .page.Resources.Get "reader.yaml" }}
+  {{- $options := .Content | transform.Unmarshal }}
+  {{- $noteLinks = $options.noteLinks | default (dict) }}
+  {{- $indented = $options.indentedCallTree | default false }}
+{{- end -}}
+<div class="reading-handoff-trees">
+{{- $parts := split (index (index $excerpt 0) 1) "```" }}
+{{- range $i, $part := $parts }}
+  {{- if modBool $i 2 }}
+    {{- if and $.returnSummary (eq $i (sub (len $parts) 1)) }}
+      {{- $part = $.returnSummary }}
+    {{- else if and $.trialEntrySummary (eq $i 2) }}
+      {{- /* The first paragraph introduces the next tree. Keep its heading and any following text. */}}
+      {{- $remaining := after 1 (split (strings.TrimSpace $part) "\n\n") }}
+      {{- $part = printf "%s\n\n%s" $.trialEntrySummary (delimit $remaining "\n\n") }}
+    {{- end }}
+    {{- with strings.TrimSpace $part }}{{ $.page.RenderString (dict "display" "block") . }}{{ end }}
+  {{- else }}
+    {{- if not (hasPrefix $part "text\n") }}{{ errorf "Expected a text call tree in %s" $path }}{{ end }}
+    {{- if $indented }}
+      {{- $body := strings.TrimSuffix "\n" (strings.TrimPrefix "text\n" $part) }}
+      {{- if in $body "\t" }}
+        {{- range split $body "\n" }}
+          {{- if in . "\t" }}
+            {{- $row := index (findRESubmatch "^([^\\t]*)\\t((?:(?:│ |  )\\t)*)(.*)$" .) 0 }}
+            {{- $label := strings.TrimSpace (index $row 1) }}
+            {{- $stem := index $row 2 }}
+            {{- $call := index $row 3 }}
+            {{- $note := "" }}
+            {{- if in $call "\t" }}
+              {{- $fields := split $call "\t" }}
+              {{- $call = strings.TrimRight " " (index $fields 0) }}
+              {{- $note = index (last 1 $fields) 0 }}
+            {{- else }}
+              {{- with findRESubmatch "^(.+?) {2,}((?:\\p{Han}|Harbor |Dressage ).*)$" $call }}
+                {{- $call = strings.TrimRight " " (index (index . 0) 1) }}
+                {{- $note = index (index . 0) 2 }}
+              {{- end }}
+            {{- end }}
+            <div class="reading-handoff-row reading-indented-call"><span>{{ $label }}</span><code>{{ $stem }}{{ $call }}</code><span class="reading-call-note">{{ $note }}</span></div>
+          {{- else if and . (not (findRE "^─+$" .)) }}
+            <p><strong>{{ . }}</strong></p>
+          {{- end }}
+        {{- end }}
+      {{- else }}
+        {{- range split $body "\n" }}<p>{{ . }}</p>{{ end }}
+      {{- end }}
+      {{- continue }}
+    {{- end }}
+    {{- $gap := false }}
+    {{- range split (strings.TrimSuffix "\n" (strings.TrimPrefix "text\n" $part)) "\n" }}
+      {{- if . }}
+        <div class="reading-handoff-row{{ if $gap }} reading-handoff-start{{ end }}">{{ partial "reading-call-cells.html" (dict "row" . "noteLinks" $noteLinks) }}</div>
+        {{- $gap = false }}
+      {{- else }}
+        {{- $gap = true }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+</div>

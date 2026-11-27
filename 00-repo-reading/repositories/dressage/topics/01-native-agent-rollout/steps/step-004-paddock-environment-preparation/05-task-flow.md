@@ -15,33 +15,36 @@ Step 000 建立了 generate 的整体交接。本步只展开其中预热未命�
 以下是职责与数据交接图，编号对应 scope 的三个主要阶段；省略参数细节和异常分支，完整代码在函数卡中。
 
 ```text
-blackbox_dispatch.generate:222
-  -> BlackboxAgentPaddock.init
-     |
-     +- 1. environment request                    71-85
-     |     -> merge env_args
-     |     -> spec = SandboxSpec(...)
-     |          services: SandboxServiceSpec(...)
-     |
-     +- 2. acquire environment and endpoint        86-116
-     |     -> create_task = asyncio.create_task(...)
-     |          runs: provider.create(spec)
-     |     -> lease = await asyncio.shield(create_task)
-     |     -> endpoint = lease.endpoints.get("blackbox")
-     |          if missing:
-     |            endpoint = await provider.get_public_url(...)
-     |            lease.endpoints["blackbox"] = endpoint
-     |     -> endpoint = endpoint.normalized()
-     |     -> if _wait_health: await client.health(endpoint)
-     |
-     +- 3. save and return state                   117-151
-           -> state = SandboxState(...)
-           -> self._leases[traj_id] = lease
-           -> self._states[traj_id] = state
-           -> return state
-  <- state
-  -> initialized = True                           229
-  -> paddock.register_agent(state, ...)            233; next handoff
+blackbox_dispatch.generate(...)                                      blackbox_dispatch.py:222–229
+├─ BlackboxAgentPaddock.init(traj_id, env_type, env_args)            paddock.py:64–70
+│  ├─ ① 整理本次任务的环境需求                                       paddock.py:71–85
+│  │  ├─ 合并 env_args 与额外参数                                    paddock.py:71
+│  │  └─ spec = SandboxSpec(...)                                     paddock.py:72–85
+│  │     └─ services 包含 SandboxServiceSpec(...)                    paddock.py:76–82
+│  │        → 写明 blackbox 服务的端口和健康检查路径，此时只有需求描述
+│  │
+│  ├─ ② 取得沙箱以及服务入口                                         paddock.py:86–116
+│  │  ├─ asyncio.create_task(self._provider.create(spec))            paddock.py:86–89
+│  │  │  → 由当前 SandboxProvider 按 spec 创建或取得环境
+│  │  ├─ lease = await asyncio.shield(create_task)                   paddock.py:91
+│  │  │  → 等待 provider 交回 SandboxLease，后续用它查服务入口并管理沙箱
+│  │  ├─ endpoint = lease.endpoints.get("blackbox")                  paddock.py:106
+│  │  │  └─ 缺少入口时才调用 self._provider.get_public_url(...)       paddock.py:107–113
+│  │  │     → 将补取的服务入口写回 lease.endpoints
+│  │  ├─ endpoint = endpoint.normalized()                            paddock.py:114
+│  │  │  → 整理入口数据，尚未探测服务
+│  │  └─ 启用健康检查时，await self._client.health(endpoint)          paddock.py:115–116
+│  │     → 向该入口发 HTTP 请求，检查 Blackbox 服务能否响应
+│  │
+│  └─ ③ 保存环境记录，交回本次任务的访问状态                         paddock.py:117–151
+│     ├─ state = SandboxState(...)                                   paddock.py:117–130
+│     │  → 汇集 trajectory_id、sandbox_id、sandbox_url 等信息
+│     ├─ self._leases[traj_id] = lease；self._states[traj_id] = state  paddock.py:149–150
+│     │  → Paddock 按执行标识留存两份记录，供后续操作查找
+│     └─ return state                                                paddock.py:151
+│        → 调用方 generate 接住本次任务的 state
+└─ initialized = True                                                blackbox_dispatch.py:229
+   → 下一步把 state 传给 paddock.register_agent(...)                  blackbox_dispatch.py:233
 ```
 
 1. **需求整理**：spec 描述要什么环境，内部服务描述说明要访问什么服务；创建这些 Python 对象本身没有创建运行环境。

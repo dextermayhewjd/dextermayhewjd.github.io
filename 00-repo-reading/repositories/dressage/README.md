@@ -24,7 +24,7 @@
 - 本轮核对提交：`3e3142fe8ea07e4504c3b20a936a4c201a3de44c`。
 - Harbor 版本对照（2026-11-11）：本机已有 `/home/fredkeira/projects/harbor`，HEAD `500af91374dcc43b59fac54cf90295646617b14d`；pyproject 标为 0.25.0，但比发布标签多 123 个提交。Dressage 已读调用方仍依据其锁定的 0.18.0；用户现已确认 Step 011 起直接读 Harbor v0.25.0 发布标签（fdba28fc），跨版本运行待验证；[来源与升级核对](references/agent-sandbox-harbor-compatibility.md#harbor-version-upgrade-20261111)另存，旧阅读记录保留版本归属。
 - Harbor 当前本地源码（2026-11-16）：`/home/hongshi/projects/harbor`，HEAD 与 `v0.25.0` 标签均为 `fdba28fc411e47e8765420a1a063b4918fce3def`，工作区干净，origin 为 `https://github.com/harbor-framework/harbor.git`。后续沿用此路径；上条保留旧环境的版本对照历史。
-- 当前接续：2026-11-17，[Step 016](topics/02-harbor-integration/steps/step-016-cancellation-and-retries/01-scope.md) 的单次外部取消、清理正常完成路径已完成本轮源码阅读：取消记录/CANCEL → 输出恢复 → finally/END → 脱敏/日志关闭 → 继续传播取消。用户已讨论并复述相关职责，不等于全部分支掌握；未验证真实资源释放。当前按用户要求回访 Step 013，先核对 BaseEnvironment 的沙箱接口及现成例子，见[接口对照](references/harbor-sandbox-interface-map.md)。Step 017 接入验证尚未开启；普通失败重试和复杂清理不新增为必读前置。
+- 当前接续：2026-11-17，[Step 016](topics/02-harbor-integration/steps/step-016-cancellation-and-retries/01-scope.md) 的单次外部取消、清理正常完成路径已完成本轮源码阅读：取消记录/CANCEL → 输出恢复 → finally/END → 脱敏/日志关闭 → 继续传播取消。用户已讨论并复述相关职责，不等于全部分支掌握；未验证真实资源释放。2026-11-18 接续 [Step 018 · Harbor 沙箱后端](topics/02-harbor-integration/steps/step-018-harbor-sandbox-backend/01-scope.md)，已沿工厂、启动和 oracle 用例读到 [3.2] 的 stop。本轮已沿 stop → AsyncSandbox.terminate 读到 SDK 向 Kubernetes API 提交删除 Claim 的请求；[4] 的单次 Trial 冒烟验证留待后续。Agent Sandbox 集群运行证据待取得。Step 017 接入验证尚未开启；普通失败重试和复杂清理不新增为必读前置。
 - 阅读深度反馈（2026-11-09）：用户表示逐函数下潜负担过重，同时希望保留 Step 010–017 来理解 Harbor 接入与评测框架整体。继续沿既有路线走通模块主线，按接口、资源和数据正确性决定下钻深度，不自动把每个 helper 变成必读卡；在生命周期和环境接口清楚后穿插最小实践，不等最后才验证。已读记录与编号保留，未实施边界见 [Step 010 形成过程](topics/02-harbor-integration/steps/step-010-harbor-rollout-entry/04-flow.md)。
 - 阅读方式：先收尾原生 generate 的轨迹、样本和清理，再沿 Harbor 接入主题推进。深度依据[学习指南 4.3](references/design-on-slime.md#six-stage-reading-order)，不把每个辅助函数扩成独立专题。
 - 当前学习内容在 Markdown 中预览；博客呈现另按用户明确要求处理。
@@ -87,4 +87,5 @@
 
 ## 沙箱基础设施与岗位参考
 
+- [Agent RL 基础设施走到了哪里](references/agent-rl-infra-capabilities-and-bottlenecks.md) 对照社区已有能力、本地验收和仍需测量的瓶颈，说明 Agent Sandbox 单题实验怎样接回 Slime 的训练数据与等待时间。
 - [沙箱基础设施、岗位职责与本地实践：原始讨论](implementation/references/sandbox-infra-discussion-original.md)：实施公共参考材料，不限定于 MiniMax 接入；保留用户提供的正文，尚未逐项核验。

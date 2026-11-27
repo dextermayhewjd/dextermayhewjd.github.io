@@ -1,6 +1,6 @@
 # 05 · Step 010：从批量 rollout 入口定位 Harbor 执行
 
-> 最终收束（2026-11-11）：用户确认 Step 010 主线结束。首次总结之后，又补读了数据源配置/spec 来源、模板组到工作项、按指纹分区、Job 配置与插件交接、结果归组、重试及批次返回；记录见[函数索引](02-short-term-memory/overview.md)。最终得到 Sample 组与 metrics，训练路径由外层包装交回 Slime。以下正文保留首次总结的历史粒度，“当时未展开”不表示本次补读未发生；全部异常与内部算法仍未通读，未运行集群或训练实验。
+> 最终收束（2026-11-11）：用户确认 Step 010 主线结束。首次总结之后，又补读了数据源配置/spec 来源、模板组到工作项、按指纹分区、Job 配置与插件交接、结果归组、重试及批次返回；记录见[函数索引](02-short-term-memory/overview.md)。最终得到 Sample 组与 metrics，训练路径由外层包装交回 Slime。第 2 节调用树对应 Scope 3.2，第 4 节保留首次收束时的阅读边界。全部异常与内部算法仍未通读，未运行集群或训练实验。
 
 > Slime 反复发起批次请求；Dressage 数据源提供 Harbor 任务模板，批次函数组织执行与结果检查；下游创建 Harbor Job、挂接插件，最终将样本组与指标交回外层。
 
@@ -12,23 +12,39 @@
 
 ## 2. 已读主干与下游交接
 
-```python
-generate_rollout_harbor_sync
-└─ run(_run_harbor_rollout(...))
-   ├─ 准备配置、Proxy 能力与 Gateway runtime
-   ├─ get_samples / _resolve_work  # 准备本批 work。
-   ├─ pending → _run_round        # 执行与失败组去向由父函数组织。
-   │             └─ run_partition → _run_partition
-   │                  ├─ _CREATE_JOB(job_config)
-   │                  ├─ _PLUGIN_FACTORY(...)
-   │                  ├─ plugin.on_job_start(job)
-   │                  ├─ await job.run()
-   │                  └─ plugin.on_job_end(result)
-   ├─ completed → ordered       # 恢复组顺序，检查有效性与版本。
-   └─ return ordered, metrics
+```text
+阅读位置               	调用骨架                                                             	交接说明
+
+① 选择入口             	--rollout-function-path                                              	# 训练脚本选定下方的批量入口
+
+② 进入批量入口         	generate_rollout_harbor_sync
+③ 进入批次父函数       	├─ groups, metrics = run(_run_harbor_rollout(...))
+　　　　　　　　　　　 	│  ├─ … → _read_proxy_capabilities(...)                              	# 检查 Proxy 能力，随后取得 Gateway runtime
+　　　　　　　　　　　 	│  ├─ source_groups = data_source.get_samples(target)                	# 取得本批的 Sample 模板组
+　　　　　　　　　　　 	│  ├─ work = _resolve_work(data_source, source_groups)               	# 把模板组对到可运行的工作项
+　　　　　　　　　　　 	│  ├─ pending = list(work)
+　　　　　　　　　　　 	│  ├─ while pending
+④ 进入本轮调度         	│  │  ├─ outcomes = await _run_round(...)
+　　　　　　　　　　　 	│  │  │  ├─ partitions = _partition_work(pending)
+　　　　　　　　　　　 	│  │  │  ├─ nested = await asyncio.gather(...)                       	# 等本轮各分区完成
+⑤ 跟入其中一个分区     	│  │  │  │  └─ run_partition(...) → _run_partition(...)
+　　　　　　　　　　　 	│  │  │  │     ├─ job = await _CREATE_JOB(job_config)
+　　　　　　　　　　　 	│  │  │  │     ├─ templates, bindings = _assign_partition_trials(...)
+　　　　　　　　　　　 	│  │  │  │     ├─ plugin = _PLUGIN_FACTORY(...)
+　　　　　　　　　　　 	│  │  │  │     ├─ await plugin.on_job_start(job)
+　　　　　　　　　　　 	│  │  │  │     ├─ result = await job.run()                           	# ← 从此行可进入 Step 011
+　　　　　　　　　　　 	│  │  │  │     ├─ await plugin.on_job_end(result)
+　　　　　　　　　　　 	│  │  │  │     └─ … → return 本分区的组结果                          	# 已按分区内原位置归组
+　　　　　　　　　　　 	│  │  │  └─ return 展平后的 outcomes                                 	# 各分区结果合为本轮的一份列表
+⑥ 回到③，接回本轮结果  	│  │  └─ outcomes → completed / next_pending                         	# 成功组按位置保存，可重试组留在本批
+　　　　　　　　　　　 	│  ├─ …                                                              	# 处理失败组
+⑦ 仍在③，恢复顺序并验收	│  ├─ ordered = [completed[position] …]                              	# 恢复输入顺序，检查批次并汇总指标
+　　　　　　　　　　　 	│  └─ return ordered, metrics                                        	# 回到外层入口，赋给 groups 和 metrics
+⑧ 回到②，交回 Slime    	└─ return RolloutFnTrainOutput(samples=groups,
+　　　　　　　　　　　 	                               metrics=metrics)
 ```
 
-这是跨函数关系示意，非可执行代码。父函数六段已介绍；_run_round、_run_partition 的整体实现只作职责与关键调用定位，不能算作已深读。
+①–⑧ 对应 [Scope 3.2 的阅读顺序](01-scope.md#reading-sequence)。⑤ 在分区内等待 Harbor Job 返回，⑥ 回到批次循环接收各组结果，⑧ 由外层入口把样本组和指标交回 Slime。
 
 进入：[批量入口卡](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/generate_rollout_harbor_sync.md)；[批次父函数卡](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_harbor_rollout.md)。
 

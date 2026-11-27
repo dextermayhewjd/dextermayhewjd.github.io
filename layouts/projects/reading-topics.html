@@ -1,0 +1,29 @@
+{{ define "main" }}
+{{ $steps := site.GetPage "/projects/source-reading/slime" }}
+{{ if eq .Path "/projects/source-reading/dressage" }}{{ $steps = . }}{{ end }}
+{{ $showTopics := and $steps $steps.RegularPages }}
+<header class="page-header">
+  {{ partial "breadcrumbs.html" . }}
+  <h1>{{ if $showTopics }}{{ $steps.Title }}{{ else }}{{ .Title }}{{ end }}</h1>
+</header>
+{{ if eq .Path "/projects/source-reading/dressage" }}
+<section class="post-content"><h2>设计与 Slime 的对照</h2>
+{{ $guide := readFile "00-repo-reading/repositories/dressage/references/design-on-slime.md" }}
+{{ index (split (index (split $guide "<!-- execution-routes:start -->") 1) "<!-- execution-routes:end -->") 0 | markdownify }}
+</section>
+{{ end }}
+{{ if $showTopics }}
+<nav class="reading-topic-directory" aria-label="{{ $steps.Title }} 阅读主题">
+  {{ $groups := partialCached "reading-topic-groups.html" $steps $steps.Path }}
+  {{ partial "reading-topics.html" (dict "groups" $groups "page" .) }}
+</nav>
+{{ end }}
+{{ if eq .Path "/projects/slime" }}
+  {{ if $showTopics }}<details class="slime-references"><summary>框架参考章节</summary>{{ end }}
+  <div class="post-content">{{ .Content }}</div>
+  <nav aria-label="Slime 框架参考章节">
+    <ul>{{ range .Pages.ByWeight }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul>
+  </nav>
+  {{ if $showTopics }}</details>{{ end }}
+{{ end }}
+{{ end }}

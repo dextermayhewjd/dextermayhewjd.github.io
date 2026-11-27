@@ -1,0 +1,16 @@
+tree: |
+  任务开始前，选择本次执行的服务并登记会话配置    generate.py:254–279
+  ├─ ① _AdapterService 保存模型依赖和可复用的服务端点    generate.py:167–182
+  │  └─ _AdapterService.__init__（进程首次创建该对象时）    generate.py:168–182
+  │     └─ _AdapterService.endpoint，准备默认 Agent 的端点    generate.py:182
+  │        ├─ 缓存未命中时，按 Agent 类型创建带有 HTTP 应用的 Adapter    generate.py:187–195
+  │        └─ run_app_in_thread 启动后台监听，交回实际端口    aiohttp_threaded.py:46–98
+  │           → 服务对象将 Adapter、对外地址 adapter_url 和句柄放入缓存    generate.py:210–222
+  ├─ ② _AdapterService.endpoint，按本次 Agent 名称取端点    generate.py:257–259
+  │  → 本例直接复用默认端点，未命中时才创建和启动    generate.py:184–200
+  ├─ ③ _session_id，沿用已有编号，或按题目和样本生成编号    generate.py:438–443
+  │  → 调用方把同一个编号保存到样本和本地变量    generate.py:269
+  └─ ④ BaseAdapter.open_session，用本次编号登记采样参数、模板选项与追踪信息    adapters/common.py:275–292
+     └─ Session 保存在该 Adapter 的会话表中，供请求处理和后续导出使用    adapters/common.py:285–292
+links:
+  adapter_url: '#card-adapter-address'

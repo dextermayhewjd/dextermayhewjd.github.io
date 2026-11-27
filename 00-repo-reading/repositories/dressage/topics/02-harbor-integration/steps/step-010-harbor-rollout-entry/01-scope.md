@@ -21,37 +21,36 @@
 
 ### 3.1 本步在 Harbor 接入主线中的位置
 
-这是稳定的职责图，不是把所有异步回调合成同一调用栈。原生 blackbox_dispatch/Paddock/BlackboxServer 路线作为前序背景，不嵌入本图。
+沿用 Step 011 的整体调用树。★ 标出本步阅读位置，编号对应 3.2。同一行的 ③、⑥、⑦ 分别定位批次准备、接回结果和恢复顺序。
 
-当前同步训练路径由 Slime 外层按 rollout_id 反复调用 rollout hook；下图展示其中一批的交接。_run_harbor_rollout 内部的 pending 循环属于这一批，不是外层训练批次循环。
+**进入前**　① [选择训练入口](https://github.com/Accio-Lab/Dressage/blob/3e3142fe8ea07e4504c3b20a936a4c201a3de44c/examples/harbor/run_harbor_training_qwen3.5_4b.sh#L67)。训练脚本用 `--rollout-function-path` 选定下方的批量入口。
 
-```python
-# 关系示意，不是可执行代码；标记的是本步观察位置。
-Slime 的 rollout hook
-  -> generate_rollout_harbor_sync                 # Step 010 本步：训练入口；API-only 路线不必执行这里。
-       -> _run_harbor_rollout -> _run_round -> _run_partition
-            -> plugin.on_job_start(job)          # 挂接路由配置与生命周期回调。
-            -> Harbor Job.run
-                 -> Trial.run                    # 一次尝试的组织者。
-                      -> _prepare                # 环境与 Agent 准备。
-                           -> Environment.start
-                                -- 目标接缝 --> K8s 适配 -> Agent Sandbox -> Pod  # 待对齐/验证。
-                           -> Agent.setup        # 按配置准备所选 Agent。
-                      -> _run
-                           -> Agent.run          # 执行任务，并在过程中请求模型。
-                           -> Verifier.verify    # 收集评测结果。
-                      -> _finalize               # 清理环境并发出生命周期事件。
-                           == END 事件 ==> plugin._on_end
-                                            -> commit_attempt
-            <- JobResult 与插件结果
-            -> _bundle_samples                   # 训练路线的结果转换。
-       <- Sample 组与 metrics
-  <- RolloutFnTrainOutput
-
-# Agent.run 期间的模型交互，不是等 Trial 结束才发请求：
-Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务
-# 只做 API 评估时，调用方也可以从 Harbor Job 进入，不启动 Slime 训练。
+```text
+阅读位置  	阶段　　              	调用树                                              	公共交接说明
+★ ②       	Slime 发起 rollout　　	generate_rollout_harbor_sync                     	# Slime 从配置的入口发起一批任务。
+★ ③ ⑥ ⑦   	Dressage 组织批次     	├─ _run_harbor_rollout                           	# 组织整批工作，接回各轮结果，恢复样本组顺序。
+★ ④ ⑤     	　　　　              	│  ├─ _run_round → _run_partition                	# 按运行配置分区，每个分区运行一个 Harbor Job。
+          	　　　　              	│  │  ├─ await plugin.on_job_start(job)          	# Job 运行前，插件挂接路由与生命周期回调。
+★ ⑤       	Harbor 执行任务       	│  │  ├─ result = await job.run()                	# Dressage 在这里等待该分区的 JobResult。
+          	　　　　              	│  │  │  ├─ _run_trials_with_queue               	# 将待运行配置交给队列，等待各次尝试的结果。
+          	　　　　              	│  │  │  │  └─ … → Trial.run                     	# 以下展开其中一次尝试。
+          	　　　　              	│  │  │  │     ├─ _prepare
+          	　　　　              	│  │  │  │     │  ├─ … → Environment.start
+          	　　　　              	│  │  │  │     │  └─ … → Agent.setup
+          	　　　　              	│  │  │  │     ├─ _run
+          	　　　　              	│  │  │  │     │  ├─ _run_agent                  	# Agent 执行期间，经 Gateway 和 Dressage Proxy 请求模型。
+          	　　　　              	│  │  │  │     │  ├─ _collect_artifacts
+          	　　　　              	│  │  │  │     │  └─ _run_verifier
+          	　　　　              	│  │  │  │     └─ finally → _finalize            	# 收尾并保存本次尝试的结果。
+          	　　　　              	│  │  │  │                  END ⇒ plugin._on_end 	# 插件收到一次 Trial 的结束事件。
+          	　　　　              	│  │  │  └─ return self._job_result              	# Job 汇总 TrialResult，将 JobResult 交回 _run_partition。
+★ ⑤       	Dressage 交回样本     	│  │  ├─ await plugin.on_job_end(result)         	# job.run() 已返回，插件收到整个 Job 的结果。
+          	　　　　              	│  │  └─ … → _bundle_samples(...)                	# 将尝试的轨迹转换为训练样本。
+★ ⑦       	　　　　              	│  └─ return ordered, metrics                    	# 排好序的样本组与指标交回批量入口。
+★ ⑧       	　　　　              	└─ return RolloutFnTrainOutput(...)              	# Slime 接回整批样本组与指标。
 ```
+
+010 的 Dressage 调用方按固定提交 `3e3142f` 阅读，依赖 Harbor `0.18.0`。图中 `job.run()` 内部沿用 011 在 Harbor `0.25.0` 上核对的生命周期节点。
 
 <a id="reading-navigation"></a>
 
@@ -63,41 +62,57 @@ Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务
 
 下图为教学裁剪，编号对应下方阅读表。缩进表示调用归属；第 6、7 项是子调用返回后，父函数继续执行的部分。
 
-```python
-# [1] 训练脚本用 rollout-function-path 选择下面的入口。
-[2] generate_rollout_harbor_sync
-  -> run(_run_harbor_rollout(...))
-       [3] _run_harbor_rollout               # 准备配置、模板组和 pending。
-         -> [4] await _run_round(...)
-              -> _partition_work(...)       # 按运行配置分区。
-              -> run_partition(...)         # 内部包装：取得额度，结束后归还。
-                   -> [5] await _run_partition(...)
-                        -> await _CREATE_JOB(...)
-                        -> _assign_partition_trials(...)  # 当前局部下钻：建立模板与身份对应。
-                        -> _PLUGIN_FACTORY(...)
-                        -> await plugin.on_job_start(...)
-                        -> result = await job.run()  # Trial 内部留到 Step 011。
-                        -> await plugin.on_job_end(...)
-                        -> 整理各组 outcome，并完成清理
-              -> 汇总并返回 outcomes
-         [6] 接住 outcomes，更新 completed / next_pending
-         [7] 恢复顺序、验收，返回 ordered, metrics
-  [8] 包装为 RolloutFnTrainOutput
+<!-- scope-trees:start -->
+
+```text
+阅读位置               	调用骨架                                                             	交接说明
+
+① 选择入口             	--rollout-function-path                                              	# 训练脚本选定下方的批量入口
+
+② 进入批量入口         	generate_rollout_harbor_sync
+③ 进入批次父函数       	├─ groups, metrics = run(_run_harbor_rollout(...))
+　　　　　　　　　　　 	│  ├─ … → _read_proxy_capabilities(...)                              	# 检查 Proxy 能力，随后取得 Gateway runtime
+　　　　　　　　　　　 	│  ├─ source_groups = data_source.get_samples(target)                	# 取得本批的 Sample 模板组
+　　　　　　　　　　　 	│  ├─ work = _resolve_work(data_source, source_groups)               	# 把模板组对到可运行的工作项
+　　　　　　　　　　　 	│  ├─ pending = list(work)
+　　　　　　　　　　　 	│  ├─ while pending
+④ 进入本轮调度         	│  │  ├─ outcomes = await _run_round(...)
+　　　　　　　　　　　 	│  │  │  ├─ partitions = _partition_work(pending)
+　　　　　　　　　　　 	│  │  │  ├─ nested = await asyncio.gather(...)                       	# 等本轮各分区完成
+⑤ 跟入其中一个分区     	│  │  │  │  └─ run_partition(...) → _run_partition(...)
+　　　　　　　　　　　 	│  │  │  │     ├─ job = await _CREATE_JOB(job_config)
+　　　　　　　　　　　 	│  │  │  │     ├─ templates, bindings = _assign_partition_trials(...)
+　　　　　　　　　　　 	│  │  │  │     ├─ plugin = _PLUGIN_FACTORY(...)
+　　　　　　　　　　　 	│  │  │  │     ├─ await plugin.on_job_start(job)
+　　　　　　　　　　　 	│  │  │  │     ├─ result = await job.run()                           	# ← 从此行可进入 Step 011
+　　　　　　　　　　　 	│  │  │  │     ├─ await plugin.on_job_end(result)
+　　　　　　　　　　　 	│  │  │  │     └─ … → return 本分区的组结果                          	# 已按分区内原位置归组
+　　　　　　　　　　　 	│  │  │  └─ return 展平后的 outcomes                                 	# 各分区结果合为本轮的一份列表
+⑥ 回到③，接回本轮结果  	│  │  └─ outcomes → completed / next_pending                         	# 成功组按位置保存，可重试组留在本批
+　　　　　　　　　　　 	│  ├─ …                                                              	# 处理失败组
+⑦ 仍在③，恢复顺序并验收	│  ├─ ordered = [completed[position] …]                              	# 恢复输入顺序，检查批次并汇总指标
+　　　　　　　　　　　 	│  └─ return ordered, metrics                                        	# 回到外层入口，赋给 groups 和 metrics
+⑧ 回到②，交回 Slime    	└─ return RolloutFnTrainOutput(samples=groups,
+　　　　　　　　　　　 	                               metrics=metrics)
 ```
+
+③ 按需回查模板来源：`HarborDataSource.__init__` 准备数据源配置，`HarborDataSource.get_samples` 通过 `HarborDataSource._sample_group` 组装模板组。
+
+<!-- scope-trees:end -->
 
 <a id="reading-sequence"></a>
 
 | 阅读顺序与入口 | 从哪里进入 | 读到哪里停、返回哪里 |
 | --- | --- | --- |
 | 前置：数据源与规格来源 | [HarborDataSource.__init__](02-short-term-memory/functions/dressage/integrations/harbor/data_source.py/HarborDataSource.__init__.md#data-source-precondition) | 看 __init__ 的两份配置、_build_registry 的 spec/指纹和 _spec_by_id；返回第 3 项父函数读取 integration_config 的位置。 |
-| 1. 训练脚本 hook | [训练脚本](https://github.com/Accio-Lab/Dressage/blob/3e3142fe8ea07e4504c3b20a936a4c201a3de44c/examples/harbor/run_harbor_training_qwen3.5_4b.sh#L66) | 对齐 data-source-path 与 rollout-function-path，进入批量入口。 |
-| 2. 批量入口 | [generate_rollout_harbor_sync](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/generate_rollout_harbor_sync.md#batch-entry) | 看输入与同步等待，进入 _run_harbor_rollout；返回包装留到第 8 项。 |
-| 3. 批次父流程 | [_run_harbor_rollout](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_harbor_rollout.md#pending-and-outcomes) | 父函数六段已有介绍；从第 3 段的 outcomes = await _run_round(...) 进入第 4 项。 |
-| 4. 本轮分区与调度 | [_run_round](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_round.md#round-mainline) | 看 pending → partitions → 额度约束下运行各区 → 展平结果。内部 run_partition 委派到第 5 项。 |
-| 5. 创建并运行 Job | [_run_partition](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_partition.md#partition-mainline) | 看创建 Job、绑定模板与插件、job.run、结果归组。返回 _run_round 汇总，再回父函数；不深入 Trial 或转换 helper。 |
-| 6. 回到父函数收集结果 | [父函数接回 outcomes](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_harbor_rollout.md#receive-outcomes) | 接清 completed、next_pending 和失败组去向；区分本批内的重试与下一批。 |
-| 7. 组织批次与验收 | [父函数第 4–6 段](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_harbor_rollout.md#restore-order) | 按原位置组成 ordered，检查有效性/版本并汇总 metrics。 |
-| <a id="current-reading"></a>**8. 返回外层 · 本轮停止处** | [外层返回源码](https://github.com/Accio-Lab/Dressage/blob/3e3142fe8ea07e4504c3b20a936a4c201a3de44c/dressage/integrations/harbor/rollout.py#L1264) | 确认 Sample 组和指标包装为训练输出，在此停止。 |
+| ① 选择入口 | [训练脚本](https://github.com/Accio-Lab/Dressage/blob/3e3142fe8ea07e4504c3b20a936a4c201a3de44c/examples/harbor/run_harbor_training_qwen3.5_4b.sh#L67) | 定位第 67 行的 --rollout-function-path，然后看②的入口。 |
+| ② 进入批量入口 | [等待本批返回](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/generate_rollout_harbor_sync.md#batch-call) | 看 run(...) 调用 _run_harbor_rollout，进入③；外层的返回留到⑧。 |
+| ③ 进入批次父函数 | [准备运行条件与模板组](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_harbor_rollout.md#prepare-runtime) | 读第 1–2 段，从配置与 Gateway 到 source_groups、work；在 while pending 中转到④。 |
+| ④ 进入本轮调度 | [按运行配置分区](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_round.md#partition-pending) | 从 _partition_work(pending) 进入本轮分区，选其中一个分区跟到⑤。 |
+| ⑤ 跟入其中一个分区 | [创建 Job](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_partition.md#create-job) | 从创建 Job 读到挂接插件、等待 job.run() 与分区返回；整轮 outcomes 回到⑥。 |
+| ⑥ 回到③，接回本轮结果 | [接回结果，形成下一轮名单](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_harbor_rollout.md#receive-outcomes) | 从 await _run_round(...) 返回之后继续，看 completed 和 next_pending 如何更新。 |
+| ⑦ 仍在③，恢复顺序并验收 | [恢复原顺序，检查可训练结果](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_harbor_rollout.md#restore-order) | 从第 4 段的 ordered 读到第 6 段返回 ordered, metrics，回到外层⑧。 |
+| <a id="current-reading"></a>⑧ 回到②，交回 Slime | [包装训练输出](02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/generate_rollout_harbor_sync.md#batch-return) | 定位 return RolloutFnTrainOutput(...)，Slime 接收本批样本组和指标。 |
 
 最小边界：_run_harbor_rollout 要求 HarborDataSource 处于 training 模式，并校验 Proxy 能力。不能把 API-only Job 的成功当成训练 hook 已经兼容。
 

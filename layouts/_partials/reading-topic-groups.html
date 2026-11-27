@@ -1,0 +1,28 @@
+{{- $section := . -}}
+{{- $root := path.Join "00-repo-reading/repositories" (path.Base $section.Path) "topics" -}}
+{{- $groups := slice -}}
+{{- if fileExists $root -}}
+  {{- range readDir $root -}}
+    {{- $topic := path.Join $root .Name -}}
+    {{- if and .IsDir (fileExists (path.Join $topic "steps")) -}}
+      {{- $title := strings.TrimPrefix "# " (index (split (readFile (path.Join $topic "README.md")) "\n") 0) -}}
+      {{- $label := $title -}}
+      {{- $topicID := .Name -}}
+      {{- with $section.Params.readingTopicLabels -}}
+        {{- $label = index . $topicID | default $title -}}
+      {{- end -}}
+      {{- $pages := slice -}}
+      {{- range readDir (path.Join $topic "steps") -}}
+        {{- if and .IsDir (hasPrefix .Name "step-") -}}
+          {{- with $section.Site.GetPage (printf "%s/%s" $section.Path (index (findRE "^step-[0-9]+" .Name) 0)) -}}
+            {{- $pages = $pages | append . -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- with $pages -}}
+        {{- $groups = $groups | append (dict "title" $title "label" $label "pages" .) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $groups -}}

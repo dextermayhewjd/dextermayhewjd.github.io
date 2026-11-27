@@ -103,3 +103,20 @@ identifier = "archives"
 [[module.mounts]]
   source = "python-async-concurrency"
   target = "static/python-async-concurrency"
+[[cascade]]
+layout = "reading-topics"
+[cascade._target]
+path = "/projects/source-reading/slime"
+kind = "section"
+
+[[cascade]]
+layout = "reading-topics"
+[cascade._target]
+path = "/projects/slime"
+kind = "section"
+
+[[cascade]]
+layout = "reading-topics"
+[cascade._target]
+path = "/projects/source-reading/dressage"
+kind = "section"

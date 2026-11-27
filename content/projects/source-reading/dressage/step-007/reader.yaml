@@ -1,0 +1,37 @@
+stageEnd: "trajectory_payload = await proxy_client.read_trajectory"
+links:
+  api.sessions.execute_cmd: "#card-execute_cmd"
+treeParts:
+  - calls: |
+      generate 接住 Agent 执行结果                              blackbox_dispatch.py:293–309
+      ├─ ① 执行后置命令 · execute_blackbox_cmds_for_stage(..., stage="after_agent")
+      │  → 有配置时，hook 经 Paddock 和 HTTP 把命令逐条交给沙箱里的 BlackboxServer
+      │  ← hook 用 cmd_result 接住每条命令的结果，把摘要写入 sample.metadata["execute_cmds"]
+  - title: "展开 Scope [2–11] · 一条命令怎样进入沙箱，又回到 hook？"
+    calls: |
+      [2] _execute_blackbox_cmd 接住当前命令
+      └─ [3] BlackboxAgentPaddock.execute_cmd 用 state 定位沙箱
+         └─ [4] BlackboxServerClient.execute_cmd 发出 HTTP POST
+            → [5] 沙箱路由 api.sessions.execute_cmd
+               └─ [6] BlackboxServer.execute_cmd
+                  └─ [7] execute_shell_command 运行命令
+                     ← ExecuteCmdResult 含输出、退出码和超时标记
+                  [8] 服务端用 result 构造 ExecuteCmdResponse，交回路由
+               [9] 路由补上 request_id，经 HTTP 返回响应
+            ← 客户端检查状态码，解析 response.json()
+         ← [10] Paddock 将结果字典交回 _execute_blackbox_cmd，由 cmd_result 接住
+      [11] hook 追加命令摘要，回到循环处理下一条
+  - calls: |
+      ├─ ② 构造 TITO 轨迹并结束会话 · ProxyClient.finalize_session
+      │  → HTTP 交给 create_app.finalize_session                     server.py:2751
+      │     ├─ Session 中已有的 StepRecord 来自 Agent 运行期间的模型交互
+      │     ├─ TITO 分段 · _split_session_into_lineage_segments 按 lineage 归属和边界分段
+      │     │  → 同一条 lineage 可以包含多个 segment
+      │     ├─ TITO 段记录 · create_app._build_tito_lineage_segment_record 将一段构造成一条记录
+      │     │  → 段记录包含 token、logprob、loss mask 及归属信息
+      │     └─ ◆ trajectory_store.write_many 将轨迹段写入存储，随后 Proxy 移除活跃会话
+      │  ← generate 收到收尾摘要，将 context_owned 设为 False
+      └─ ③ 取回轨迹 · ProxyClient.read_trajectory(..., drain=True)
+         → HTTP 交给 create_app.trajectory_read                        server.py:2923
+            └─ ◆ trajectory_store.pop_trajectory 取出并移除匹配的轨迹段
+         ← generate 用 trajectory_payload 接住完整回复，轨迹段在 trajectory_payload["data"] 中

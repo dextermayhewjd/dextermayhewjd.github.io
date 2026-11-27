@@ -23,6 +23,7 @@
 | [create_app._chat_completions_pipeline](functions/dressage/proxy/server.py/create_app._chat_completions_pipeline.md) | 2026-11-15 已按要求补齐选定正常路径六段；个人理解与辅助实现仍待后续核对 |
 
 | [create_app._build_prompt_tokens](functions/dressage/proxy/server.py/create_app._build_prompt_tokens.md) | 2026-11-17 独立回查：首请求的文字转 token 分支及返回交接；尚待理解反馈 |
+| [Qwen35TITOTokenizer._tokenize_rendered_suffix](functions/dressage/proxy/tito/tito_tokenizer.py/Qwen35TITOTokenizer._tokenize_rendered_suffix.md) | TITO 增量路径：模板前缀检查、后缀编码与返回 |
 
 [scope](../01-scope.md#reading-navigation) · [前序累计](../03-long-term-memory/overview.md) · [Step 006 过程记录](../04-flow.md)
 

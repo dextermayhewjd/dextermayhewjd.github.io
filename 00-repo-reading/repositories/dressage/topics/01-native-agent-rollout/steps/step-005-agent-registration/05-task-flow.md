@@ -22,39 +22,28 @@
 
 下面保留调用层级。HTTP 箭头表示请求跨到服务端，不是客户端内部直接调用服务端 Python 函数。下层返回后，回到原调用者继续。
 
-```python
-blackbox_dispatch.generate  # 本步只看 Agent 执行前的准备
-  |
-  +-- [1] paddock.register_agent  # 找到已有沙箱，提交本次 Agent 配置
-  |     -> client.register_agent  # 把配置组装成注册请求
-  |        -> _post_agent_with_retry
-  |        == HTTP POST /v1/rollout/register ==>  # 请求发往沙箱中的服务
-  |           register_rollout  # 接收请求，交给服务对象处理
-  |             -> BlackboxServer.register  # 选择适配器，组织注册准备
-  |                  -> ClaudeCodeAdapter.initialize  # 准备目录、设置和本地模型代理
-  |                  <- None  # 准备结果已留在对象和文件中
-  |                  -> save binding / session; set READY  # 保存会话，允许后续提交任务
-  |                  <- RegisterResponse, False  # False 表示本次未直接复用旧注册
-  |        <== HTTP response ==
-  |     <- response dict  # 返回 generate，继续第 2 项
-  |
-  +-- [2] execute_blackbox_cmds_for_stage(stage="before_agent")  # 执行配置好的前置命令
-  |     -> for each command:  # 一条结束后再执行下一条；没有命令就跳过
-  |          [2.1] _execute_blackbox_cmd  # 处理这一条命令的执行与结果
-  |            -> paddock.execute_cmd -> sandbox command service  # 交给已有沙箱执行
-  |            <- command result  # 取回输出、退出码和超时状态
-  |            -> append metadata record; check required failure  # 先记录；必需命令失败则中止
-  |     <- None  # 前置命令阶段结束，返回 generate
-  |
-  +-- [3] register_session_context = getattr(proxy_client, ...)  # 取得会话登记方法
-        if callable:  # 存在可调用的方法才继续
-          -> context_owned = True  # 标记后续需要处理登记的清理
-          -> ProxyClient.register_session_context(session_id)  # 向外部 Proxy 登记本次会话
-             == HTTP POST /v1/session/context ==> Dressage Proxy  # 发送会话 ID
-             <== response dict ==  # 等待登记请求完成
-        -> stop here in Step 005  # 本步结束，尚未提交题目
-
-next: paddock.call_agent(...)  # 下一步才把题目交给 Agent，超出本步范围
+```text
+blackbox_dispatch.generate(...)                                         blackbox_dispatch.py:232–255
+├─ ① BlackboxAgentPaddock.register_agent(state, …)                      blackbox_dispatch.py:232–241
+│  → 按 state 找到已有沙箱的服务入口，整理本次 Agent 配置
+│  └─ BlackboxServerClient.register_agent(...)                          client.py:60
+│     └─ BlackboxServerClient._post_agent_with_retry(...)               client.py:330
+│        → HTTP POST /v1/rollout/register → 沙箱里的 BlackboxServer
+│        └─ register_rollout 接收注册请求                               rollout.py:19
+│           └─ BlackboxServer.register(...)                             server.py:241
+│              ├─ ClaudeCodeAdapter.initialize(...)                     claude_code.py:291
+│              │  → 准备目录、设置和本地模型代理；初始化结果留在对象与文件中
+│              └─ 保存绑定与会话，将服务状态设为 READY                   server.py:307
+│                 → 首次注册返回 RegisterResponse 和复用标志 False
+│  ← 客户端收到 HTTP 响应，Paddock 交回响应字典；generate 继续
+├─ ② execute_blackbox_cmds_for_stage(stage="before_agent", …)           blackbox_dispatch.py:242–249
+│  └─ 有配置时逐条调用 _execute_blackbox_cmd(...)                        execute_hooks.py:153
+│     → 在已有沙箱执行命令，记录输出、退出码和超时状态；必需命令失败则中止
+│  ← 没有命令或正常执行完毕，继续登记 Proxy 会话
+└─ ③ 若客户端提供登记方法，设置 context_owned 并调用登记                blackbox_dispatch.py:250–255
+   └─ ProxyClient.register_session_context(session_id)                   proxy_client.py:95
+      → HTTP POST /v1/session/context → 外部 Dressage Proxy
+      ← 登记返回，generate 即将进入 Step 006，此时尚未提交题目
 ```
 
 ### 2.1 完成 Agent 注册

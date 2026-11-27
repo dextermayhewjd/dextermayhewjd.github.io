@@ -21,70 +21,76 @@
 
 ### 3.1 本步在 Harbor 接入主线中的位置
 
-沿用 Step 010、011 的整体主线，各步保持相同图形结构。**本步回到同一任务运行中的一个故障点；先选外部取消，普通失败重试是另一条按需路径。** 具体入口与返回位置见 3.2；图中回调和 HTTP 均标明交互方式，不当作同一同步调用栈。
+沿用 Step 015 的公共调用树。★ 标出本步的五个观察位置。场景是 Agent 运行期间外部取消 Job；右栏保留正常路径的交接说明，以便对照本次取消从哪里离开主线。
 
-图内 **[本步·故障回看]** 标出本步观察的运行点与收尾位置；完整正常主线保留作对照，不表示取消后仍会走完正常返回。
-
-```python
-# 关系示意，不是可执行代码；标记的是本步观察位置。
-Slime 的 rollout hook
-  -> generate_rollout_harbor_sync                 # 训练入口；API-only 路线不必执行这里。
-       -> _run_harbor_rollout -> _run_round -> _run_partition
-            -> _CREATE_JOB(job_config)          # 创建 Job 时组成各次尝试的配置。
-            -> plugin.on_job_start(job)          # 挂接路由配置与生命周期回调。
-            -> Harbor Job.run  # [本步·故障回看] 在一项 Trial 运行期间取消 Job 调用。
-                 -> _run_trials_with_queue -> TrialQueue -> Trial.run  # 队列交接后进入一次尝试。
-                      -> _prepare                # 环境与 Agent 准备。
-                           -> Environment.start
-                                -- 目标接缝 --> K8s 适配 -> Agent Sandbox -> Pod  # 待对齐/验证。
-                           -> Agent.setup        # 环境就绪后准备已选定的 Agent。
-                      -> _run
-                           -> _run_agent  # [本步·故障回看] 取消从运行点传播，进入 Trial.run 的异常路径。
-                           -> _collect_artifacts # 收集产物；按评测模式安排环境停止。
-                           -> _run_verifier      # 使用题目的验证规则取得评分。
-                      -> _finalize  # [本步·故障回看] 核对取消后的环境停止；不重新阅读正常路径。
-                           == END 事件 ==> plugin._on_end  # [本步·故障回看] 与更早的 CANCEL 标记配合，核对最终清理。
-                                            # 本步沿取消分支核对清理，不把它当作自动重试。
-            <- JobResult  # 正常路径背景；本次取消通常沿异常传播，不能预设返回 JobResult。
-            -> plugin.on_job_end(...)           # 整份 Job 返回后的插件收尾。
-            -> _bundle_samples                   # 训练路线的结果转换。
-       <- Sample 组与 metrics
-  <- RolloutFnTrainOutput
-
-# Agent.run 期间的模型交互，不是等 Trial 结束才发请求：
-Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务
-# 只做 API 评估时，调用方也可以从 Harbor Job 进入，不启动 Slime 训练。
+```text
+阅读位置  	阶段　　              	调用树                                              	公共交接说明
+　　　　　	Slime 发起 rollout　　	generate_rollout_harbor_sync                     	# Slime 从配置的入口发起一批任务。
+　　　　　	Dressage 组织批次     	├─ _run_harbor_rollout                           	# 组织整批工作，接回各轮结果，恢复样本组顺序。
+　　　　　	　　　　              	│  ├─ _run_round → _run_partition                	# 按运行配置分区，每个分区运行一个 Harbor Job。
+　　　　　	　　　　              	│  │  ├─ await plugin.on_job_start(job)          	# Job 运行前，插件挂接路由与生命周期回调。
+★ 取消 Job	Harbor 执行任务       	│  │  ├─ result = await job.run()                	# Dressage 在这里等待该分区的 JobResult。
+　　　　　	　　　　              	│  │  │  ├─ _run_trials_with_queue               	# 将待运行配置交给队列，等待各次尝试的结果。
+★ 接住取消	　　　　              	│  │  │  │  └─ … → Trial.run                     	# 以下展开其中一次尝试。
+　　　　　	　　　　              	│  │  │  │     ├─ _prepare
+　　　　　	　　　　              	│  │  │  │     │  ├─ … → Environment.start
+　　　　　	　　　　              	│  │  │  │     │  └─ … → Agent.setup
+　　　　　	　　　　              	│  │  │  │     ├─ _run
+★ 中断点  	　　　　              	│  │  │  │     │  ├─ _run_agent                  	# Agent 执行期间，经 Gateway 和 Dressage Proxy 请求模型。
+　　　　　	　　　　              	│  │  │  │     │  ├─ _collect_artifacts
+　　　　　	　　　　              	│  │  │  │     │  └─ _run_verifier
+★ 收尾    	　　　　              	│  │  │  │     └─ finally → _finalize            	# 收尾并保存本次尝试的结果。
+★ END     	　　　　              	│  │  │  │                  END ⇒ plugin._on_end 	# 插件收到一次 Trial 的结束事件。
+　　　　　	　　　　              	│  │  │  └─ return self._job_result              	# Job 汇总 TrialResult，将 JobResult 交回 _run_partition。
+　　　　　	Dressage 交回样本     	│  │  ├─ await plugin.on_job_end(result)         	# job.run() 已返回，插件收到整个 Job 的结果。
+　　　　　	　　　　              	│  │  └─ … → _bundle_samples(...)                	# 将尝试的轨迹转换为训练样本。
+　　　　　	　　　　              	│  └─ return ordered, metrics                    	# 排好序的样本组与指标交回批量入口。
+　　　　　	　　　　              	└─ return RolloutFnTrainOutput(...)              	# Slime 接回整批样本组与指标。
 ```
+
+**本步顺序**　`Trial.run` 的 `except` [1–4] → `_finalize` 与 END [5] → 回到 `Trial.run` 的 `finally` [6a–6b] → `CancelledError` 向上传播。
 
 <a id="reading-navigation"></a>
 
-### 3.2 本步骨架与阅读顺序
+### 3.2 一次外部取消怎样完成收尾并继续传播
 
 <a id="current-reading"></a>
-**本轮阅读已收束。** 已从取消记录与 CANCEL 通知，接到输出恢复、finally/END、脱敏和日志关闭；清理正常完成后取消继续传播。运行验证尚未进行，下一步候选为 Step 017，不自动开启。
+**本轮阅读已收束。** 本步沿普通单步 Trial，结果已初始化、START 已通知、环境已准备。假设 Agent 执行期间收到一次外部取消，后续清理正常完成。已核对源码，实际运行与远端资源释放仍待验证。
 
-```python
-# 已完成结果初始化和 START 通知；本轮省略普通 Exception 分支与日志。
-try:
-    await self._prepare()
-    if not self.config.install_only:
-        await self._run()               # 假设在这里收到一次取消。
-except asyncio.CancelledError as exc:
-    self._record_exception(exc)         # [1] 记录取消原因。
-    await self._emit(TrialEvent.CANCEL)  # [2] 通知取消回调。
-    await self._close_bridge()          # [3] 关闭桥接、恢复已有输出。
-    await self._recover_outputs()       # 单步实现还会收集产物并停止环境。
-    raise                              # [4] 继续传播，但先经过 finally。
-finally:
-    try:
-        await self._finalize()          # [5] 主要收尾与 END 通知。
-    finally:
-        try:
-            self._scrub_jobs_dir()      # [6a] 尝试对已保存文件脱敏。
-        finally:
-            self._close_logger_handler()  # [6b] 关闭本次日志 handler。
-# 原函数末尾还有 return self.result；取消路径不走这个正常返回。
+**阅读顺序**　[1] 记录取消 → [2] 通知插件 → [3] 恢复输出 → [4] 重抛 → [5] END 收尾 → [6a] 文件脱敏 → [6b] 关闭日志 → 取消向上传播。图中 `⇒` 表示事件进入已登记的插件回调。
+
+左栏标阅读位置，中栏跟调用与返回，右栏看结果交给谁。
+
+<!-- scope-trees:start -->
+
+```text
+     　　　　	Trial.run                                  					一次 Trial 的指挥官。
+     运行中　	├─ try → await self._run()                 					Agent 执行期间，CancelledError 沿调用栈回到这里。
+     　　　　	│
+     接住取消	├─ except asyncio.CancelledError as exc    					进入同一次 Trial 的取消分支。
+[1]  记录原因	│ 	├─ self._record_exception(exc)             				首次记录 exception_info，并写出 traceback。
+[2]  通知插件	│ 	├─ await self._emit(TrialEvent.CANCEL)     				Harbor 等待已登记的取消回调。
+     　　　　	│ 	│ 	⇒ DressageHarborPlugin._on_cancel          			标记 cancel_requested、poisoned；处于 ACTIVE 时调用 _quiesce。
+     　　　　	│ 	│ 	←                                          			回调完成，回到 Trial.run 的 [3]。
+[3]  恢复输出	│ 	├─ await self._close_bridge()              				没有 bridge 时直接返回。
+     　　　　	│ 	├─ await self._recover_outputs()           				单步实现依次同步 Agent 输出、收集产物、尝试停止环境。
+[4]  重抛　　	│ 	└─ raise                                   				原异常待传播，离开 Trial.run 前先执行下方 finally。
+     　　　　	│
+     共同收尾	└─ finally
+[5]  结束尝试	  	├─ try → await self._finalize()            				关闭 bridge、检查环境停止状态、写入本次 TrialResult。
+     　　　　	  	│ 	└─ await self._emit(TrialEvent.END)        			结果文件写入之后通知插件。
+     　　　　	  	│ 	  	⇒ DressageHarborPlugin._on_end             		等待本次收尾 Task。
+     　　　　	  	│ 	  	  	└─ _finalize_attempt(...)                  	已标记取消：跳过训练 bundle 提交，仍执行路由清理。
+     　　　　	  	│ 	←                                          			END 回调和 _finalize 完成，回到 Trial.run。
+     　　　　	  	└─ finally                                 				回到 Trial.run，完成本地文件与日志收尾。
+[6a] 文件脱敏	  	  	├─ try → self._scrub_jobs_dir()            			尝试替换本次 Trial 文本文件里的已知敏感值。
+[6b] 关闭日志	  	  	└─ finally → self._close_logger_handler()  			移除并关闭本次日志 handler。
+     离开函数	↑ CancelledError                           					回到等待 trial.run() 的调用方。
 ```
+
+Harbor 在 [5] 写入含异常信息的 TrialResult，Dressage 根据 [2] 留下的取消标记跳过训练 bundle 提交。完成 [6b] 后，等待 `trial.run()` 的调用方收到原来的 `CancelledError`。
+
+<!-- scope-trees:end -->
 
 <a id="reading-sequence"></a>
 
@@ -94,7 +100,7 @@ finally:
 | **[2] 通知取消回调 · 已讨论** | [DressageHarborPlugin._on_cancel 函数卡](02-short-term-memory/functions/dressage/integrations/harbor/plugin.py/DressageHarborPlugin._on_cancel.md) | 只追 _on_cancel 的取消标记及必要 quiesce，返回 [3]；不扩展通用分发机制。 |
 | **[3] 关闭桥接、恢复输出 · 已讨论主干** | [Trial.run：[3] 两个清理调用](02-short-term-memory/functions/harbor/trial/trial.py/Trial.run.md#cancel-recover) | 无 bridge 时关闭调用直接返回；单步恢复包括输出同步、产物收集和停止环境。正常完成后接 [4]，不下钻传输实现。 |
 | **[4] 继续传播取消 · 已讨论** | [Trial.run：[4] raise](02-short-term-memory/functions/harbor/trial/trial.py/Trial.run.md#cancel-reraise) | 重抛前进入 finally 的 [5]，不走正常返回。 |
-| **[5] 主要收尾与 END · 已讨论主干** | [Trial._finalize 本步函数卡](02-short-term-memory/functions/harbor/trial/trial.py/Trial._finalize.md) | 接清停止环境、END 与插件取消分支；跳过训练 bundle 提交，仍尝试关闭，然后接 [6]。 |
+| **[5] 主要收尾与 END · 已讨论主干** | <a id="trial-finalize"></a>[Trial._finalize 本步函数卡](02-short-term-memory/functions/harbor/trial/trial.py/Trial._finalize.md) · [接 Step 018 的后端 stop](../step-018-harbor-sandbox-backend/01-scope.md#backend-stop) | 接清停止环境、END 与插件取消分支；跳过训练 bundle 提交，仍尝试关闭，然后接 [6]。 |
 | **[6a] 脱敏结果文件 · 已讨论** | [Trial._scrub_jobs_dir 函数卡](02-short-term-memory/functions/harbor/trial/trial.py/Trial._scrub_jobs_dir.md) | 看清已知敏感值从配置收集、当前 Trial 文本文件如何被替换；文件保留。返回 Trial.run 的内层 finally，接 6b。 |
 | **[6b] 关闭本次日志 handler · 已讨论** | [Trial._close_logger_handler 函数卡](02-short-term-memory/functions/harbor/trial/trial.py/Trial._close_logger_handler.md) | 看 removeHandler → close → 清空引用；返回 Trial.run，清理正常完成后取消继续传播。 |
 

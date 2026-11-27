@@ -1,0 +1,31 @@
+overview:
+  - label: 后台启动一组生成
+    code: AsyncRolloutWorker._loop
+  - label: 组织一组任务与结果
+    code: generate_and_rm_group
+    active: true
+  - label: 各成员独立生成
+    code: generate_and_rm
+  - label: 回调交付整组结果
+    code: _make_done_cb
+
+tree: |
+  generate_and_rm_group 接到输入组和采样设置                     sglang_rollout.py:388–390
+  ├─ ① 取得 GenerateState，已中止时交回原组                      sglang_rollout.py:398–401
+  ├─ 遍历组内成员，准备本次生成                                  sglang_rollout.py:405–415
+  │  ├─ 已有分段结果通过完成状态与奖励校验后，保留原位置         sglang_rollout.py:406–413
+  │  └─ 新成员缺少 session_id 时补齐会话编号                     sglang_rollout.py:414–415
+  ├─ ② 逐个待生成成员复制采样参数；确定性采样另填该成员的种子    sglang_rollout.py:417–424
+  │  └─ 为 generate_and_rm 创建任务，按原下标登记到 tasks        sglang_rollout.py:425
+  │     └─ 本例生成器内部调用 _session_id，复用外层已准备的编号  generate.py:269
+  ├─ ③ 等所有任务完成 → results 按提交顺序排列                   sglang_rollout.py:427
+  │  └─ 新建外层列表，按原下标回填，保留分段形状                 sglang_rollout.py:428–430
+  └─ ④ 判断整组的奖励归属，再向上层交付                          sglang_rollout.py:433–439
+     ├─ 若未中止且启用组评分，await batched_async_rm 并写回奖励  sglang_rollout.py:433–437
+     └─ 本例跳过组评分；两条路径均返回 group，由完成回调接收     sglang_rollout.py:439
+
+links:
+  session_id: "#card-group-prepare"
+  tasks: "#card-group-tasks"
+  results: "#card-group-collect"
+  group: "#card-group-reward"

@@ -1,0 +1,8 @@
+links:
+  job.run: "#card-job-run"
+  _run_trials_with_queue: "#card-job-_run_trials_with_queue"
+  self._init_trial_configs: "#card-job-_init_trial_configs"
+  self._build_standard_trial_configs: "#card-job-_build_standard_trial_configs"
+  self._run_trials_with_queue: "#card-job-_run_trials_with_queue"
+  cls._load_task: "#card-trial-_load_task"
+  self._init_agent: "#card-trial-_init_agent"

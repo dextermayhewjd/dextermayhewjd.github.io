@@ -77,9 +77,84 @@ finally:
 
 ### 3.2 本步调用骨架与阅读顺序
 
-**采集的来源提醒：** 在 Step 006 的 `await paddock.call_agent(...)` 期间，Agent 的模型请求经沙箱内代理到 Dressage Proxy，由其请求处理路径记录进 `session.steps`。此前我们沿 Agent 控制与结果返回链阅读，尚未展开这条模型请求链；用户现明确暂不回查该链，优先看 StepRecord 格式和轨迹组合。当前 finalize 使用这些已有记录；它不是启动采集。此处只补跨服务关系，不自动开启整个 Proxy 管线的阅读。
+```text
+Dressage generate                  沙箱 BlackboxServer              Dressage Proxy
+       │                                  │                               │
+       ├── 执行 after_agent 命令 ────────▶│ 运行 shell                    │
+       │◀── 命令结果 ─────────────────────┤                               │
+       │    hook 将摘要写入 sample.metadata；有下一条命令就继续           │
+       │                                  │                               │
+       ├── POST /session/finalize ───────────────────────────────────────▶│
+       │                                  │           用已有 StepRecord 分段、构造并发布轨迹
+       │◀── 收尾摘要 ─────────────────────────────────────────────────────┤
+       │    context_owned = False         │                               │
+       ├── POST /trajectory/read，drain=True ────────────────────────────▶│
+       │◀── 完整回复，其中 data 为轨迹段列表 ─────────────────────────────┤
+       ▼
+trajectory_payload 接住回复；Step 007 到此结束
+```
 
-本步正常路径节选；保留本次问题相关的阶段名、标识与 drain 参数，其余参数省略：
+**调用骨架 · 从 Agent 执行结束到取回轨迹**
+
+以下跟随正常路径。方括号沿用下方阅读表的编号；`←` 标出调用结果回到哪一层，`◆` 连接轨迹存储的写入与读取。
+
+```text
+generate                                                blackbox_dispatch.py:293–309
+├─ [1] await execute_blackbox_cmds_for_stage(..., stage="after_agent")
+│      有配置时逐条执行，将每条命令的摘要写入 sample.metadata["execute_cmds"]
+```
+
+<details>
+<summary>[2–11] 一条后置命令怎样进入沙箱，结果又怎样回到 hook？</summary>
+
+```text
+│  [2] _execute_blackbox_cmd(...)                         # 当前这一条命令
+│  └─ [3] BlackboxAgentPaddock.execute_cmd(...)           # 用已有 state 定位沙箱
+│     └─ [4] BlackboxServerClient.execute_cmd(...)
+│        └─ HTTP POST /v1/sessions/{session_id}/execute_cmd
+│           ──▶ [5] api.sessions.execute_cmd
+│               └─ [6] BlackboxServer.execute_cmd(...)
+│                  └─ [7] execute_shell_command(...)
+│                         ← ExecuteCmdResult：输出、退出码和超时标记
+│                  [8] 用 result 构造 ExecuteCmdResponse，交回路由
+│               [9] 路由补 request_id，经 HTTP 返回响应
+│        ◀── 客户端检查 HTTP 状态，解析 response.json()
+│     ← [10] 结果字典经 Paddock 返回，_execute_blackbox_cmd 用 cmd_result 接住
+│  [11] 整理当前命令的摘要，追加到 metadata["execute_cmds"]
+│       ← 回到阶段循环，继续处理下一条命令
+```
+
+回查这次往返时，从 [_execute_blackbox_cmd](02-short-term-memory/functions/dressage/paddock/blackbox/execute_hooks.py/_execute_blackbox_cmd.md) 进入 [BlackboxServerClient.execute_cmd](02-short-term-memory/functions/dressage/paddock/blackbox/client.py/BlackboxServerClient.execute_cmd.md)，沿 HTTP 到 [api.sessions.execute_cmd](02-short-term-memory/functions/blackbox_server/api/sessions.py/execute_cmd.md)，再看 [execute_shell_command](02-short-term-memory/functions/blackbox_server/core/command.py/execute_shell_command.md) 的返回。客户端取得 HTTP 响应后，hook 还会检查必需命令的执行结果。
+
+</details>
+
+```text
+│  ← [12] 全部命令处理完，回到 generate；没有配置命令时直接继续
+│
+├─ [13] await ProxyClient.finalize_session(...)
+│  └─ HTTP → [14] create_app.finalize_session
+│     │  输入 [15–16]：已有 Session，其中 steps 保存 Step 006 留下的 StepRecord
+│     ├─ [17] _split_session_into_lineage_segments(session)
+│     │       ← 按 lineage 归属和边界分好的段，交回 finalize_session
+│     ├─ [18] 对每段调用 _build_tito_lineage_segment_record(...)
+│     │       ← 含 token、logprob、loss mask 与归属信息的段记录，加入 records
+│     └─ [19] trajectory_store.write_many(records)        ◆ 写入轨迹存储
+│             然后移除活跃会话并清理其模型路由上下文
+│  ← 收尾摘要经 ProxyClient 返回；generate 继续执行
+│
+├─ [20] context_owned = False                            # 会话上下文已正常收尾
+│
+└─ [21] trajectory_payload = await proxy_client.read_trajectory(..., drain=True)
+   └─ HTTP → [22] create_app.trajectory_read
+      └─ trajectory_store.pop_trajectory(...)             ◆ 取出并移除匹配的记录
+         ← data：轨迹段列表
+   ← [23] 完整读取回复回到 generate，由 trajectory_payload 接住
+```
+
+读 TITO 这条线时，先看输入 [Session](02-short-term-memory/classes/dressage/proxy/session_manager.py/Session.md) 中的 [StepRecord](02-short-term-memory/classes/dressage/proxy/session_manager.py/StepRecord.md)，再从 [_split_session_into_lineage_segments](02-short-term-memory/functions/dressage/proxy/server.py/_split_session_into_lineage_segments.md) 跟到 [_build_tito_lineage_segment_record](02-short-term-memory/functions/dressage/proxy/server.py/create_app._build_tito_lineage_segment_record.md)。这两张类卡分别解释会话和单次模型生成记录；实际调用与返回从 [17] 开始。读到 [23] 时，`trajectory_payload["data"]` 是轨迹段列表，Step 008 才将各段转换为 Sample。
+
+<details>
+<summary>源码对照：generate 的三次调用与读取参数</summary>
 
 ```python
 await execute_blackbox_cmds_for_stage(..., stage="after_agent")
@@ -92,67 +167,14 @@ trajectory_payload = await proxy_client.read_trajectory(
 )
 ```
 
-这里有两个不同的请求目标：**命令执行发往沙箱内 BlackboxServer；finalize_session 和 read_trajectory 发往 Dressage Proxy。**
+</details>
 
-下面是执行关系示意，使用 Python 高亮显示中文注释，并非可执行代码。服务端路由与 BlackboxServer.execute_cmd 已展开；shell 内部当前已展开启动、输出等待与超时配合；进程组终止内部暂不展开。
+<details>
+<summary>首轮阅读时对记录来源的说明</summary>
 
-```python
-# 后置命令：外层顺序执行，每次等待一条命令处理完成。
-execute_blackbox_cmds_for_stage  # 选择 after_agent 计划
-  -> _execute_blackbox_cmd  # 取出一条配置命令，调用 Paddock
-       -> BlackboxAgentPaddock.execute_cmd  # 依据 state 找到已有沙箱入口
-            -> BlackboxServerClient.execute_cmd  # 组织正文并发送请求
-                 == HTTP POST ==> /v1/sessions/{session_id}/execute_cmd
-                      -> api.sessions.execute_cmd  # 沙箱内服务接收
-                           -> BlackboxServer.execute_cmd
-                                -> execute_shell_command  # /bin/sh -lc cmd
-                 <== HTTP ==  # 服务端等待命令结果，再返回响应
-            <- 结果字典  # 客户端检查 HTTP 状态、解析 JSON
-       <- cmd_result  # 经 Paddock 返回上层 hook
-       # hook 接着记录结果，并判断 required 命令是否失败。
-  <- None  # 单条处理正常返回后，循环才继续下一条
-# 全部命令处理完毕，返回 generate；异常则退出正常路径。
-```
+**采集的来源提醒：** 在 Step 006 的 `await paddock.call_agent(...)` 期间，Agent 的模型请求经沙箱内代理到 Dressage Proxy，由其请求处理路径记录进 `session.steps`。此前我们沿 Agent 控制与结果返回链阅读，尚未展开这条模型请求链；用户现明确暂不回查该链，优先看 StepRecord 格式和轨迹组合。当前 finalize 使用这些已有记录；它不是启动采集。此处只补跨服务关系，不自动开启整个 Proxy 管线的阅读。
 
-命令路径中，客户端等待这次 HTTP 请求返回执行结果；不套用 Step 006 的“先收到 HTTP 202，再轮询 turn”流程。请求成功与命令成功仍需区分：命令退出码和超时标记由上层处理。
-
-**当前展开：Proxy 怎样把记录整理成轨迹。** 下面是执行关系示意，不是可直接运行的代码；选择 TITO 的 lineage 构建路径，省略其他视图、检查与清理细节。
-
-```python
-# generate：Agent 和后置命令结束，请 Proxy 收尾。
-await proxy_client.finalize_session(...)
-    # 经 HTTP：POST /session/finalize
-    -> Proxy 服务端 finalize_session
-         # 找到执行期间已经积累的会话记录。
-         session = session_manager.get_session(session_id)
-
-         # 按历史路径和边界，把模型交互记录分段。
-         lineage_segments = _split_session_into_lineage_segments(session)
-
-         # 遍历各段，分别构建轨迹记录并加入 records。
-         _build_tito_lineage_segment_record(...)
-
-         # 保存轨迹，随后结束活跃会话并回复客户端。
-         trajectory_store.write_many(records)
-    <- 收尾摘要  # 经客户端返回 generate；此处尚未取回完整轨迹。
-
-# 回到 generate：收尾请求正常完成后继续。
-context_owned = False
-trajectory_payload = await proxy_client.read_trajectory(...)
-
-# Step 007 到取得 trajectory_payload 为止。
-# 轨迹转换成 Sample 属于 Step 008。
-```
-
-**为什么先回查 Session 和 StepRecord？** 进入 `_split_session_into_lineage_segments(session)`，需要先看清它接收的 `session`：
-
-```text
-Session：本次执行会话的总记录
-  ├─ steps：多条 StepRecord，每条保存一次模型生成
-  └─ lineages：各条历史路径的信息
-```
-
-每条 `StepRecord.lineage_id` 对应一条 `Lineage.id`。**Session、StepRecord 是分段函数使用的数据，不是依次执行的两个函数。** 字段解释分别见 [Session 类卡](02-short-term-memory/classes/dressage/proxy/session_manager.py/Session.md)与 [StepRecord 类卡](02-short-term-memory/classes/dressage/proxy/session_manager.py/StepRecord.md)。
+</details>
 
 **本步已首轮收束：** 从服务端 trajectory_read 回复，经客户端 response.json() 返回 generate 的 trajectory_payload。当前复习入口为 [任务链路总结](05-task-flow.md)；下面保留实际读过的路径，pop_trajectory 内部仍未逐段阅读。
 

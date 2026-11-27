@@ -1,0 +1,33 @@
+overview:
+  - label: 选择或复用本地 worker
+    code: _get_worker
+  - label: 启动后台线程
+    code: AsyncRolloutWorker.start
+  - label: 循环接纳、回收与发布状态
+    code: AsyncRolloutWorker._loop
+    active: true
+  - label: 组内生成并登记完成回调
+    code: generate_and_rm_group
+  - label: 上层按需领取完成结果
+    code: get_completed_groups
+
+tree: |
+  AsyncRolloutWorker._loop 在本地 worker 的后台线程持续运行            fully_async_rollout.py:168–181
+  ├─ ① 准备组任务集合、组数阈值 max_concurrent 和组编号计数器          fully_async_rollout.py:179–181
+  ├─ 只要 worker 仍在运行，就重复回收、补组、发布状态                  fully_async_rollout.py:183–231
+  │  ├─ ② 检查已登记的任务，找出已结束的集合 done                      fully_async_rollout.py:185–187
+  │  │  └─ 逐项读取结束状态并移除登记；有完成项就让就绪回调有机会运行  fully_async_rollout.py:188–197
+  │  ├─ ③ 在途数和队列积压都低于阈值，且未暂停时补组                   fully_async_rollout.py:199–207
+  │  │  ├─ 请求一组输入；取不到时只结束本轮补充                        fully_async_rollout.py:208–210
+  │  │  └─ 逐组分配 gid，用组和采样参数副本启动后台任务                fully_async_rollout.py:211–221
+  │  │     ├─ generate_and_rm_group → 每个任务生成一整组               fully_async_rollout.py:214–221
+  │  │     └─ 登记完成回调并加入在途集合，再检查容量                   fully_async_rollout.py:222–223
+  │  └─ ④ 更新活跃数和 admission_paused，唤醒等待状态的线程            fully_async_rollout.py:225–228
+  │     └─ 若已有错误则抛出；正常时等待轮询间隔，再开始下一轮          fully_async_rollout.py:229–231
+  └─ 循环退出时若仍有在途任务，最多等待 30 秒                          fully_async_rollout.py:236–244
+
+links:
+  max_concurrent: "#card-loop-state"
+  done: "#card-loop-reap"
+  gid: "#card-loop-admit"
+  admission_paused: "#card-loop-publish"

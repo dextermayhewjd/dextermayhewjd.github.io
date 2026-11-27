@@ -65,8 +65,15 @@ def generate_rollout_harbor_sync(
 
 ### 2. 本轮只看一次交接
 
+<a id="batch-call"></a>
+
 ```python
 groups, metrics = run(_run_harbor_rollout(...))
+```
+
+<a id="batch-return"></a>
+
+```python
 return RolloutFnTrainOutput(samples=groups, metrics=metrics)
 ```
 

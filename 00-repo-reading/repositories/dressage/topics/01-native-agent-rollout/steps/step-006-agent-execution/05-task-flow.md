@@ -16,26 +16,22 @@
 
 下图用 Python 高亮显示注释，是关系示意。HTTP 箭头表示跨到沙箱服务，不能当成客户端的普通 Python 子调用。
 
-```python
-generate
-  -> BlackboxAgentPaddock.call_agent  # 使用已有 state 找到沙箱服务入口。
-       -> BlackboxServerClient.call_agent  # 准备本次 turn_id。
-            -> _post_agent_with_retry
-                 == POST messages ==> api.sessions.send_message
-                                        -> BlackboxServer.submit_turn
-                                             -> create_task(_run_turn(...))  # 安排下方的后台任务。
-                                        <- submission
-                 <== HTTP 202 ==  # 接受提交；不等待后台 Agent 做完。
-            <- submit_response
-            -> _poll_turn  # 查询同一个 session_id、turn_id。
-                 -> _get_turn_with_retry -> get_json_with_retry
-                      == GET turn ==> 沙箱服务查询调用记录
-                      <== 状态与结果 ==
-                 # 未结束继续查询；终止失败状态报错。
-                 -> _committed_call_payload  # committed 时整理结果字段。
-            <- 结果字典
-       <- 结果字典
-  <- call_payload  # generate 这时才接到本次 Agent 调用结果。
+```text
+generate：提交题目并等待本次 Agent 调用                              blackbox_dispatch.py:259–267
+├─ BlackboxAgentPaddock.call_agent → BlackboxServerClient.call_agent  blackbox/client.py:97
+│  → 按 state 找到沙箱入口，为本次调用确定 turn_id
+├─ ① BlackboxServerClient._post_agent_with_retry                     blackbox/client.py:117
+│  → POST messages 到沙箱服务，由 send_message 接收                   api/sessions.py:23
+│  └─ BlackboxServer.submit_turn 登记 turn 并安排后台 Task             core/server.py:413
+│     → HTTP 202：服务端已接收提交；后台执行见下图
+├─ ② BlackboxServerClient._poll_turn                                 blackbox/client.py:159
+│  └─ BlackboxServerClient._get_turn_with_retry → GET turn             blackbox/client.py:355
+│     → 按同一 session_id、turn_id 查询；未结束继续等待，失败状态报错
+│     └─ committed → BlackboxServerClient._committed_call_payload     blackbox/client.py:198
+│        → 结果字典经客户端和 Paddock 返回给 generate
+└─ ③ agent_response_text(call_payload)，检查 failure_from_payload_state   blackbox_dispatch.py:284–291
+   → 本例标准结果使用 outputs，整理时回退为整个字典的字符串
+   → 识别结构化失败则记录并抛出；正常路径停在 after_agent 之前
 ```
 
 1. _post_agent_with_retry 交回的是提交请求的 HTTP 响应。
@@ -48,20 +44,23 @@ generate
 
 ### 2.2 服务端在另一项后台任务里执行
 
-```python
-BlackboxServer._run_turn  # submit_turn 安排的后台 Task。
-  # 取得本次 TurnRecord，标记 INFLIGHT，然后释放会话锁。
-  -> ClaudeCodeAdapter.send_message  # 经等待器执行；准备 Claude 会话与请求归属。
-       -> _run_claude_turn  # 经 Task 与等待器执行。
-            -> 启动 Claude CLI  # 使用已有工作目录、参数和环境变量。
-            -> 读取 stdout，写日志并解析事件
-            -> 等待进程退出，整理结果
-       <- outputs, trace_events, usage
-       # 等代理请求收尾，组织 AdapterResponse，并完成 finally 清理。
-  <- AdapterResponse
-  # 重新取得会话锁；若记录仍是 INFLIGHT，就保存结果并标记 COMMITTED。
-  # 锁外设置 Event，然后移除属于当前 Task 的活跃登记。
-  # 后台函数返回 None；结果留在 TurnRecord 中供查询。
+```text
+BlackboxServer._run_turn：后台执行，与客户端轮询并行                 core/server.py:577
+├─ ClaudeCodeAdapter.send_message                                    adapters/claude_code.py:323
+│  └─ ClaudeCodeAdapter._run_claude_turn 启动 CLI                     adapters/claude_code.py:528
+│     ├─ stdout → 收集 CLI 报告的事件，等待进程退出，整理输出和用量
+│     └─ 执行期间的模型 HTTP 请求（按需展开流式路径）
+│        ├─ RolloutLLMProxy._build_app._proxy → RolloutLLMProxy._handle_proxy
+│        │  └─ RolloutLLMProxy._stream_anthropic_messages_proxy 转发请求并组织流式响应
+│        └─ 外部 Dressage Proxy：create_app.chat_completions
+│           └─ create_app._chat_completions_pipeline
+│              ├─ create_app._build_prompt_tokens 准备输入
+│              └─ GenerationController.generate_preemptible
+│                 └─ GenerationController._generate_with_optional_request_id
+│                    └─ SGLangRouterClient.generate → 请求推理服务
+│                       → 生成结果沿代理链交回 CLI，客户端仍在查询整次任务的状态
+└─ AdapterResponse → 保存到 TurnRecord，标记 COMMITTED，通知等待者
+   → 后台 Task 收尾；客户端通过 GET 取回已保存的结果
 ```
 
 1. **Task 负责运行，TurnRecord 保存状态和结果，Event 负责通知。** 移除活跃 Task 登记不会删除已保存的结果。

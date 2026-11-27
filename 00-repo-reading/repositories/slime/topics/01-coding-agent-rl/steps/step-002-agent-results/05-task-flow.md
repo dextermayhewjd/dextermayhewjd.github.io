@@ -28,13 +28,23 @@ Step 1 讨论的是 CLI 运行期间的一次模型请求；本步来到整个 `
 
 <a id="execution-flow"></a>
 
-下面按执行顺序画出 `_generate` 的这一小段。**①完成后才进入②，缩进表示函数内部的调用或处理。** `run_hook` 由运行中的 CLI 事件触发，不是 `collect_metrics` 的子调用。追踪包装和外层异常处理按本步边界省略。
+从上往下跟随同一次正常任务。圈号沿用 Scope 3.4 的阅读位置。①先读统计读取者，②–④回查它的输入来路，⑤回到同一调用处，⑥继续看补丁。程序中的事件处理发生在 CLI 运行期间，统计读取发生在 CLI 退出之后。
 
 ```text
 _generate                                       examples/coding_agent_rl/generate.py
-│  harness.run 已返回；sb 仍在使用期
+│  圈号对应左侧阅读顺序；从上往下是执行顺序
+├─ await harness.run(...)                       generate.py:287–294
+│  ├─ ③ ClaudeCodeHarness.write_config          claude_code.py:57–84
+│  │  → 复制压缩 hook 脚本，将它注册到 PreCompact 和 PostCompact
+│  └─ ④ ClaudeCodeHarness.launch_and_wait       claude_code.py:103–109
+│     └─ run_agent 将启动命令交给沙箱执行        common.py:111–126
+│        → 先向 .harness/compaction.json 写入零值，再启动 CLI
+│        └─ 若 CLI 触发压缩事件 → 沙箱中的 hook 脚本入口    compaction.py:71–80
+│           └─ ② run_hook                       compaction.py:23–68
+│              → 读当前统计，按事件更新，再写回同一文件；可触发零次或多次
+│  CLI 退出，harness.run 返回；执行沙箱仍可读取
 │
-├─ ① collect_metrics(sb, workdir=...)           调用：296；harness/claude_code.py:111–120
+├─ ①⑤ collect_metrics(sb, workdir=...)          调用：296；harness/claude_code.py:111–120
 │  ├─ sb.read_file(...)                         112
 │  │  → 从沙箱读取 .harness/compaction.json，得到文本
 │  ├─ 空白文本 → 返回 {}                       113–114
@@ -42,7 +52,7 @@ _generate                                       examples/coding_agent_rl/generat
 │     → 返回运行统计字典
 │  回到 _generate:296，保存为 agent_metrics
 │
-└─ ② swe.git_diff(sb, workdir, baseline)        调用：298；examples/coding_agent_rl/swe.py:265–272
+└─ ⑥ swe.git_diff(sb, workdir, baseline)        调用：298；examples/coding_agent_rl/swe.py:265–272
    ├─ _repository_tree(sb, workdir)             266 → 241–262
    │  → 取得结束时的工作区快照标识 current
    ├─ 组织 baseline 与 current 的比较命令        267–270
@@ -51,12 +61,13 @@ _generate                                       examples/coding_agent_rl/generat
       → 返回补丁文本
    回到 _generate:298，保存为 diff_text
 
-两份结果已在调用方：agent_metrics + diff_text
-    ↓ 退出执行沙箱的上下文
-_generate:301–306 将 diff_text 交给 swe.run_evaluation
+退出执行沙箱后，_generate 交付两份结果（训练路径）
+├─ diff_text → swe.run_evaluation → reward、applied_cleanly     generate.py:301–306
+├─ reward 和 extra_metadata 中的 agent_metrics → adapter.finish_session → samples    generate.py:326–336
+└─ 检查 compact_limit_reached 或超时退出码，满足条件则标记样本为 TRUNCATED    generate.py:340–349
 ```
 
-从图中进入具体说明：[collect_metrics](02-short-term-memory/functions/slime/agent/harness/claude_code.py/ClaudeCodeHarness.collect_metrics.md)、[git_diff](02-short-term-memory/functions/examples/coding_agent_rl/swe.py/git_diff.md)。`_repository_tree` 目前按“工作区状态 → Git 树标识”的接口使用，其源码入口保留在 `git_diff` 卡片内。
+统计文件的来路见 [write_config](02-short-term-memory/functions/slime/agent/harness/claude_code.py/ClaudeCodeHarness.write_config.md)、[launch_and_wait](02-short-term-memory/functions/slime/agent/harness/claude_code.py/ClaudeCodeHarness.launch_and_wait.md) 与 [run_hook](02-short-term-memory/functions/slime/agent/harness/compaction.py/run_hook.md) 的函数卡。CLI 退出后的两个调用见 [collect_metrics](02-short-term-memory/functions/slime/agent/harness/claude_code.py/ClaudeCodeHarness.collect_metrics.md) 和 [git_diff](02-short-term-memory/functions/examples/coding_agent_rl/swe.py/git_diff.md)。`_repository_tree` 目前按“工作区状态 → Git 树标识”的接口使用，其源码入口保留在 `git_diff` 卡片内。
 
 ## 3. 两份结果分别表示什么、交给谁
 

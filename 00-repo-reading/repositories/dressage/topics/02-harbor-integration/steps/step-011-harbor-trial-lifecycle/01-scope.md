@@ -23,35 +23,31 @@
 
 ### 3.1 本步在 Harbor 接入主线中的位置
 
-这是接入职责图：Harbor 内部按 v0.25.0 核对，Dressage 部分保留调用方背景，接入兼容性待验证；不是把所有异步回调合成同一调用栈。原生 blackbox_dispatch/Paddock/BlackboxServer 路线作为前序背景，不嵌入本图。
+下图沿一次训练批次的正常路径展开。Harbor 生命周期按 v0.25.0 核对，Dressage 提供调用方背景，跨版本接入仍待验证。只做 API 评估时，可以直接从 Harbor Job 进入。
 
-```python
-# 关系示意，不是可执行代码；标记的是本步观察位置。
-Slime 的 rollout hook
-  -> generate_rollout_harbor_sync                 # 训练入口；API-only 路线不必执行这里。
-       -> _run_harbor_rollout -> _run_round -> _run_partition
-            -> plugin.on_job_start(job)          # 挂接路由配置与生命周期回调。
-            -> Harbor Job.run
-                 -> _run_trials_with_queue -> TrialQueue -> Trial.run  # 队列交接后进入一次尝试。
-                      -> _prepare                # 环境与 Agent 准备。
-                           -> Environment.start
-                                -- 目标接缝 --> K8s 适配 -> Agent Sandbox -> Pod  # 待对齐/验证。
-                           -> Agent.setup        # 按配置准备所选 Agent。
-                      -> _run
-                           -> _run_agent         # 内部运行 Agent，并在过程中请求模型。
-                           -> _collect_artifacts # 收集产物；按评测模式安排环境停止。
-                           -> _run_verifier      # 内部运行评测；本步只认清交接。
-                      -> _finalize               # 清理环境并发出生命周期事件。
-                           == END 事件 ==> plugin._on_end
-                                            # 回调内部的轨迹处理留到实际接入时回查。
-            <- JobResult 与插件结果
-            -> _bundle_samples                   # 训练路线的结果转换。
-       <- Sample 组与 metrics
-  <- RolloutFnTrainOutput
-
-# Agent.run 期间的模型交互，不是等 Trial 结束才发请求：
-Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务
-# 只做 API 评估时，调用方也可以从 Harbor Job 进入，不启动 Slime 训练。
+```text
+阶段　　              	调用树                                            	交接说明
+Slime 发起 rollout　　	generate_rollout_harbor_sync                      	# 训练路线的 rollout hook
+Dressage 组织批次     	├─ _run_harbor_rollout
+　　　　              	│  ├─ _run_round → _run_partition                 	# 每个分区运行一个 Harbor Job
+　　　　              	│  │  ├─ await plugin.on_job_start(job)           	# 运行前挂接路由与回调
+Harbor 执行任务       	│  │  ├─ result = await job.run()                 	# 本步入口
+　　　　              	│  │  │  ├─ _run_trials_with_queue                	# 交给 TrialQueue，等待各次尝试
+　　　　              	│  │  │  │  └─ … → Trial.run                      	# 以下展开其中一次
+　　　　              	│  │  │  │     ├─ _prepare
+　　　　              	│  │  │  │     │  ├─ … → Environment.start        	# K8s 适配 → Agent Sandbox → Pod（待验证）
+　　　　              	│  │  │  │     │  └─ … → Agent.setup
+　　　　              	│  │  │  │     ├─ _run
+　　　　              	│  │  │  │     │  ├─ _run_agent                   	# 执行期间，Agent 经 Gateway、Dressage Proxy 请求模型
+　　　　              	│  │  │  │     │  ├─ _collect_artifacts
+　　　　              	│  │  │  │     │  └─ _run_verifier                	# Agent 环境的停止时机取决于评测模式
+　　　　              	│  │  │  │     └─ finally → _finalize             	# 清理环境，保存本次结果
+　　　　              	│  │  │  │                  END ⇒ plugin._on_end  	# 一次 Trial 的结束事件
+　　　　              	│  │  │  └─ return self._job_result               	# 由 Job 汇总 TrialResult，交回 _run_partition
+Dressage 交回样本     	│  │  ├─ await plugin.on_job_end(result)          	# 此时插件收到整份 JobResult
+　　　　              	│  │  └─ … → _bundle_samples(...)                 	# 将本次尝试的轨迹转换为样本
+　　　　              	│  └─ return ordered, metrics                     	# 整批样本组和指标回到训练入口
+　　　　              	└─ return RolloutFnTrainOutput(...)               	# Slime 接收这一批结果
 ```
 
 <a id="reading-navigation"></a>
@@ -60,31 +56,65 @@ Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务
 
 **本步入口与已读来路：** [Job.run 本步函数卡](02-short-term-memory/functions/harbor/job.py/Job.run.md#job-mainline)；[Harbor Job.run:1082](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/job.py#L1082)，确认它经 [_run_trials_with_queue:1229](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/job.py#L1229) 提交并等待 Trial，最后汇总 JobResult；队列内部暂时只定位。随后接回 [Trial.run 已有函数卡](02-short-term-memory/functions/harbor/trial/trial.py/Trial.run.md#normal-lifecycle)。上游的 [_run_round](../step-010-harbor-rollout-entry/02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_round.md#round-mainline) 和 [_run_partition](../step-010-harbor-rollout-entry/02-short-term-memory/functions/dressage/integrations/harbor/rollout.py/_run_partition.md#partition-mainline) 属于 Step 010，在此只保留导航。
 
-编号对应下表阅读位置；0.1 是 Job.run 内的下钻入口。0–4 已有主干阅读，第 5 项只保留回调职责，第 6 项接清结果返回。此前 5A–5C 的源码导航保留在折叠区，按需使用。
+两棵树共用下表的阅读编号。[0.1] 是 Job 的队列入口，[5] 标出 Trial 的 END 回调，[6] 分别标出一次尝试与整份 Job 的返回。回调内部的 5A–5C 保存在下方折叠区。
 
-```python
-[0] Job.run
-  -> [0.1] _run_trials_with_queue        # 提交待运行配置，安排并等待协程，收集结果。
-       -> TrialQueue.submit_batch       # 返回协程；由上层 TaskGroup 创建 Task 运行。
-       # 队列内部先折叠：submit -> _run_trial -> _execute_trial_with_retries
-       # 最终创建 Trial、挂接 hooks，再 await trial.run()。
-# 以下展开队列实际运行的 Trial；不是说 0.1 直接调用它。
-[1] Trial.run
-  -> [2] _prepare                       # 准备环境与 Agent。
-  -> [3] _run                           # 普通实现：SingleStepTrial._run。
-       -> _run_agent
-       -> _upload_agent_logs -> _collect_artifacts
-       -> _run_verifier                  # 环境按 shared/separate 模式在评测前后停止。
-  -> [4] run 的 finally
-       -> _finalize                     # 收尾、保存结果、发出 END。
-       -> _scrub_jobs_dir -> _close_logger_handler  # 回到 run，嵌套 finally 继续清理。
-  -> [6] 返回 TrialResult，由 Job 汇总
+<!-- scope-trees:start -->
 
-# [5] 回调只认职责；内部不是本步必读。
-# on_job_start 提前登记 → Trial 在生命周期位置调用，并传入当前事件/结果。
-# [6] 正常返回：TrialResult → 队列结果列表 → JobResult → _run_partition。
-# _run_partition 接住 JobResult 后，才调用 plugin.on_job_end(result)。
+**A · Job 怎样调度并等待 Trial**
+
+```text
+阅读位置　　          	调用树                                                   	交接说明
+
+[0] Job 接手　　　　  	Job.run
+　　　　　　          	├─ self._job_result = JobResult(...)
+
+[0.1] 提交并等待　    	├─ trial_results = await self._run_trials_with_queue(...)
+　　　　　　          	│  ├─ coros = self._trial_queue.submit_batch(...)        	# 每份待运行配置得到一个协程
+　　　　　　          	│  ├─ async with asyncio.TaskGroup() as tg
+　　　　　　          	│  │  └─ tasks = [tg.create_task(coro) for coro in coros]	# 每个协程创建一个 Task，见 B 树 ★
+　　　　　　          	│  └─ return [t.result() for t in tasks]                 	# 离开 TaskGroup 时已等完，按提交顺序读取结果
+
+[6] 汇总并交回　      	├─ combined_trial_results = … + trial_results            	# 合并已有结果与本批返回的 TrialResult
+　　　　　　          	└─ return self._job_result                               	# _run_partition 接住整份 JobResult
 ```
+
+★ 从 A 树的 `tg.create_task(coro)` 跟入其中一个 Task。队列沿 `_run_trial → _execute_trial_with_retries` 创建 Trial、挂接 hooks，再 `await trial.run()`。B 树展开其中一次正常尝试。[队列进入 Trial 的位置](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/queue.py#L194)
+
+**B · 一次 Trial 怎样完成并返回**
+
+```text
+阅读位置　　          	调用树                                                   	交接说明
+
+[1] 进入一次尝试      	Trial.run
+
+[2] 准备环境与 Agent　	├─ await self._prepare()
+　　　　　　          	│  ├─ await self._setup_agent_environment()              	# 在这里启动本次 Agent 环境
+　　　　　　          	│  ├─ await self.agent_environment.run_healthcheck()
+　　　　　　          	│  └─ … → await self._setup_agent()                      	# 在准备好的环境中调用 agent.setup(...)
+
+[3] 执行与评测　      	├─ await self._run()                                     	# 普通单步路径进入 SingleStepTrial._run
+　　　　　　          	│  ├─ await self._run_agent()
+　　　　　　          	│  ├─ await self._upload_agent_logs()
+　　　　　　          	│  ├─ await self._collect_artifacts(...)
+　　　　　　          	│  ├─ await self._stop_agent_environment()               	# 仅 separate 模式，评测前停止 Agent 环境
+　　　　　　          	│  ├─ await self._run_verifier()
+　　　　　　          	│  └─ await self._stop_agent_environment()               	# 仅 shared 模式，评测后停止 Agent 环境
+
+[4] 收尾　　　　      	├─ finally
+　　　　　　          	│  ├─ await self._finalize()
+　　　　　　          	│  │  ├─ … → await self._stop_agent_environment()
+　　　　　　          	│  │  ├─ self.paths.result_path.write_text(...)          	# 先将本次 TrialResult 写入文件
+[5] 通知插件　　      	│  │  └─ await self._emit(TrialEvent.END)                	# 触发运行前登记的回调，转交 plugin._on_end
+　　　　　　          	│  └─ 嵌套 finally                                       	# 回到 Trial.run 继续清理
+　　　　　　          	│     ├─ self._scrub_jobs_dir()
+　　　　　　          	│     └─ self._close_logger_handler()
+
+[6] 交回一次结果      	└─ return self.result                                    	# TrialResult 经队列交回 A 树中对应的 Task
+```
+
+**从 B 的 [6] 回到 A 的 [6]。** 单次 `TrialResult` 经队列交回对应 Task。Job 收齐结果，返回整份 `JobResult`，Dressage 的 `_run_partition` 接住后才调用 `plugin.on_job_end(result)`。[Dressage 接回结果的位置](https://github.com/Accio-Lab/Dressage/blob/3e3142fe8ea07e4504c3b20a936a4c201a3de44c/dressage/integrations/harbor/rollout.py#L760)
+
+<!-- scope-trees:end -->
 
 <a id="reading-sequence"></a>
 

@@ -62,6 +62,7 @@ Harbor 自身已有 GKE、ACK、OpenShift 等 K8s 相关后端；Step 013 先判
 | Step 015 | 产物怎样评测，再与轨迹一起形成最终结果？ | [scope](steps/step-015-harbor-results-and-samples/01-scope.md) | 仅 scope，未展开 |
 | Step 016 | 回看一种取消/失败，资源与结果怎样收尾？ | [scope](steps/step-016-cancellation-and-retries/01-scope.md) | 仅 scope，未展开 |
 | Step 017 | 怎样整合局部验证并复跑接入链？ | [scope](steps/step-017-integration-validation/01-scope.md) | 仅 scope，未展开 |
+| Step 018 | Harbor 如何选出外部沙箱后端，并用它完成一次 Trial？ | [scope](steps/step-018-harbor-sandbox-backend/01-scope.md) | 从工厂选类接续 Step 013 |
 
 ## 与其他主题怎样衔接
 

@@ -75,36 +75,29 @@ finally:
 
 ### 3.2 本步调用骨架与阅读顺序
 
-**本步首轮已收束：** 复习入口为 [05-task-flow](05-task-flow.md)。下表保留实际阅读顺序和返回点；最终 result 是 Sample 列表，接下来的 return/finally 在 Step 009 展开。
+**每个轨迹段生成一份独立的 Sample。** 例如，两段轨迹会让循环执行两轮，两份 Sample 最后一起交回 `generate`。
 
-以下为正常路径教学裁剪；排序、校验和多余元数据字段先折叠，保留真实写入与返回关系：
-
-```python
-# generate 中接住轨迹，取得其 data。
-segments = trajectory_payload.get("data") or []
-result = multi_segment.expand_segments_to_samples(...)
-
-# expand_segments_to_samples 内部：每段生成一份样本。
-out = []
-for i, segment in enumerate(sorted_segments):
-    sample = copy.deepcopy(template_sample)
-    sample.rollout_id = rollout_id
-    write_sample_from_segment(...)  # 修改这份 sample，填入该段训练字段。
-    sample.metadata["parent_traj_id"] = sid
-    sample.metadata["segment_index"] = int(segment.get("segment_index", 0))
-    if i != last_idx:
-        sample.reward = 0.0
-    out.append(sample)
-return out  # 回到 generate 的 result；这里还未退出外层 finally。
+```text
+blackbox_dispatch.generate
+├─ ① 从 trajectory_payload["data"] 取出本次轨迹段
+├─ ② expand_segments_to_samples(...) 接收原任务模板，按段序号排序
+│  ├─ 对每个 segment 重复
+│  │  ├─ sample = copy.deepcopy(template_sample)  得到本段的副本
+│  │  ├─ ③ write_sample_from_segment(...)         把本段训练字段写进副本
+│  │  └─ ④ out.append(sample)                     补好归属后，收下同一份副本
+│  └─ return out                                  全部段处理完，交回列表
+└─ ⑤ result 接住列表，本步结束
 ```
 
-| 阅读顺序与入口 | 从哪里进入 | 读到哪里停、返回哪里 |
-| --- | --- | --- |
-| 1. 取 segments 并传入模板 | [generate:322–331 本步卡](02-short-term-memory/functions/dressage/rollout/generate/blackbox_dispatch.py/generate.md#extract-segments) | 先看从 data 取段、原 sample 作为模板；本轮停在转换调用入口，后续再进入下一行 |
-| 2. expand_segments_to_samples | generate 的委派 → [本步函数卡](02-short-term-memory/functions/dressage/rollout/multi_segment.py/expand_segments_to_samples.md#prepare-and-copy) | 对齐段排序、身份信息、每段 deepcopy 与写入调用；当前停在 write_sample_from_segment 的委派，下一处再展开字段转换 |
-| 3. write_sample_from_segment：主干拆解 | 外层复制 sample 后委派 → [本步函数卡](02-short-term-memory/functions/dressage/rollout/artifacts/samples.py/write_sample_from_segment.md#mainline) | 本函数内依次接清数组合同、response_start 与切片、文本/来源、状态与原地返回；长度/版本/传输/专家分支先知道触发和影响，逐段读完再返回外层 |
-| 4. 返回 expand_segments_to_samples 尾段 | write_sample_from_segment 返回 → [外层函数卡第 3 段](02-short-term-memory/functions/dressage/rollout/multi_segment.py/expand_segments_to_samples.md#return-to-segment-loop) | 看 parent_traj_id、segment_index、非末段 reward=0 与 out.append；完整奖励算法不下钻，return out 后进入下一行 generate |
-| <a id="current-reading"></a>**5. 返回 generate · 本步停止位置** | out → result | 列出本次返回列表的形状与字段关系；到 331 行停，return/finally 留给 Step 009 |
+| 阅读位置 · 函数卡 | 在源码里看什么 |
+| --- | --- |
+| ① [generate · 322–331 行](02-short-term-memory/functions/dressage/rollout/generate/blackbox_dispatch.py/generate.md#extract-segments) | 看原任务 `sample` 和从 Step 007 回复中取出的 `segments` 怎样一起传给②。 |
+| ② [expand_segments_to_samples · 153–175 行](02-short-term-memory/functions/dressage/rollout/multi_segment.py/expand_segments_to_samples.md#prepare-and-copy) | 看 `segment_index` 决定处理顺序，以及每轮复制模板后怎样设置 `rollout_id`。 |
+| ③ [write_sample_from_segment · 291–418 行](02-short-term-memory/functions/dressage/rollout/artifacts/samples.py/write_sample_from_segment.md#mainline) | 看 `tokens` 保留整段序列，mask 和 logprob 按 `response_start` 切片。读到 `return sample` 就回到④。 |
+| ④ [expand_segments_to_samples · 185–192 行](02-short-term-memory/functions/dressage/rollout/multi_segment.py/expand_segments_to_samples.md#return-to-segment-loop) | 在 `out.append` 前找到 `parent_traj_id`、`segment_index` 和非末段奖励置零的条件。 |
+| <a id="current-reading"></a>⑤ [generate · 324–331 行](02-short-term-memory/functions/dressage/rollout/generate/blackbox_dispatch.py/generate.md#receive-samples) | 停在 `result` 接住列表。外层的 `return result` 和 `finally` 在 Step 009 展开。 |
+
+本步首轮已收束。复习时可查看[本步任务链路与样本示例](05-task-flow.md)。
 
 本轮只选当前配置的一条数组构建路径。TransferQueue、不同 token 版本、复杂截断和完整奖励归一化先保留位置；若当前样例涉及截断，则必须同时核对各数组长度，不能只看 tokens。
 

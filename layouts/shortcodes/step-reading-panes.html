@@ -1,0 +1,136 @@
+{{- $scope := index (split .Page.RawContent "## 短期记忆") 0 -}}
+{{- $reader := dict -}}
+{{- with .Page.Resources.Get "reader.yaml" }}{{ $reader = .Content | transform.Unmarshal }}{{ end -}}
+{{- $sections := split $scope "#### 3." -}}
+{{- $global := $scope -}}
+{{- if gt (len $sections) 1 }}{{ $global = index $sections 1 }}{{ end -}}
+{{- $fence := "(?ms)^```([^\x60\n]*)\n(.*?)\n```[ \t]*$" -}}
+{{- $outline := index (findRESubmatch $fence $global) 0 -}}
+{{- $stage := .Get "stage" -}}
+{{- $count := 0 -}}
+{{- $relatedCount := 0 -}}
+<section class="step-context" data-order-tables="{{ .Get "tables" }}"{{ if .Get "readingPositions" }} data-reading-positions{{ end }}{{ if .Get "scopeTrees" }} data-initial-depth="{{ .Get "section" }}"{{ end }} aria-label="本步在整体任务中的位置">
+  <div class="scope-overview">
+    {{- $calls := .Get "overviewCalls" -}}
+    <p><strong>整体骨架</strong>{{ with $calls }} <code>{{ . }}</code>{{ end }}</p>
+    <ol{{ if not (or $calls $reader.overview) }} class="scope-code{{ if .Get "scopeColumns" }} scope-columns{{ end }}"{{ end }}>
+    {{- with $reader.overview }}
+      {{- range . }}
+        {{- if .active }}{{ $count = add $count 1 }}{{ end -}}
+        <li{{ if .active }} aria-current="step"{{ end }}><span>{{ .label }}</span><code>{{ .code }}</code></li>
+      {{- end }}
+    {{- else }}
+      {{- $lines := split (index $outline 2) "\n" }}
+      {{- $skip := -1 }}
+      {{- range $i, $line := $lines }}
+        {{- if le $i $skip }}{{ continue }}{{ end }}
+        {{- $current := and $stage (in . $stage) -}}
+        {{- if $current }}{{ $count = add $count 1 }}{{ end -}}
+        {{- if $calls -}}
+          {{- range findRESubmatch "^[^#]*?([\\w.]+)\\([^#]*#\\s*(.+)$" . }}
+            <li{{ if $current }} aria-current="step"{{ end }}><span>{{ index . 2 }}</span><code>{{ index . 1 }}</code></li>
+          {{- end -}}
+        {{- else }}
+          {{- if and $current $reader.stageEnd }}
+            {{- $found := false }}
+            {{- range $j, $next := after (add $i 1) $lines }}
+              {{- $line = printf "%s\n%s" $line $next }}
+              {{- if in $next $reader.stageEnd }}
+                {{- $skip = add $i $j 1 }}
+                {{- $found = true }}
+                {{- break }}
+              {{- end }}
+            {{- end }}
+            {{- if not $found }}{{ errorf "Missing Scope end %q in %s" $reader.stageEnd $.Page.Path }}{{ end }}
+          {{- else if and $current $reader.stageContinuation }}
+            {{- $skip = add $i 1 }}
+            {{- $next := index $lines $skip }}
+            {{- if not (in $next $reader.stageContinuation) }}{{ errorf "Missing Scope continuation in %s" $.Page.Path }}{{ end }}
+            {{- $line = printf "%s\n%s" $line $next }}
+          {{- end }}
+          {{- if $.Get "scopeColumns" }}
+            {{- $cells := split $line "\t" }}
+            {{- $position := "" }}
+            {{- if $.Get "readingPositions" }}
+              {{- $position = strings.TrimSpace (index $cells 0) }}
+              {{- $cells = after 1 $cells }}
+              {{- $line = delimit $cells "\t" }}
+            {{- end }}
+            {{- $marked := or (hasPrefix $position "★") (and (eq (len $cells) 3) (hasPrefix (index $cells 2) "# ★")) }}
+            {{- $related := and $reader.relatedStage (in (index $cells 1) $reader.relatedStage) }}
+            {{- if $related }}{{ $relatedCount = add $relatedCount 1 }}{{ end }}
+            <li{{ if $current }} aria-current="step"{{ else if or $marked $related }} data-related-stage{{ end }}>
+              {{- if $.Get "readingPositions" }}<span class="scope-position">{{ strings.TrimPrefix "★ " $position }}</span>{{ end }}
+              {{- range split $line "\n" }}{{ partial "reading-call-cells.html" (dict "row" .) }}{{ end }}
+            </li>
+          {{- else }}
+            <li{{ if $current }} aria-current="step"{{ end }}><code>{{ $line }}</code></li>
+          {{- end }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+    </ol>
+  </div>
+</section>
+{{- if and (or $stage $reader.overview) (ne $count 1) }}{{ errorf "Expected a unique Scope anchor %q in %s" $stage .Page.Path }}{{ end -}}
+{{- if and $reader.relatedStage (ne $relatedCount 1) }}{{ errorf "Expected one related Scope position %q in %s" $reader.relatedStage .Page.Path }}{{ end -}}
+{{- $source := $global -}}
+{{- $caption := "Scope · 执行骨架" -}}
+{{- with .Get "section" }}{{ $source = index $sections (int .) }}{{ end -}}
+{{- with or (.Get "flow") $reader.flow }}
+  {{- $source = readFile (printf "00-repo-reading/repositories/%s/05-task-flow.md" .) -}}
+  {{- $caption = "Task flow · 执行与交接" -}}
+{{- end -}}
+{{- $blocks := findRESubmatch $fence $source -}}
+{{- range $label, $target := $reader.links }}
+  {{- if not (and (hasPrefix $target "#card-") (in $.Page.RawContent (printf "id=%q" (strings.TrimPrefix "#" $target)))) }}
+    {{- errorf "Missing local card target %s for %s in %s" $target $label $.Page.Path }}
+  {{- end }}
+{{- end -}}
+<div data-call-tree data-source-tree data-card-aliases="{{ .Get "aliases" }}"{{ with $reader.links }} data-call-links="{{ . | jsonify }}"{{ end }} aria-label="执行骨架">
+{{- with $reader.context }}<p>{{ . }}</p>{{ end }}
+{{- with .Get "scopeFlow" }}
+  <p>Task flow · 执行与交接</p>
+  {{ partial "reading-scope-tree.html" . }}
+{{- else with .Get "scopeHandoffs" }}
+  <p>Task flow · 执行与交接</p>
+  {{ partial "reading-scope-handoffs.html" (dict "step" . "page" $.Page "trialEntrySummary" $reader.trialEntrySummary "returnSummary" $reader.returnSummary) }}
+{{- else with .Get "flowColumns" }}
+  {{- $excerpts := findRESubmatch "(?s)<!-- task-flow:start -->(.*?)<!-- task-flow:end -->" $source }}
+  {{- if ne (len $excerpts) 1 }}{{ errorf "Expected one task-flow excerpt in %s" $.Page.Path }}{{ end }}
+  <p>{{ $caption }}</p>
+  <div data-flow-columns>{{ $.Page.RenderString (index (index $excerpts 0) 1) }}</div>
+{{- else with .Get "scopeTrees" }}
+  {{- $excerpts := findRESubmatch "(?s)<!-- scope-trees:start -->(.*?)<!-- scope-trees:end -->" $source }}
+  {{- if ne (len $excerpts) 1 }}{{ errorf "Expected one scope-trees excerpt in %s" $.Page.Path }}{{ end }}
+  <div data-scope-trees>{{ $.Page.RenderString (index (index $excerpts 0) 1) }}</div>
+{{- else with $reader.treeParts }}
+<p>{{ $caption }}</p>
+{{ range . }}
+  {{ with .title }}<details class="reading-flow-branch"><summary>{{ . }}</summary>{{ end }}
+  <pre>{{ strings.TrimSuffix "\n" .calls }}</pre>
+  {{ with .title }}</details>{{ end }}
+{{ end }}
+{{- else with $reader.tree }}
+<p>Task flow · 执行与交接</p>
+<pre>{{ strings.TrimSpace . }}</pre>
+{{- else }}
+<p>{{ default $caption (.Get "caption") }}</p>
+{{- range split (default "0" (.Get "blocks")) "," }}
+  {{- $block := index $blocks (int .) -}}
+  {{- if eq (index $block 1) "mermaid" -}}
+    {{- $actors := dict -}}
+    {{- range findRESubmatch "(?m)^ +participant ([A-Za-z0-9_]+) as (.+)$" (index $block 2) -}}
+      {{- $actors = merge $actors (dict (index . 1) (index . 2)) -}}
+    {{- end -}}
+    {{- $messages := slice -}}
+    {{- range findRESubmatch "(?m)^ +([A-Za-z0-9_]+)-+>>([A-Za-z0-9_]+): (.+)$" (index $block 2) -}}
+      {{- $messages = $messages | append (printf "%s → %s　%s" (index $actors (index . 1)) (index $actors (index . 2)) (index . 3)) -}}
+    {{- end -}}
+    <pre>{{ delimit $messages "\n" }}</pre>
+  {{- else -}}
+    <pre>{{ index $block 2 }}</pre>
+  {{- end -}}
+{{- end }}
+{{- end }}
+</div>

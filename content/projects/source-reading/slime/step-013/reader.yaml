@@ -1,0 +1,38 @@
+overview:
+  - label: 入口选择本地 worker
+    code: generate_rollout_fully_async
+  - label: 后台创建组任务
+    code: AsyncRolloutWorker._loop
+  - label: 完成回调入队，上层领取并筛选
+    code: _make_done_cb → get_completed_groups
+    active: true
+  - label: 收够目标后整理本批结果
+    code: finalize_rollout_groups
+
+tree: |
+  本地 worker 的后台生产与本批收集共享一个完成队列                      fully_async_rollout.py:381–389
+  ├─ 后台 AsyncRolloutWorker._loop 为组任务登记完成处理                 fully_async_rollout.py:211–223
+  │  ├─ AsyncRolloutWorker._make_done_cb → 为 gid 和输入组准备回调      fully_async_rollout.py:246–275
+  │  └─ 将返回的函数登记到组任务，回到后台调度                          fully_async_rollout.py:222
+  ├─ 任务结束后，事件循环把 done_task 交给回调                          fully_async_rollout.py:252–273
+  │  ├─ 取消、异常或返回形状有误时退出                                  fully_async_rollout.py:253–265
+  │  ├─ 有中止或待处理样本 → 整组交回输入源重试                         fully_async_rollout.py:266–272
+  │  └─ 正常完成 → 将组编号与结果一起写入完成队列                       fully_async_rollout.py:273
+  └─ 消费侧 _generate_rollout_async 取得同一 worker 并恢复接纳          fully_async_rollout.py:278–285
+     ├─ 设定 target，准备收集列表和过滤条件                             fully_async_rollout.py:285–301
+     ├─ 保留的组数尚未达到目标时，反复领取并筛选                        fully_async_rollout.py:306–336
+     │  ├─ AsyncRolloutWorker.get_completed_groups → 最多取还缺的组数   fully_async_rollout.py:312
+     │  │  └─ 逐项移出队首记录，达到上限或遇空即返回                    fully_async_rollout.py:155–161
+     │  ├─ 对每条返回的记录解包，累计本轮领取数 drained                 fully_async_rollout.py:311–313
+     │  │  ├─ call_dynamic_filter → 判定是否保留，记录过滤前的奖励统计  fully_async_rollout.py:314–315
+     │  │  ├─ 保留 → 按传输模式发布，然后追加到本批收集列表             fully_async_rollout.py:316–322
+     │  │  └─ 丢弃 → 等待清理完成，记录原因并继续领取                   fully_async_rollout.py:324–333
+     │  └─ 本轮一组也没领到 → 短暂等待，再次检查                        fully_async_rollout.py:335–336
+     └─ 收够后整理本批，按过滤配置与传输模式交回 output 或其样本        fully_async_rollout.py:360–378
+
+links:
+  gid: "#card-callback-registration"
+  done_task: "#card-callback-execution"
+  target: "#card-collector-prepare"
+  drained: "#card-collector-receive"
+  output: "#card-collector-finish"

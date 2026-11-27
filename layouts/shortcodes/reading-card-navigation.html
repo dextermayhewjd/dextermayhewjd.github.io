@@ -1,0 +1,25 @@
+{{- $number := strings.TrimPrefix "step-" (path.Base .Page.Path) -}}
+{{- $section := .Page.Parent -}}
+{{- $groups := partialCached "reading-topic-groups.html" $section $section.Path -}}
+{{- $topic := "" -}}
+{{- if $section.Params.readingTopicLabels -}}
+  {{- range $groups -}}
+    {{- if where .pages "Path" $.Page.Path -}}{{- $topic = .label -}}{{- break -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+<details class="reading-step-picker" data-step-number="{{ $number }}">
+  <summary aria-label="当前{{ with $topic }} {{ . }}{{ end }} Step {{ $number }}，切换阅读步骤">{{ with $topic }}{{ . }} · {{ end }}{{ $number }}</summary>
+  <nav aria-label="{{ .Page.Parent.Title }} 阅读步骤">
+    {{- if $groups }}
+      {{ partial "reading-topics.html" (dict "groups" $groups "page" .Page "picker" true) }}
+    {{- else }}
+    {{- range .Page.Parent.RegularPages.ByWeight }}
+      {{- if hasPrefix (path.Base .Path) "step-" }}
+      <a href="{{ .RelPermalink }}"{{ if eq .Path $.Page.Path }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
+      {{- end }}
+    {{- end }}
+    {{- end }}
+  </nav>
+</details>
+{{- $script := resources.Get "js/source-reading-cards.js" | minify | fingerprint }}
+<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>

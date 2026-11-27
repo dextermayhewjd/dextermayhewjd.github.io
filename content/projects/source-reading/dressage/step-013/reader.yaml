@@ -1,0 +1,18 @@
+links:
+  _prepare: "#card-trial-_prepare"
+  self._init_agent_environment: "#card-trial-_init_agent_environment"
+  self._setup_agent_environment: "#card-trial-_setup_agent_environment"
+  self._start_agent_environment: "#card-trial-_start_agent_environment"
+  Environment.start: "#card-baseenvironment-start"
+  self.agent_environment.start: "#card-baseenvironment-start"
+  self.agent_environment.run_healthcheck: "#card-baseenvironment-run_healthcheck"
+  self.exec: "#card-baseenvironment-exec"
+  self._upload_injected_skills: "#card-trial-_upload_injected_skills"
+  self.agent_environment.upload_dir: "#card-baseenvironment-upload_dir"
+  upload_file: "#card-baseenvironment-upload_file"
+  upload_dir: "#card-baseenvironment-upload_dir"
+  download_file: "#card-baseenvironment-download_file"
+  download_dir: "#card-baseenvironment-download_dir"
+  self.agent_environment.stop: "#card-baseenvironment-stop"
+noteLinks:
+  "本例 user_agent=None，接 Step 014 的 Agent 准备。": "../step-014/#card-trial-_setup_agent"

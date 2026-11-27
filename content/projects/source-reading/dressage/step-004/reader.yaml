@@ -1,0 +1,5 @@
+links:
+  blackbox_dispatch.generate: '#card-generate'
+  self._provider.create: '#card-sandboxprovider-create'
+  self._provider.get_public_url: '#card-sandboxprovider-get_public_url'
+  self._client.health: '#card-blackboxserverclient-health'

@@ -1,0 +1,4 @@
+flow: dressage/topics/01-native-agent-rollout/steps/step-001-task-identity-and-parameters
+links:
+  blackbox_dispatch.generate: '#card-generate'
+  _instance_id: '#card-instance_id'

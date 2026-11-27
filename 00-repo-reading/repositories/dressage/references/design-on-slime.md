@@ -6,6 +6,18 @@
 
 **学习目标：理解 Dressage 怎样把复杂 Agent 的运行过程，稳定地转换成 Slime 能训练的数据。** 重点观察接口分工、数据是否一致、失败后如何处理；用源码与具体调用判断设计作用，不把新增模块直接等同于全面优于 Slime。
 
+## 设计与 Slime 的对照
+
+<!-- execution-routes:start -->
+Dressage 可以通过 Paddock 运行 Agent，也可以把执行交给 Harbor Trial。两条路径都要把本次执行的模型轨迹和任务结果整理成 Slime 可以消费的训练样本。
+
+| 执行路径 | 谁把 Agent 跑起来？ | 谁收集轨迹并交回训练样本？ |
+| --- | --- | --- |
+| Slime Coding Agent 示例 | Harness 准备并启动 CLI，等待它退出。 | Adapter 处理每轮模型请求，TrajectoryManager 记录轨迹，Adapter 在会话结束时导出样本。 |
+| Dressage 原生 rollout | `generate` 通过 Paddock 准备环境、注册并调用 Agent。 | Dressage Proxy 在模型交互期间记录轨迹；`generate` 取回回答与轨迹分段，构造样本交给 Slime。 |
+| Dressage × Harbor | Harbor Job 编排 Trial，由 Harbor 的 Agent 实现启动 CLI。 | Dressage 插件绑定试验路由，代理记录模型交互；集成层关联对应尝试的轨迹与评测结果，整理训练样本。 |
+<!-- execution-routes:end -->
+
 ## 1. 比较口径与总览
 
 用户希望理解 Dressage 的设计，以及它在 Slime 基础上把哪些内容做得更扎实。这里比较 Dressage 本地提交 3e3142fe8ea07e4504c3b20a936a4c201a3de44c 与它锁定的 Slime aaf5c2092b01219fa0d5c2d323741d409086ca32，不把结论扩展成 Dressage 全面优于最新 Slime。

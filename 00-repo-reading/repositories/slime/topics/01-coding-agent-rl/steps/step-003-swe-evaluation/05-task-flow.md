@@ -16,41 +16,37 @@ Step 1 跟随 CLI 运行期间的一次模型请求，看到消息和生成数�
 
 ## 2. 已读函数怎样把数据交接起来
 
-下图按 `18868a79` 的调用归属与执行顺序整理，主文件为 `examples/coding_agent_rl/swe.py`。追踪包装、未选评分分支和无评分材料的提前返回暂时折叠。进入与退出由 `async with` 驱动，③–⑥共用②交出的同一个 `ev`。
+下图沿 `18868a79` 中训练任务的执行顺序展开。入口在 `examples/coding_agent_rl/generate.py`，评分在同目录的 `swe.py`。①–⑦对应 scope 的观察点。③交出评测环境 `ev`，④–⑥在同一环境中执行，⑦等待退出处理后将结果交回。
 
 ```text
-generate.py:301：交入 md、diff_text、timeout_sec、trace
-└─ run_evaluation                                  swe.py:290–298
-   └─ 本例选择 _grade_scaleswe                     swe.py:304–340
-      │
-      ├─ ① 读取镜像、目录与 grading               swe.py:308–314
-      │  → 本例选择 eval_cmd 评分材料
-      │
-      ├─ ② 进入 _evaluation_sandbox 上下文         swe.py:320 → 278–284
-      │  ├─ create_sandbox(image)                  coding_agent_rl/sandbox.py:8–16
-      │  │  → 根据配置选择后端对象
-      │  └─ await sandbox.__aenter__()             swe.py:282
-      │     → yield ev，评测环境交给父函数继续使用
-      │
-      ├─ ③ ensure_agent_user(ev, workdir)           swe.py:322
-      │  └─ ev.exec(...)                           slime/agent/sandbox.py:409–420
-      │     → 准备用户、目录权限与 Git 设置
-      │
-      ├─ ④ _apply_diff(ev, workdir, diff_text)      swe.py:329 → 352–366
-      │  ├─ ev.write_file(...) → 保存补丁说明
-      │  └─ ev.exec(...)       → 应用改动，取得 applied
-      │     → True：继续⑤；False：形成 EvalResult(0.0, False)，转入退出处理
-      │
-      ├─ ⑤ _run_eval_cmd(..., user=eval_user)       swe.py:337 → 394–418
-      │  └─ ev.exec(...) → 退出码 → 分数 r
-      │     → 本例假设退出码为 0，得到 r=1.0
-      │
-      └─ ⑥ 形成 EvalResult(r, True)                swe.py:340
-         → 离开上下文，回到 _evaluation_sandbox 的 finally
-         → await sandbox.__aexit__(...)           swe.py:285–287
-         → 正常退出后，经 run_evaluation 原样返回
-
-generate.py:301：解包得到 reward=1.0、applied_cleanly=True
+_generate(args, base_sample, …)                     generate.py:254
+├─ swe.get_metadata(base_sample, protocol)          generate.py:260–261
+│  └─ 本例进入 _metadata_scaleswe(sample)           swe.py:86–120
+│     → CLI 启动前取得 md，保存镜像、工作目录与测试命令
+├─ Step 002 · swe.git_diff(sb, workdir, baseline)   generate.py:298
+│  → CLI 结束后取得 diff_text，随后离开执行沙箱 sb
+└─ ① swe.run_evaluation(md, diff_text=…, …)         调用：301；swe.py:290–298
+   └─ ② _grade_scaleswe(md, diff_text, …)           调用：298；swe.py:304–340
+      │  → md["protocol"] 选定评分器，本例的评分材料是 eval_cmd
+      ├─ ③ async with _evaluation_sandbox(image, trace) as ev    调用：320；swe.py:278–287
+      │  ├─ create_sandbox(image)                   coding_agent_rl/sandbox.py:8–16
+      │  │  → 默认 Sunabako，后端配置为 e2b 时选择 E2B
+      │  ├─ await sandbox.__aenter__()              swe.py:282
+      │  │  └─ 仅 e2b 后端 · E2BSandbox.__aenter__   slime/agent/sandbox.py:298–317
+      │  └─ yield ev，交出④–⑥共用的评测环境          swe.py:284
+      ├─ ④ ensure_agent_user(ev, workdir)            调用：322；slime/agent/sandbox.py:409–420
+      │  → 准备执行用户、目录权限与 Git 设置
+      ├─ ⑤ _apply_diff(ev, workdir, diff_text)       调用：329；swe.py:352–366
+      │  ├─ 本例有补丁，ev.write_file 写入文件，ev.exec 尝试应用
+      │  └─ applied 为 False → (0.0, False)，跳过⑥并退出环境    swe.py:330–331
+      ├─ ⑥ _run_eval_cmd(ev, workdir, eval_cmd, …)   调用：337；swe.py:394–418
+      │  → applied 为 True 才执行测试。退出码为 0 得 1.0，非零得 0.0
+      └─ ⑦ return EvalResult(r, True)                swe.py:340
+         → 补丁已应用。按测试退出码返回 (1.0, True) 或 (0.0, True)
+退出与交付（⑤提前返回和⑦正常返回都经过这里）
+├─ finally 等待 sandbox.__aexit__(…)                swe.py:285–287
+│  └─ 仅 e2b 后端 · E2BSandbox.__aexit__             slime/agent/sandbox.py:319–324
+└─ 退出处理正常完成后，_generate 接住 reward, applied_cleanly    generate.py:301–306
 ```
 
 工厂所在文件的完整路径是 `examples/coding_agent_rl/sandbox.py`，用户准备所在文件是 `slime/agent/sandbox.py`。工厂默认选择 Sunabako，显式选择 `e2b` 时才对应 E2B 实现；评分协议与后端选择是两层配置。

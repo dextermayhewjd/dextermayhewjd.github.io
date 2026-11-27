@@ -1,0 +1,15 @@
+tree: |
+  boot_agent_sandbox 接住任务镜像与 Harness，管理沙箱的准备、交付和回收    generate.py:111–164
+  ├─ ① 根据后端配置构造操作对象 cand    generate.py:121
+  │  ├─ SunabakoSandbox.__init__（默认后端），保存镜像、设置初始字段    sunabako_sandbox.py:21–27
+  │  └─ E2BSandbox（选用 E2B 后端时），保存该后端的连接配置    agent/sandbox.py:177–206
+  ├─ ② SunabakoSandbox.__aenter__（默认后端），创建环境并保存操作入口和编号    sunabako_sandbox.py:35–82
+  ├─ ③ ClaudeCodeHarness.install_cli，在就绪环境中安装 CLI    harness/claude_code.py:38–55
+  │  ├─ 指定原生包时，上传、安装并检查版本    harness/claude_code.py:39–49
+  │  └─ install_npm_cli（npm 路径），准备 Node、上传 CLI 包、等待安装完成    harness/common.py:129–155
+  ├─ ④ 交出 sb，调用方在同一环境中准备工作区、运行 Agent 并收集结果    generate.py:160–161
+  └─ ⑤ SunabakoSandbox.__aexit__（默认后端），按配置保存产物并请求回收    sunabako_sandbox.py:84–103
+     → 正常退出后，调用方转入独立评测    generate.py:300–305
+links:
+  sb: '#card-sandbox-delivery'
+  cand: '#card-sandbox-create'

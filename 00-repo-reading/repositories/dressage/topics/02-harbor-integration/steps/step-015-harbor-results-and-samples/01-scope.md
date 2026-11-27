@@ -21,99 +21,105 @@
 
 ### 3.1 本步在 Harbor 接入主线中的位置
 
-沿用 Step 010、011 的整体主线，各步保持相同图形结构。**本步接 Agent 执行之后的日志/产物与 Verifier，再跟到 END 的轨迹提交和 Job 返回；已读转换与存储职责直接复用。** 具体入口与返回位置见 3.2；图中回调和 HTTP 均标明交互方式，不当作同一同步调用栈。
+沿用前几步的公共调用树。左栏 ★ 标出本步阅读位置。从 Agent 执行后的日志与产物进入，经过评测和 Trial 的 END 回调，再跟到 Job 返回、插件收尾和样本转换。整组验收与最终选用发生在 `_run_partition` 中，见 [3.2 的第 6、6.1 项](#reading-navigation)。
 
-图内标注直接对应本步：**[本步]** 是当前展开位置，**[交给 Step …]** 是停止与交接位置；其余节点保留作整体背景。
-
-```python
-# 关系示意，不是可执行代码；标记的是本步观察位置。
-Slime 的 rollout hook
-  -> generate_rollout_harbor_sync                 # 训练入口；API-only 路线不必执行这里。
-       -> _run_harbor_rollout -> _run_round -> _run_partition
-            -> _CREATE_JOB(job_config)          # 创建 Job 时组成各次尝试的配置。
-            -> plugin.on_job_start(job)          # 挂接路由配置与生命周期回调。
-            -> Harbor Job.run
-                 -> _run_trials_with_queue -> TrialQueue -> Trial.run  # 队列交接后进入一次尝试。
-                      -> _prepare                # 环境与 Agent 准备。
-                           -> Environment.start
-                                -- 目标接缝 --> K8s 适配 -> Agent Sandbox -> Pod  # 待对齐/验证。
-                           -> Agent.setup        # 环境就绪后准备已选定的 Agent。
-                      -> _run
-                           -> _run_agent         # 执行 Agent；收尾 _sync_agent_output 取得日志、按需整理轨迹。
-                           -> _upload_agent_logs  # [本步] 把本地已有日志同步回环境；轨迹来路见 3.2 reference。
-                           -> _collect_artifacts  # [本步] 接前面的日志上传，收集本次任务产物。
-                           -> _run_verifier  # [本步] 进入 Verifier.verify，执行测试并读取评分。
-                      -> _finalize  # [本步] 接回 END 触发位置；已读清理不重复深挖。
-                           == END 事件 ==> plugin._on_end  # [本步] _finalize_attempt / commit_attempt 提交本次轨迹与结果。
-                                            # 此处只展开当前尝试的正常提交，具体入口见 3.2。
-            <- JobResult  # [本步] 单次结果汇总成 Job 结果，回到 _run_partition。
-            -> plugin.on_job_end(...)           # 整份 Job 返回后的插件收尾。
-            -> _bundle_samples  # [本步按需] 训练路线核对字段；已有转换流程直接复用。
-       <- Sample 组与 metrics
-  <- RolloutFnTrainOutput
-
-# Agent.run 期间的模型交互，不是等 Trial 结束才发请求：
-Agent == HTTP ==> Gateway -> Dressage Proxy -> 模型服务
-# 只做 API 评估时，调用方也可以从 Harbor Job 进入，不启动 Slime 训练。
+```text
+阅读位置  	阶段　　              	调用树                                              	公共交接说明
+　　　　　	Slime 发起 rollout　　	generate_rollout_harbor_sync                     	# Slime 从配置的入口发起一批任务。
+　　　　　	Dressage 组织批次     	├─ _run_harbor_rollout                           	# 组织整批工作，接回各轮结果，恢复样本组顺序。
+　　　　　	　　　　              	│  ├─ _run_round → _run_partition                	# 按运行配置分区，每个分区运行一个 Harbor Job。
+　　　　　	　　　　              	│  │  ├─ await plugin.on_job_start(job)          	# Job 运行前，插件挂接路由与生命周期回调。
+　　　　　	Harbor 执行任务       	│  │  ├─ result = await job.run()                	# Dressage 在这里等待该分区的 JobResult。
+　　　　　	　　　　              	│  │  │  ├─ _run_trials_with_queue               	# 将待运行配置交给队列，等待各次尝试的结果。
+　　　　　	　　　　              	│  │  │  │  └─ … → Trial.run                     	# 以下展开其中一次尝试。
+　　　　　	　　　　              	│  │  │  │     ├─ _prepare
+　　　　　	　　　　              	│  │  │  │     │  ├─ … → Environment.start
+　　　　　	　　　　              	│  │  │  │     │  └─ … → Agent.setup
+　　　　　	　　　　              	│  │  │  │     ├─ _run
+　　　　　	　　　　              	│  │  │  │     │  ├─ _run_agent                  	# Agent 执行期间，经 Gateway 和 Dressage Proxy 请求模型。
+★ 收集    	　　　　              	│  │  │  │     │  ├─ _collect_artifacts
+★ 评分    	　　　　              	│  │  │  │     │  └─ _run_verifier
+★ 收尾    	　　　　              	│  │  │  │     └─ finally → _finalize            	# 收尾并保存本次尝试的结果。
+★ 提交    	　　　　              	│  │  │  │                  END ⇒ plugin._on_end 	# 插件收到一次 Trial 的结束事件。
+★ 返回    	　　　　              	│  │  │  └─ return self._job_result              	# Job 汇总 TrialResult，将 JobResult 交回 _run_partition。
+★ 作业收尾	Dressage 交回样本     	│  │  ├─ await plugin.on_job_end(result)         	# job.run() 已返回，插件收到整个 Job 的结果。
+★ 转样本  	　　　　              	│  │  └─ … → _bundle_samples(...)                	# 将尝试的轨迹转换为训练样本。
+　　　　　	　　　　              	│  └─ return ordered, metrics                    	# 排好序的样本组与指标交回批量入口。
+　　　　　	　　　　              	└─ return RolloutFnTrainOutput(...)              	# Slime 接回整批样本组与指标。
 ```
 
 <a id="reading-navigation"></a>
 
 ### 3.2 本步骨架与阅读顺序
 
-**当前进入第 6.1 项：HarborArtifactStore.write_job_manifest。** 从 _run_partition 的组检查之后进入，重点区分“单次结果已经保存”和“整组检查后最终采用”。先看 final_keys 怎样对应到 bundle 的选用状态，再看清单与提交标记；读完返回 _run_partition 的组结果返回处。
+普通单步任务，采用共享 Verifier，`defer_final_selection=True`。下图为正常路径的教学裁剪，`⇒` 表示 Harbor 发出的事件进入 Dressage 回调。
 
-**本步穿过两个仓库，编号表示阅读阶段，不表示同一仓库内的调用：**
+**首次阅读顺序**　[1] → [2] → [3a–3e] → [4] → [5] → [6] → [6.1]
 
-| 阅读阶段 | 代码归属 | 这一段负责什么 |
-| --- | --- | --- |
-| 1、2 | **Harbor**：`src/harbor/` | 日志、任务产物、执行评测，形成 TrialResult |
-| 3 的入口 | **Harbor → Dressage** | Harbor 发出 END 事件，调用提前登记的 Dressage 插件回调 |
-| 3 的回调内部、4–6.1 | **Dressage**：`dressage/integrations/harbor/` | 从 Proxy 取得模型交互记录，结合尝试结果保存 bundle；Job 返回后选用结果，需要训练时转换 Sample |
+**本步阅读入口**　[6.1] `HarborArtifactStore.write_job_manifest`。从 [6] 的组检查跟入，读清 `final_keys` 如何决定最终选用，再返回 `_run_partition`。
 
-注意：`dressage/integrations/harbor/` **属于 Dressage 仓库**，只是目录名表示它负责接入 Harbor。不能看到路径里有 harbor 就当成 Harbor 源码。
+<!-- scope-trees:start -->
 
-下面是普通单步任务的教学裁剪。按编号进入当前局部，弄清交接后回到真实调用方；前置回查、能力对照和验证不会冒写成一条连续执行栈。
-
-```python
-# 【Harbor】主线：同一次 Agent 已结束，回到 SingleStepTrial._run。
-# 前置：_run_agent 收尾中的 _sync_agent_output 已尝试取回日志、整理轨迹。
-[1] _upload_agent_logs -> _collect_artifacts
-[2] _run_verifier(...)
-  -> _run_shared_verifier(...)          # 本轮代表路径；separate 分支按需回查。
-       -> _verify_with_timeout -> Verifier.verify(...)
-            -> 运行题目 tests，读取 reward 文件
-       <- VerifierResult
-  -> self.result.verifier_result
-# shared 模式随后停止 Agent 环境；_run 返回 Trial.run 的 finally。
-
-[3a] 【Harbor】Trial._finalize == END ==> [3b] 【Dressage】plugin._on_end
-  -> 创建/取得 finalize_task，并 await shield 等待
-       # 下列均在 Dressage；该 Task 执行 [3c] _finalize_attempt：
-       -> [3d] commit_attempt  # 已讨论：查找/创建/复用提交 Task，等待并返回 bundle。
-            -> _commit_attempt_once  # Task 执行；随后只选读结果包构造。
-                 -> ProxyClient.finalize_session(...)
-                 -> ProxyClient.read_trajectory(..., drain=False)  # 读取 Proxy 记录，不是 Harbor 的 trajectory.json。
-                 -> HarborTrajectoryBundle(...)  # [3e] 选读：身份 + Harbor 评分 + Proxy segments。
-                 -> 判断 trainable、保存 bundle，再 drain=True
-       -> finally 关闭本次路由和凭据归属
-
-# [4] 【Harbor】Trial 与 Job 返回 JobResult，回到【Dressage】_run_partition。
-plugin.on_job_end(...)  # 当前推迟最终选用：跳过清单写入，先收尾资源。
-plugin.get_result(...) -> [5] _bundle_samples(...)
-[6] _run_partition 继续：收集 Sample -> 检查轨迹数量与版本 -> 得到 selected_keys
-  -> [6.1] artifact_store.write_job_manifest(..., final_keys=selected_keys)
-       # 当前：已保存的 bundle，哪些最终采用？更新状态并记录最终清单。
-  -> 按 partition 原顺序返回各组 outcome
-# 只展开最终选用的业务含义；底层原子文件写入和恢复协议暂不下钻。
+```text
+一次 Trial 内
+──────────────────────────────────────────────────────────────────────────────────
+  　　　　　　　	_run_partition
+  　　　　　　　	├─ result = await job.run()
+  　　　　　　　	│ 	└─ … → Trial.run
+  　　　　　　　	│ 	  	│
+1 收集产物　　　	│ 	  	├─ SingleStepTrial._run
+  　　　　　　　	│ 	  	│ 	├─ [1] Trial._upload_agent_logs                        					按需同步 Agent 日志目录。
+  　　　　　　　	│ 	  	│ 	├─     SingleStepTrial._collect_artifacts              					收集题目配置的产物。
+  　　　　　　　	│ 	  	│ 	│
+2 取得评分　　　	│ 	  	│ 	└─ [2] SingleStepTrial._run_verifier
+  　　　　　　　	│ 	  	│ 	  	└─ _run_shared_verifier → … → Verifier.verify
+  　　　　　　　	│ 	  	│ 	  	  	← VerifierResult                                       			评分写回本次 Trial。
+  　　　　　　　	│ 	  	│
+3 保存本次结果包	│ 	  	└─ finally → [3a] Trial._finalize                 Harbor 保存 TrialResult，发出 END。
+  　　　　　　　	│ 	  	  	⇒ [3b] DressageHarborPlugin._on_end            Dressage 接到事件，等待本次收尾。
+  　　　　　　　	│ 	  	  	  	└─ [3c] DressageHarborPlugin._finalize_attempt
+  　　　　　　　	│ 	  	  	  	  	├─ [3d] HarborArtifactStore.commit_attempt
+  　　　　　　　	│ 	  	  	  	  	│ 	└─ [3e] HarborArtifactStore._commit_attempt_once
+  　　　　　　　	│ 	  	  	  	  	│ 	  	→ HarborTrajectoryBundle                               	尝试身份 + Harbor 评分 + Proxy segments。
+  　　　　　　　	│ 	  	  	  	  	│                                                      			先读取轨迹，提交 bundle，再尝试清理轨迹。
+  　　　　　　　	│ 	  	  	  	  	│ 	← bundle                                               		经 [3d] 返回 [3c]。
+  　　　　　　　	│ 	  	  	  	  	└─ record.bundle = bundle                              			登记结果，随后收尾路由与凭据。
+  　　　　　　　	│
+  　　　　　　　	│ 	← JobResult                                            							各次 TrialResult 经队列汇总，job.run() 返回。
+整个 Job 返回后 · 继续执行同一个 _run_partition
+──────────────────────────────────────────────────────────────────────────────────
+4 作业收尾　　　	├─ [4] await plugin.on_job_end(result)                 								当前配置推迟最终选择，先释放资源。
+  　　　　　　　	│
+5 转成样本　　　	├─ for trial_name, template in templates.items()
+  　　　　　　　	│ 	├─ final_result = by_trial.get(trial_name)             							找到 Harbor 为此模板返回的最终尝试。
+  　　　　　　　	│ 	├─ bundle = plugin.get_result(…)                       							按名称和尝试 ID 取回③保存的 bundle。
+  　　　　　　　	│ 	├─ [5] _bundle_samples(...)
+  　　　　　　　	│ 	│ 	└─ expand_segments_to_samples(...)                     						按段展开，一次尝试可产生多个 Sample。
+  　　　　　　　	│ 	└─ outcome.samples.extend(converted)                   							样本归回对应任务组。
+  　　　　　　　	│
+6 整组验收　　　	├─ [6] for item in partition                           								检查轨迹数量，按配置检查权重版本。
+  　　　　　　　	├─ selected_keys = […]                                 								汇总通过组检查的尝试。
+  　　　　　　　	├─ [6.1] await artifact_store.write_job_manifest(...)  								登记最终采用哪些尝试。
+  　　　　　　　	└─ return […]                                          								按原分区顺序交回各组结果。
 ```
+
+**① 和 ③ 的轨迹来路**
+
+```text
+① 的日志来路   Claude Code CLI 写会话 JSONL → Harbor 读取并整理 → agent/trajectory.json
+③ 的轨迹来路   模型请求 → Dressage Proxy 记录 token / logprob → read_trajectory → bundle
+```
+
+<!-- scope-trees:end -->
+
+① 接手时，Harbor 已尝试整理 CLI 的执行记录。③ 按本次尝试的会话身份向 Proxy 取回模型交互数据。[Claude Code 日志整理与数据示例](references/claude-code-trajectory.md)
 
 <a id="reading-sequence"></a>
 
 | 阅读顺序与入口 | 从哪里进入 | 读到哪里停、返回哪里 |
 | --- | --- | --- |
-| 1. 【Harbor】日志与产物 · 已读主干 | [Trial._upload_agent_logs](02-short-term-memory/functions/harbor/trial/trial.py/Trial._upload_agent_logs.md) → [SingleStepTrial._collect_artifacts](02-short-term-memory/functions/harbor/trial/single_step.py/SingleStepTrial._collect_artifacts.md)；[轨迹来路 reference](references/claude-code-trajectory.md) | 回忆日志上传与产物收集的区别；轨迹来源按需回查。返回 SingleStepTrial._run，接评测，不重读底层传输。 |
-| 2. 【Harbor】评测 · 已读主干 | [SingleStepTrial._run_verifier](02-short-term-memory/functions/harbor/trial/single_step.py/SingleStepTrial._run_verifier.md) → [Verifier.verify](02-short-term-memory/functions/harbor/verifier/verifier.py/Verifier.verify.md) | 经共享评测分支与超时包装进入 verify，接清测试脚本 → 奖励文件 → VerifierResult。结果写回后，沿 _run 返回 Trial.run 的 finally。 |
+| 1. 【Harbor】日志与产物 · 已读主干 | [Trial._upload_agent_logs](02-short-term-memory/functions/harbor/trial/trial.py/Trial._upload_agent_logs.md) → [SingleStepTrial._collect_artifacts](02-short-term-memory/functions/harbor/trial/single_step.py/SingleStepTrial._collect_artifacts.md)；[轨迹来路 reference](references/claude-code-trajectory.md) | 回忆日志上传与产物收集的区别；轨迹来源按需回查。返回 [SingleStepTrial._run](02-short-term-memory/functions/harbor/trial/single_step.py/SingleStepTrial._run.md)，接评测，不重读底层传输。 |
+| 2. 【Harbor】评测 · 已读主干 | <a id="verifier-entry"></a>[SingleStepTrial._run_verifier](02-short-term-memory/functions/harbor/trial/single_step.py/SingleStepTrial._run_verifier.md) → [Verifier.verify](02-short-term-memory/functions/harbor/verifier/verifier.py/Verifier.verify.md) · [接 Step 018 的后端 stop](../step-018-harbor-sandbox-backend/01-scope.md#backend-stop) | 经共享评测分支与超时包装进入 verify，接清测试脚本 → 奖励文件 → VerifierResult。结果写回后，沿 _run 返回 Trial.run 的 finally。 |
 | 3a. 【Harbor】Trial._finalize · 已回查 | [Trial._finalize 函数卡](02-short-term-memory/functions/harbor/trial/trial.py/Trial._finalize.md) | 找到收尾时的 END 事件；它会调用提前登记的回调，接到 3b。 |
 | 3b. 【Dressage】_on_end · 已读主干 | [DressageHarborPlugin._on_end 函数卡](02-short-term-memory/functions/dressage/integrations/harbor/plugin.py/DressageHarborPlugin._on_end.md) | 看清创建或复用 finalize_task，并用 shield 等待；这个 Task 执行 3c。 |
 | 3c. 【Dressage】_finalize_attempt · 已读主干 | [DressageHarborPlugin._finalize_attempt 函数卡](02-short-term-memory/functions/dressage/integrations/harbor/plugin.py/DressageHarborPlugin._finalize_attempt.md) | 委托提交结果 → 登记 bundle → 最后关闭本次路由。在委托处进入 3d，返回后继续 record.bundle = bundle。 |
@@ -150,17 +156,6 @@ Proxy 的模型交互记录 ─────────────────�
 ```
 
 具体代码、字段示例和 trainable 判断见上表第二列的函数卡。本轮只选读 `_commit_attempt_once` 的这部分，保存与恢复暂不展开。
-
-**第 1 项的配套说明**：reference 集中说明“CLI 原生日志 → 下载或挂载 → Harbor 解析转换 → trajectory.json”，包含前后数据样例和源码出处。它是上传之前的数据来路，不是新增阅读步骤，也不是 `_upload_agent_logs` 的内部实现；入口在上表第二列。
-
-**两处 trajectory 不要接成一条文件读取链：**
-
-```text
-CLI 原生会话日志 → Harbor 转换 → agent/trajectory.json（统一的执行步骤）
-模型 API 请求   → Dressage Proxy 记录 → read_trajectory → bundle（模型交互数据与尝试结果）
-```
-
-两条记录描述同一次尝试的不同侧面。第 3 项的 `ProxyClient.read_trajectory` 不表示读取第 1 项生成的 JSON 文件；也不能用 Harbor 的轨迹文件直接替代训练所需的 token/logprob 数据。
 
 **本步局部验证**：用同一个试次的 ID 对齐执行日志、Verifier 奖励和 Proxy 轨迹，确认 bundle 保存后能被最终尝试选择。需要训练时再验证实际训练字段；API-only 成功不能替代 trainable bundle 合同。
 
