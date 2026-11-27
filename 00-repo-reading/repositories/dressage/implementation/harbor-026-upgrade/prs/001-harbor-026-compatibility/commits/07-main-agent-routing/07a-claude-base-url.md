@@ -1,10 +1,25 @@
-# 07a · Dressage 接管连接时，怎样让地址和凭证配套？
+# C07a · 将主 Agent 的 Gateway 地址与 Trial 凭证绑定到同一次尝试
 
 **状态**　实现、回归测试与文档已作为 `73347a1` 推送至个人 Dressage 仓库的 `compat/harbor-0.26` 分支。此前只处理 Claude Code 地址的 `0b3d570` 已撤回。
 
-## 一个问题
+<a id="pending-client-routing"></a>
+
+**Terminus-2 增量（本地提交 `e0a2a04`）。** Terminus-2 使用 `both` 协议、`anthropic/claude-sonnet-4-5` 模型，Job 作者显式选择 OpenAI Chat Completions 并省略端点和凭证。Harbor 0.26.0 接受以下两种写法，LiteLLM 最终都使用 OpenAI 传输。Dressage 在已有的连接绑定函数中读取 Harbor 解析后的格式，为这个传输提供 Gateway 的 `/v1` 基础地址。
+
+| 格式字段的位置 | `73347a1` 的 `api_base` | 整理前的草稿 | 当前工作树 |
+| --- | --- | --- | --- |
+| Agent 顶层 `model_api_format` | Gateway 根地址 | Gateway 加 `/v1` | Gateway 加 `/v1` |
+| Agent 的 `kwargs.model_api_format` | Gateway 根地址 | Gateway 根地址 | Gateway 加 `/v1` |
+
+两项回归在 `litellm.acompletion` 的调用处断言模型、基础地址和本次凭证。另用真实 LiteLLM 向本机 HTTP 测试服务发送两次请求，每次分别使用对应的合成凭证，服务端均收到 `POST /v1/chat/completions` 并返回 200。这次验收从 Dressage 准备 Agent 副本开始，到收到测试响应为止。Harbor Job 的凭证预检和完整 Trial 另见 [C07 的 CLI 对照](README.md)。
+
+上一轮对 OpenCode V2 内置 Anthropic provider 的回归已验到生成的 `settings.baseURL` 和 `settings.apiKey` 引用的运行环境变量。OpenCode V2 的实现与测试已备份，作为新增客户端兼容单独评审。
+
+## ① 上游约定 · 每次尝试使用自己的 Gateway 路由凭证
 
 Dressage 给主 Agent 的模型 API key 是当前执行尝试（attempt）的路由 token。Gateway 用它找到这次尝试的路由。向后端 Proxy 转发时，服务端按后端配置使用独立的凭证。
+
+## ② 修前表现 · Codex 收到了 Trial 凭证，却保留了旧地址
 
 以 Codex 为例。用户在 Agent 配置里填写了其他 `base_url`，并用 `model_api_key_name` 指定了自己的凭证变量。Dressage 接管这次 Trial 后，客户端应使用同一条路由的两项数据。修前在只接管凭证的工作区草稿上，离线回归先检查了密钥，再检查地址，第二项失败。
 
@@ -13,9 +28,13 @@ Dressage 给主 Agent 的模型 API key 是当前执行尝试（attempt）的路
 | 请求地址 | 用户填写的 `https://previous.example/v1` | 本次 Gateway 的 `/v1` 地址 |
 | 请求凭证 | 本次 Trial 的凭证 | 同一个 Trial 的凭证 |
 
-原因是 Harbor 0.26 独立解析两项输入。显式的顶层地址和显式的凭证选择器分别优先于环境中的候选。只改选择器，会留下原地址。[Harbor 的地址选择](https://github.com/harbor-framework/harbor/blob/v0.26.0/src/harbor/agents/agent_auth_resolution.py#L719-L727) · [Harbor 的凭证选择](https://github.com/harbor-framework/harbor/blob/v0.26.0/src/harbor/agents/agent_auth_resolution.py#L674-L691)
+## ③ 原因定位 · Harbor 分别选择地址和凭证来源
 
-## 一个解法
+Dressage 为本次 Trial 分配路由 token，并将 Gateway 地址写入 Agent 的环境变量。随后，Harbor 0.26 为客户端分别解析请求地址和凭证来源。如果 Agent 配置显式填写了顶层 `base_url`，Harbor 会优先采用它。显式填写的 `model_api_key_name` 则决定从哪个环境变量取凭证。
+
+因此，在第二节的 Codex 用例中，只把凭证选择器改为本次 Trial 的变量，仍会得到用户原来的服务地址。客户端会按最终解析的地址发起模型请求，所以 Dressage 需要在注入后核对地址和凭证是否属于同一条 Trial 路由。修前的离线回归观察到的是这组配置值，验证止于发请求之前。[Harbor 的地址选择](https://github.com/harbor-framework/harbor/blob/v0.26.0/src/harbor/agents/agent_auth_resolution.py#L719-L727) · [Harbor 的凭证选择](https://github.com/harbor-framework/harbor/blob/v0.26.0/src/harbor/agents/agent_auth_resolution.py#L674-L691)
+
+## ④ 修复决策 · 在 Trial 副本上绑定并核对两项连接参数
 
 在 `_inject_agent_routing()` 准备好 Trial 副本的环境后，由 `_bind_trial_model_connection()` 将目标地址与凭证来源一起交给 Harbor 解析，再检查两项结果。用户原始配置保留原值。若解析出的任一值与本次路由不符，Job 启动失败。
 
@@ -29,7 +48,20 @@ Dressage 给主 Agent 的模型 API key 是当前执行尝试（attempt）的路
 | Harbor 拒绝显式覆盖 | 当前实现捕获任意 `ValueError`，清空副本的两个顶层覆盖，再核对从环境解析出的地址和凭证。已验证需要回退的场景是 OpenCode 开启 `skip_model_parsing`、使用裸模型名且没有默认 provider。 |
 | Agent 没有 Harbor 模型连接，例如 Oracle | 沿用已有环境注入，跳过顶层模型连接覆盖 |
 
-## 验收
+## ⑤ 回归验证 · 从客户端发出的请求核对路由，再看集成套件
+
+**Claude Code 实际请求。** 在只有回环网络的环境中，用 Harbor 0.26.0 生成的启动环境运行本机 Claude Code 2.1.293。本地假 Gateway 收到 `POST /v1/messages`，请求的模型为 `gpt-4.1`，Bearer 凭证与该 trial 的合成凭证一致。客户端收到了固定回复 `ok`。
+
+完整 CLI 实验使用真实 bwrap、Claude Code、Dressage Gateway 和固定回答的本地推理后端。下游 Proxy 收到一次成功的 `POST /v1/chat/completions`，verifier 返回奖励 1，Harbor 结果、manifest 和轨迹指向同一 Trial。[CLI 运行记录](../../validation.md#bwrap-loopback)
+
+| Harbor 0.26 集成套件的运行范围 | 已记录的结果 |
+| --- | --- |
+| 在 C06 上单独加入 C07a 的实现、测试和文档 | 174 项通过，8 项按默认标记排除 |
+| C07a 与 bwrap 回环修复一起运行 | 175 项通过，8 项按默认标记排除 |
+
+两组套件结果和 bwrap 单独运行的对照见[分支验收记录](../../validation.md#bwrap-loopback)。
+
+### 定向用例与分阶段验收
 
 先跑 Codex 回归，从装有 Harbor 0.26 的 Dressage 工作区执行：
 
@@ -44,8 +76,6 @@ python -m pytest -q tests/integrations/harbor/test_execution.py -k 'harness_uses
 ```bash
 python -m pytest -q tests/integrations/harbor/test_execution.py -k both_protocols_select_the_harness_gateway
 ```
-
-**Claude Code 实际请求。** 在只有回环网络的环境中，用 Harbor 0.26.0 生成的启动环境运行本机 Claude Code 2.1.293。本地假 Gateway 收到 `POST /v1/messages`，请求的模型为 `gpt-4.1`，Bearer 凭证与该 trial 的合成凭证一致。客户端收到了固定回复 `ok`。
 
 **OpenCode 的 Anthropic 地址。** 修前，用户填写的 `<gateway>/v1` 会在 Harbor 生成的 `opencode.json` 中变成 `<gateway>`。修后，Dressage 根据选中的 adapter 确定路径。Harbor 对内置 Anthropic provider 可能返回空的 `model_api_format`，此时要读取选中的 provider 和它配置的 `npm` 包。回归测试对照内置 provider、显式 adapter、使用原生默认 provider 的裸模型名和采用其他 SDK 的同名 provider，并检查生成的 `options.baseURL` 和凭证引用。
 
@@ -65,13 +95,13 @@ python -m pytest -q tests/integrations/harbor/test_execution.py -k 'opencode or 
 python -m pytest -q tests/integrations/harbor/test_execution.py -k 'exec_log_masks or unmasked_codex_credential_destination or file_keeps_the_checked or unmasked_extra_credential'
 ```
 
-这 5 项回归已通过。Harbor 集成套件共 119 项通过，8 项外部端到端测试按仓库默认配置排除。
+这 5 项回归已通过。当时的 Harbor 集成套件共 119 项通过，8 项外部端到端测试按仓库默认配置排除。
 
 **边界**　检查发生在真实 `Job.create()` 之后；创建阶段缺少用户指定的凭证仍可能提前报错。客户端原生配置还有独立的选择顺序：离线复核中，默认 Codex 的最终地址与凭证配套，另选 provider 的活动 profile 仍保留另一组值。这类配置不在 07a 已验收的范围内。[创建阶段调查](../../../../investigations/06-agent-credential-preflight/README.md) · [07b · Claude 原生 settings](07b-claude-settings.md) · [07c · Codex 活动 profile](07c-codex-profile.md)
 
 **Codex 文件配置的复跑边界。** Job 内的重试读取同一份 TOML 快照。Job 关闭后，原文件和 Job 级配置中的原路径仍在，单个 trial 的配置和结果却指向已经清理的快照。仅凭 trial 记录恢复当时的 TOML 仍是待处理项。
 
-## 本轮评审核对
+### 历轮评审核对
 
 以下对照记录问题 3、4、5 各自修复前的表现，修后结果见本页末尾。
 
@@ -81,7 +111,7 @@ python -m pytest -q tests/integrations/harbor/test_execution.py -k 'exec_log_mas
 
 本轮把 NeMo 列为 Dressage rollout 和训练暂不支持的 harness。Dressage 的 `docs/harbor.md` 在 `agent_protocol_overrides` 附近说明了两种工作流的风险。启动拦截暂缓，显式选择协议后仍可能启动 NeMo，两条 P1 保留为已知限制。
 
-| P2 场景 | C06（`a1087bb`）与当前 07a 在 Harbor 0.26.0 上的离线对照 | 待修行为 |
+| P2 场景 | C06（`a1087bb`）与修复问题 3–5 前的 07a 草稿在 Harbor 0.26.0 上的离线对照 | 待修行为 |
 | --- | --- | --- |
 | Codex、Qwen Coder 在 `both` 模式使用 `anthropic/…` 模型 | 用户显式填写 `<gateway>/v1` 时，C06 保留这个地址。07a 将它覆盖为根地址，按 Codex 的 TOML 和 Qwen 的执行环境推得 `/responses` 和 `/chat/completions`。省略显式地址时两版都缺 `/v1`。07a 在单一 `openai` 模式下的两条路径均正确。 | 先处理这一项。Harbor 已分别报告 `openai_responses` 和 `openai_chat_completions`。用客户端的请求格式选取 Gateway 的 `/v1`，核对两种初始地址。 |
 | MiMo 选择 `@ai-sdk/anthropic` | 在 `anthropic` 与 `both` 下，显式填写 `<gateway>/v1` 的 MiMo 配置在 C06 可得 `/v1/messages`，07a 则得到 `/messages`。省略显式地址时两版都缺 `/v1`。07a 的 OpenCode 使用相同自定义 provider，两种模式都得到 `/v1/messages`。 | 显式启用的 MiMo 也有原本正确的配置。让同一 SDK 的地址规则读取 `mimo_config` 中选中的 provider。 |

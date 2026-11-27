@@ -1,6 +1,6 @@
 # 11 · 真实 Trial 正常结束或被取消时，插件何时提交并关闭路由？
 
-**当前判断**　三版真实 Job 和 Trial 在夹具下发出正常 END 及取消后的 END。正常尝试由 Store 提交一次，已标记取消的尝试零次，两条路径的 route handle 均关闭一次。Gateway 使用记录对象，实际网络资源释放仍待联测。
+**当前判断**　三版 Job 和 Trial 的夹具观察到正常 END 及取消后的 END。Harbor 0.26.0 和 Dressage `06d4c24` 的正式 CLI 在单题 bwrap 上复现了两条路径。正常 trial 提交 1 次，取消 trial 提交 0 次，真实 Gateway 在两次运行中都移除了活动路由。[按物理 trial ID 核对的结果](../../prs/001-harbor-026-compatibility/validation.md#local-bwrap-closeout)
 
 **对应的三版用法表**　[U23 Job.on_trial_started 登记 START](../../usage/Trial%20事件与目录/U23-Job.on_trial_started%20登记%20START.md#u23) · [U27 Job.on_trial_cancelled 登记 CANCEL](../../usage/Trial%20事件与目录/U27-Job.on_trial_cancelled%20登记%20CANCEL.md#u27) · [U28 Job.on_trial_ended 登记 END](../../usage/Trial%20事件与目录/U28-Job.on_trial_ended%20登记%20END.md#u28) · [U29 TrialHookEvent 的物理 ID、结果对象与输出目录](../../usage/Trial%20事件与目录/U29-TrialHookEvent%20的物理%20ID、结果对象与输出目录.md#u29) · [原套件在本问题测到了哪里](../original-test-audit.md#i11)
 
@@ -62,7 +62,7 @@ registered: AGENT_END, AGENT_START, CANCEL, END, START, VERIFICATION_START
 
 ## 处理与验收
 
-**下一步**　在使用真实 Gateway、Proxy 与环境的联测中核对相同事件顺序，以及实际请求停接和资源释放。
+**正式 CLI 复验**　2026-11-23 在本地测试推理端收到 Claude Code 的模型请求后向 CLI 发送一次 SIGINT。该次尝试经历 CANCEL 和 END，活动路由移除并登记 tombstone。训练 bundle 提交零次。同题正常运行得到奖励 1 并交付一份 bundle。[场景、退出码与结果](../../prs/001-harbor-026-compatibility/validation.md#local-bwrap-closeout)
 
 **通过条件**　正常路径在 END 完成一次提交并关闭路由。取消路径能查到 CANCEL 的状态，收尾顺利时收到 END，commit_attempt 的调用次数为零，路由被释放。[现有端到端失败场景](https://github.com/Accio-Lab/Dressage/blob/3e3142fe8ea07e4504c3b20a936a4c201a3de44c/tests/integrations/harbor/test_gated_e2e.py#L168)
 

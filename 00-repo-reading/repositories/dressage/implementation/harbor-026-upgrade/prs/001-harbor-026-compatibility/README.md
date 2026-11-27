@@ -21,7 +21,8 @@
 | <a id="c05-log-directories"></a><a id="sandbox-log-dirs"></a>[C05a · Agent 第一次写日志](commits/05-log-directories/05a-sandbox-log-directories.md) | 关闭自动挂载且没有宿主挂载覆盖日志时，在沙箱中准备声明的可写输出目录。 | Oracle 执行解法，Harbor 收回含 `solved` 的 `agent/oracle.txt`，verifier 返回 1 分。 | [修前对照](../../investigations/02-output-mounts/c05-mount-experiments.md#first-write-probe) |
 | <a id="versions"></a>[C06 · 声明支持 Harbor 0.26.0](commits/06-harbor-version.md) | 安装依赖仍锁定 0.18.0，两处运行时检查会拒绝 0.26.0。本笔一起切换依赖、版本检查、合同测试和安装说明。 | 干净环境安装得到 0.26.0，插件和 DAPO 的运行时检查接受该版本。 | [调查 04](../../investigations/04-version-checks/README.md) |
 | [bwrap 回环初始化](validation.md#bwrap-loopback) | `b589289` 检查隔离命名空间的回环接口。已开启时直接启动 relay。 | 正式 CLI 跑一题，Gateway 转发请求，verifier 返回 1 分，manifest 指向该 trial。 | [修前与修后验收](validation.md#bwrap-loopback) |
-| [C07 · 主 Agent 的 Gateway 连接](commits/07-main-agent-routing/README.md) | [07a · Gateway 地址与 Trial 凭证](commits/07-main-agent-routing/07a-claude-base-url.md) 原本地提交 `0b3d570` 已撤回；正式实现 `73347a1` 已推送至个人分支。[07b · Claude settings](commits/07-main-agent-routing/07b-claude-settings.md) 和 [07c · Codex profile](commits/07-main-agent-routing/07c-codex-profile.md) 的改动保存在备份工作树。 | 公共模型连接已在工作区完成配对验证，原生配置另见 07b、07c。 | [调查 07](../../investigations/07-agent-routing/README.md) |
+| [C07 · 主 Agent 的 Gateway 连接](commits/07-main-agent-routing/README.md) | `73347a1` 绑定 Gateway 地址与尝试凭证，`e0a2a04` 修复 Terminus-2 显式使用 OpenAI Chat 的基础地址。[07b](commits/07-main-agent-routing/07b-claude-settings.md) 与 [07c](commits/07-main-agent-routing/07c-codex-profile.md) 保留原生路由覆盖的调查证据。 | Terminus-2 的两种格式写法均已验到本机 HTTP 接收端，凭证匹配本次尝试。 | [调查 07](../../investigations/07-agent-routing/README.md) |
+| [C08 · 默认训练请求的 seed](commits/08-training-request-seed.md) | `06d4c24` 保留合法 seed，只对越界结果回绕。模型列表查询不占用生成序号，协议转换保留 Gateway 选定的 seed。 | 三种协议的转发用例通过。默认训练配置实际重试一次，结果、奖励、轨迹和 Sample 均归属第二次尝试。 | [本地训练验收](validation.md#local-bwrap-closeout) |
 
 ### 当前进度
 
@@ -29,7 +30,7 @@ C01 至 C04 均已推送到个人 Dressage 的 `compat/harbor-0.26` 分支。C01
 
 <a id="current-status"></a>
 
-个人 Dressage 仓库的 `compat/harbor-0.26` 分支已包含两笔独立修复：`b589289` 修复 bwrap 回环初始化，`73347a1` 绑定 Gateway 地址与 trial 凭证。后续训练验收需单独处理默认配置生成的 seed 超出有符号 64 位范围的问题。[本地入口验收](validation.md#entrypoint-experiments)
+本地 `compat/harbor-0.26` 到 C08 `06d4c24`。默认训练策略的 Slime 重试和正式 CLI 取消都通过了本地 bwrap 验收。调查 11 在该提交上观察到预期的路由回收和零次 bundle 提交，无需为这次取消另开 C09。[本地验收结果](validation.md#local-bwrap-closeout)
 
 **C04 在私有开发仓库的提交为 `e6c0ce4`。** 具备权限的环境测试 15 项全过。公开 PR 首版还包含 C05a 和 C06。[C04 复评与实测结果](commits/04-verifier-start.md#formal-check)
 
@@ -44,15 +45,15 @@ C01 至 C04 均已推送到个人 Dressage 的 `compat/harbor-0.26` 分支。C01
 <a id="acceptance"></a>
 <a id="test-order"></a>
 
-## 哪些入口还要验？
+## 这次 PR 验证到了哪些入口？
 
-模型请求能否由插件接管，按 [C06 提交后评审](commits/06-harbor-version.md#post-commit-review) 的三项证据与待验条件跟进。
+本地 bwrap 的执行条件、trial ID 和结果统一登记在[收尾验收表](validation.md#local-bwrap-closeout)。模型请求接管的早期评审依据见 [C06 提交后评审](commits/06-harbor-version.md#post-commit-review)。
 
 | 承诺的入口 | 评审人最终要见到什么 | 现有证据 |
 | --- | --- | --- |
 | 安装与发现 | 干净环境安装修后 wheel，得到 0.26.0，CLI 按短名找到插件。 | Python 3.12.3 中已通过，BlackboxServer 1.1.0 来自同仓 wheel。CLI 发现插件，DAPO 退出 0。[C06 验收](commits/06-harbor-version.md) |
-| <a id="runtime"></a>CLI rollout | 正常 Trial 的请求抵达预期 Gateway，奖励和已提交的 manifest 可读；取消路径释放路由并排除该尝试。 | 真实 bwrap 与 Claude Code 的本地 CLI 正常路径已验，推理使用固定回答。取消路径仍待验。[运行验收](validation.md#test-order) |
-| <a id="training"></a>Slime 训练接入 | 重试后，JobResult、manifest 和返回给 Slime 的样本均指向最终采用的尝试。 | Slime 训练 rollout 入口在 `seed_policy: agent` 下实际重试一次，三者都指向第二次尝试。默认 seed 策略仍有越界问题，GPU 权重更新待验。[训练验收](validation.md#training) |
+| <a id="runtime"></a>CLI rollout | 在真实 Agent 请求已到达 Gateway 后取消 trial。按该物理尝试核对路由已释放、训练 bundle 提交为零。 | 正式 CLI 正常运行得 1 分并提交 1 份 bundle。收到模型请求后取消，观察到 CANCEL、END、零次提交及路由移除。[运行验收](validation.md#local-bwrap-closeout) |
+| <a id="training"></a>Slime 训练接入 | 重试后，JobResult、manifest 和返回给 Slime 的样本均指向最终采用的尝试。 | 随仓默认 `per_attempt_request` 下实际重试一次，三者都指向第二次尝试。验证到 Slime 返回 Sample，使用本地测试推理后端。[训练验收](validation.md#local-bwrap-closeout) |
 
 <a id="handover"></a>
 

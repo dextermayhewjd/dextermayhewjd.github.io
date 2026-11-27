@@ -6,7 +6,7 @@
 
 ## 检查一次跨库调用的三问
 
-其他仓库遇到类似的升级，可以按受影响的行为选择测试范围，再从使用者约定推导断言。
+其他仓库遇到类似的升级，可以按受影响的行为选择测试范围，再从使用者约定推导断言。[框架工程师怎样写测试](../../../../../../01-agent-era-engineering/testing/README.md)
 
 先写清谁在什么时候调用谁。C01 的方向是 `Harbor CLI → 环境工厂 → DressageEnvironment.preflight`。对同一份任务配置，从真实调用入口依次检查三件事。
 
@@ -75,7 +75,7 @@ C01 在北京时间 11:38 创建提交，11:43 本地 Git 记下推送。③ 从
 
 ## 怎样确认原来的下游任务仍然正确？
 
-带着一个具体用法做下一次评审时，可调用 `$dependency-upgrade-review`。新项目可用它从固定提交生成 `usage/` 等五类目录、登记交接和归档原件。每个动作都可先预览。当前 Dressage 审查已有 61 项用法和专用校验，继续沿用现有编号。
+带着一个具体用法做下一次评审时，可调用 `$dependency-upgrade-review`。新项目可用它从固定提交生成 `usage/` 等五类目录、登记交接和归档原件。每个动作都可先预览。当前 Dressage 审查已有 61 项用法和专用校验，继续沿用现有编号。[生成流程与逐步示例](../../../../../../.agents/skills/dependency-upgrade-review/SKILL.md) · [生成器源码](../../../../../../.agents/skills/dependency-upgrade-review/scripts/review_workspace.py)
 
 Google 的代码评审指南要求审查组件交互、用户实际得到的行为，以及实现出错时测试能否发现。Google 的 API 指南把“调用方还能得到合理预期的行为”称为**语义兼容**。本次升级借用这个判断来检查 Dressage。Harbor 各版本实际提供的行为，以本项目的源码和运行结果为准。[Google 代码评审指南](https://google.github.io/eng-practices/review/reviewer/looking-for.html) · [Google AIP-180](https://google.aip.dev/180#semantic-changes)
 
