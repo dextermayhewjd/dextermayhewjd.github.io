@@ -1,0 +1,12 @@
+/* Match a full-width glyph to two DejaVu Sans Mono cells in the preview. */
+@font-face {
+  font-family: "Diagram CJK";
+  src: local("Noto Sans Mono CJK SC");
+  size-adjust: 120.48%;
+  unicode-range: U+3000-9FFF, U+FF01-FF60;
+}
+
+pre code {
+  font-family: "Diagram CJK", "DejaVu Sans Mono", monospace;
+  white-space: pre;
+}

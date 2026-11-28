@@ -61,7 +61,7 @@ S06  另一种入口：提交 Job --> Job 控制器通过 API 创建 Pod --> 接
 | 图 | 这张图回答什么 | 读图时看哪里 |
 | --- | --- | --- |
 | 图一 | S03 最终把哪个决定保存了下来？ | 找 `spec.nodeName = "worker-a"`，再看绑定成功返回给谁。 |
-| 图二 | `worker-a` 怎样知道有一个 Pod 分给了自己？ | 找 kubelet 发出的 List/Watch，再看哪个对象出现在它观察的结果里。 |
+| 图二 | `worker-a` 怎样知道有一个 Pod 分给了自己？ | 看图顶两条 List/Watch 各由谁发起，再对照 `[7]` 的绑定答复和 `[8]` 的 Pod 对象。 |
 | 图三 | 收到这个对象后，节点上怎样启动容器？ | 跟着 Pod 到 `SyncPod`，再跟着 `sandboxID` 和 `containerID` 找到实际启动动作。 |
 
 ## 1. 上一步在哪里结束？
@@ -79,21 +79,24 @@ S06  另一种入口：提交 Job --> Job 控制器通过 API 创建 Pod --> 接
 
 ## 2. kubelet 怎样发现分给自己的 Pod？
 
-### 2.1 图二 · 从绑定结果接到节点上的启动流程
+### 2.1 图二 · 节点分配怎样保存，scheduler 和 kubelet 各收到什么？
 
 ```text
-etcd       kube-apiserver           kube-scheduler       kubelet (worker-a)       runtime
- |              |                        |                      |                    |
- |              |<-------- List/Watch Pods: nodeName=worker-a --|                    |
- |              |<-- Bind(Pod, worker-a)-|                      |                    |
- |<-- update ---|                        |                      |                    |
- |--- success ->|                        |                      |                    |
- |              |--- bind success ------>|                      |                    |
- |              |--- matching Pod: sandbox-demo --------------->|                    |
- |              |                        |                      |--- [+] start ----->|
+步骤        编号   kube-apiserver               etcd                     kube-scheduler        kubelet (worker-a)   说明
+观察对象           |<- List/Watch Pods ----------------------------------|                     |
+                  |<- List/Watch Pods (spec.nodeName=worker-a) -------------------------------|                    只看分给 worker-a 的 Pod。
+
+选定节点           |                            |                        | worker-a            |
+提交绑定    [6]    |<- Bind(sandbox-demo, worker-a) ---------------------|                     |                    请求里已经带着选好的节点名。
+
+保存分配    [6a]   |-- spec.nodeName=worker-a ->|                        |                     |                    更新同一个 Pod。
+           [6b]   |<- OK + revision -----------|                        |                     |
+
+接收结果    [7]    |-- bind success ------------------------------------>|                     |                    scheduler 收到绑定成功答复。
+          [8]    |-- Pod: sandbox-demo ----------------------------------------------------->|                    kubelet 从 Watch 收到 Pod 对象。
 ```
 
-图二收起了图一中的入队、筛选和评分，保留 Bind 与写回结果。右侧新增 kubelet 和容器运行时。kubelet 可以提前建立 Watch；Pod 保存了新的节点名后，便符合它的筛选条件。scheduler 收到绑定答复与 kubelet 收到更新，两者的实际接收顺序可以不同。图三展开右下角的 `[+]`。
+绑定写入成功后，`[7]` 和 `[8]` 的实际到达顺序可以不同。图三从 `[8]` 接起，跟着 kubelet 收到的 `sandbox-demo` 看容器怎样启动。
 
 <details open>
 <summary><strong>2.2 为什么 worker-a 上的 kubelet 会看到这个 Pod？</strong></summary>
@@ -110,43 +113,137 @@ fields.OneTermEqualSelector("spec.nodeName", string(nodeName))
 
 ## 3. 从收到 Pod 到运行 `sleep 600`，中间发生了什么？
 
-### 3.1 图三 · 展开 worker-a 上的首次启动
+### 3.1 图三 · kubelet 拿到 sandbox-demo 后，怎样请运行时启动 sleep 600？
 
 ```text
-kubelet on worker-a                                      CRI runtime
-  |                                                          |
-  |  ADD sandbox-demo                                        |
-  |    HandlePodAdditions -> podWorkers.UpdatePod            |
-  |    Pod worker -> Kubelet.SyncPod                         |
-  |    -> containerRuntime.SyncPod                           |
-  |                                                          |
-  |--- RunPodSandbox --------------------------------------->|
-  |<-- sandboxID --------------------------------------------|
-  |                                                          |
-  |  EnsureImageExists(busybox:1.36.1)                       |
-  |    -> pull image if needed                               |
-  |                                                          |
-  |--- CreateContainer(sandboxID, container config) -------->|
-  |<-- containerID ------------------------------------------|
-  |                                                          |
-  |--- StartContainer(containerID) ------------------------->|
-  |                                                          |  sleep 600
-  |<-- success ----------------------------------------------|
+步骤               kubelet（worker-a）                     CRI runtime    这一阶段交付了什么
+                   |                                       |
+接住图二 [8]       | Kubelet.SyncPod(...)                  |              Pod worker 开始处理分给本机的 Pod。
+                   | kl.containerRuntime.SyncPod(...)      |              这两行都在 kubelet 内部执行。
+                   |                                       |
+准备运行环境 [3A]  |-- RunPodSandbox(...) ---------------->|              运行时为 sandbox-demo 准备环境。
+                   |<-- podSandboxID ----------------------|              创建容器时，用这个 ID 指定环境。
+                   |                                       |
+准备镜像 [3B]      | EnsureImageExists(...)                |              按策略确保 busybox:1.36.1 可用。
+                   |                                       |
+创建容器 [3C]      |-- CreateContainer(...) -------------->|              传入 podSandboxID 和含 sleep 600 的容器配置。
+                   |<-- containerID -----------------------|              容器已创建。这个 ID 用在下一次请求里。
+                   |                                       |
+启动容器 [3D]      |-- StartContainer(ctx, containerID) -->|              运行时启动容器，开始执行 sleep 600。
+                   |<-- success ---------------------------|              kubelet 得知启动请求已成功。
 ```
 
-图三跟踪这个单容器 Pod 的首次正常启动。左列是 kubelet 及其内部调用，跨到右列的箭头是 kubelet 通过 **CRI（容器运行时接口）** 发给节点上容器运行时的请求。
+图三跟踪这个单容器 Pod 的首次正常启动。跨栏箭头表示 kubelet 通过 CRI（容器运行时接口）发出的请求和收到的答复。函数参数按阅读需要省略。
+
+按主图左侧的编号查看对应小图，点击小图标题可收起或再次展开。每张图都画同一台 `worker-a`，缩进表示归属，图 3C 的箭头表示创建容器时使用哪份镜像。
+
+<details open>
+<summary><strong>3A · 准备运行环境</strong> · <code>RunPodSandbox</code></summary>
+
+```text
+worker-a
+└─ 为 sandbox-demo 准备的共享运行环境（PodSandbox）  [podSandboxID]
+   └─ Pod network
+```
+
+`RunPodSandbox` 返回 `podSandboxID`。运行时已经为 `sandbox-demo` 准备好 Pod 级环境，其中包括这个 Pod 的容器将共享的网络。此时执行 `sleep 600` 的应用容器还没有创建。
+
+</details>
+
+<details open>
+<summary><strong>3B · 准备镜像</strong> · <code>EnsureImageExists</code></summary>
+
+```text
+worker-a
+├─ Image: busybox:1.36.1
+│  └─ sleep
+└─ 为 sandbox-demo 准备的共享运行环境（PodSandbox）  [podSandboxID]
+   └─ Pod network
+```
+
+`EnsureImageExists` 按拉取策略确保节点上有可用的 BusyBox 镜像。镜像提供文件系统里的 `sleep` 程序。这里把镜像画在节点这一层，因为同一份镜像可以用来创建多个 Pod 的容器。
+
+</details>
+
+<details open>
+<summary><strong>3C · 创建容器</strong> · <code>CreateContainer</code></summary>
+
+```text
+worker-a
+├─ Image: busybox:1.36.1 ─────────────────────────────┐
+│                                                     │ used to create
+└─ 为 sandbox-demo 准备的共享运行环境（PodSandbox）   │
+   ├─ Pod network                                     │
+   └─ Container [containerID] ◀───────────────────────┘
+      └─ command: sleep 600
+```
+
+沿缩进读，`podSandboxID` 指定新容器加入哪个环境。沿箭头读，容器配置指定用 BusyBox 镜像创建它，并把启动命令设为 `sleep 600`。`CreateContainer` 返回 `containerID` 时，容器已经创建，命令仍待启动。
+
+</details>
+
+<details open>
+<summary><strong>3D · 启动容器</strong> · <code>StartContainer</code></summary>
+
+```text
+worker-a
+├─ Image: busybox:1.36.1
+└─ 为 sandbox-demo 准备的共享运行环境（PodSandbox）
+   ├─ Pod network
+   └─ Container [containerID]
+      └─ running process: sleep 600
+```
+
+对照图 3C 的最后一行。kubelet 把刚收到的 `containerID` 传给 `StartContainer`，运行时启动同一个容器。先前写在配置里的 `sleep 600`，现在已经作为进程执行。
+
+</details>
+
+对照下方 3.2，前两步讲 kubelet 内部如何接手 Pod，第三步对应图 3A，第四步展开为图 3B、3C、3D。
 
 <details open>
 <summary><strong>3.2 谁接过什么，又把什么交给下一步？</strong></summary>
 
-**第一步，kubelet 把新 Pod 交给负责它的 Pod worker。** 本机配置更新进入同步循环后，新增 Pod 走 `HandlePodAdditions`。在正常接纳路径上，kubelet 调用 `podWorkers.UpdatePod`，传入这个 Pod，并标记 `SyncPodCreate`。这里的 `worker-a` 是机器名，Pod worker 是 kubelet 内部处理这个 Pod 更新的执行单元。[同步循环处理 ADD](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kubelet.go#L3007) · [把 Pod 交给 worker](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kubelet.go#L3242)
-
-**第二步，Pod worker 进入 `Kubelet.SyncPod`。** 它把 Pod 描述和已知的运行状态交给同步逻辑。`Kubelet.SyncPod` 随后调用 `kl.containerRuntime.SyncPod(...)`。这行仍是 kubelet 内部的函数调用；往下读，才能看到发给运行时的具体请求。[Pod worker 调用同步逻辑](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/pod_workers.go#L1348) · [Kubelet.SyncPod 交给运行时管理代码](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kubelet.go#L2472)
-
-**第三步，运行时准备 Pod sandbox，返回 `sandboxID`。** 这里容易混淆两个名字：`sandbox-demo` 是 API 中的 Pod 名；CRI 的 Pod sandbox 是运行时为这个 Pod 准备的运行环境。后续创建容器时，kubelet 把 `sandboxID` 传回去，运行时才知道要把容器放进哪个 Pod 的环境。[源码 · RunPodSandbox](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kuberuntime/kuberuntime_sandbox.go#L72)
-
-**第四步，准备镜像，创建容器，再启动进程。** `EnsureImageExists` 按镜像拉取策略确保 `busybox:1.36.1` 可用。`CreateContainer` 接收 `sandboxID` 和包含启动命令的容器配置，返回 `containerID`。随后 `StartContainer(containerID)` 才让运行时启动该容器配置的 `sleep 600`。拿到 `containerID` 后，还有一次启动请求要发。[确保镜像可用](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kuberuntime/kuberuntime_container.go#L233) · [创建容器](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kuberuntime/kuberuntime_container.go#L301) · [启动容器](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kuberuntime/kuberuntime_container.go#L316)
+| 接到哪里 | 谁把什么交给谁 | 源码入口 |
+| --- | --- | --- |
+| 图二 `[8]` | `worker-a` 上的 kubelet 把 `sandbox-demo` 交给内部的 Pod worker。 | [HandlePodAdditions](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kubelet.go#L3007) → [podWorkers.UpdatePod](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kubelet.go#L3242) |
+| 图三开头 | Pod worker 发起同步，进入 kubelet 内部的运行时管理代码。 | [Kubelet.SyncPod](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/pod_workers.go#L1348) → [kl.containerRuntime.SyncPod](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kubelet.go#L2472) |
+| 3A | kubelet 请运行时准备共享环境，拿回 `podSandboxID`。 | [RunPodSandbox](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kuberuntime/kuberuntime_sandbox.go#L72) |
+| 3B–3D | kubelet 确保镜像可用，用 `podSandboxID` 创建容器，再用返回的 `containerID` 启动它。 | [EnsureImageExists](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kuberuntime/kuberuntime_container.go#L233) → [CreateContainer](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kuberuntime/kuberuntime_container.go#L301) → [StartContainer](https://github.com/kubernetes/kubernetes/blob/ce9710e510979a14cdbe27f70fd695cf5a703db7/pkg/kubelet/kuberuntime/kuberuntime_container.go#L316) |
 
 </details>
 
-**S04 到这里结束。** 图一的 `spec.nodeName = "worker-a"` 回答了“分给哪台节点”；图三的 `StartContainer` 成功返回，回答了“谁在那台节点上启动了容器”。这是沿本地源码读出的正常路径。S05 接着看，节点上观察到的运行状态怎样写回 API Server，让最初提交 `sandbox-demo` 的 Python 程序也能看到。
+## S04 章末全图 · sandbox-demo 怎样从创建请求走到容器启动？
+
+沿同一个 `default/sandbox-demo` 从左往右读。Python 在 `[1]` 提交的 Pod 已经写明镜像 `busybox:1.36.1` 和命令 `sleep 600`。图顶两条 List/Watch 分别由 scheduler 和 kubelet 发起，最右两列都在 `worker-a` 上。
+
+```text
+         Python               kube-apiserver            etcd              kube-scheduler     kubelet (worker-a)                         CRI runtime
+         |                    |<- List/Watch Pods ------------------------|                  |                                          |
+         |                    |<- List/Watch Pods (spec.nodeName=worker-a) ------------------|                                          |
+
+[1]      |-- POST + Pod ----->|                         |                 |                  |                                          |
+[2]-[3]  |                    |-- save Pod ------------>|                 |                  |                                          |
+         |                    |<- OK + revision --------|                 |                  |                                          |
+[4]      |<- 201 + Pod -------|                         |                 |                  |                                          |
+
+[5]      |                    |-- ADDED: sandbox-demo ------------------->|                  |                                          |
+[6]      |                    |<- Bind: target=worker-a ------------------|                  |                                          |
+[6a]     |                    |-- nodeName=worker-a --->|                 |                  |                                          |
+[6b]     |                    |<- OK + revision --------|                 |                  |                                          |
+[7]      |                    |-- bind success -------------------------->|                  |                                          |
+[8]      |                    |-- Pod: sandbox-demo ---------------------------------------->|                                          |
+
+[9]      |                    |                         |                 |                  |-- RunPodSandbox ------------------------>|
+         |                    |                         |                 |                  |<- podSandboxID --------------------------|
+[10]     |                    |                         |                 |                  |-- CreateContainer(podSandboxID, ...) --->|
+         |                    |                         |                 |                  |<- containerID ---------------------------|
+[11]     |                    |                         |                 |                  |-- StartContainer(containerID) ---------->|
+         |                    |                         |                 |                  |                                          | sleep 600
+         |                    |                         |                 |                  |<- success -------------------------------|
+```
+
+- **创建 Pod（[1]–[4]）。** `[2]–[3]` 把创建时的存储过程收成一次往返。此时节点名为空，Python 在 `[4]` 收到创建结果，scheduler 通过自己的 Watch 在 `[5]` 发现待调度的 Pod。
+- **分配节点（[5]–[8]）。** scheduler 选中 `worker-a`，在 `[6]` 提交 Bind。`[6b]` 确认节点名已写回同一个 Pod 后，`[7]` 向 scheduler 返回绑定答复，`[8]` 向 kubelet 交付匹配的 Pod。两方收到消息的先后顺序可以不同。
+- **启动容器（[9]–[11]）。** `[8]` 后，kubelet 把 Pod 交给 Pod worker 进入同步流程。`[9]` 返回的 `podSandboxID` 用在 `[10]` 的创建请求里。创建前 kubelet 已按拉取策略确保镜像可用。`[10]` 返回的 `containerID` 用在 `[11]` 的启动请求里。每一步完成后的节点状态见上方图 3A–3D。
+
+**接到 [S05](../step-005-pod-status-watch/README.md)。** 沿本章的正常路径，节点上的运行时已启动 `sleep 600`。接下来要看，节点上观察到的运行状态怎样写回 API Server，让最初提交 Pod 的 Python 程序也能看到。

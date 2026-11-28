@@ -15,7 +15,7 @@ S06 换一个起点。如果 Python 提交的是 Job，那么谁来创建 Pod？
 | [S02 · etcd 保存 Pod 对象](steps/step-002-etcd-pod-object/README.md) | API Server 把什么保存到 etcd？从 API 读回同一个 Pod 时，怎样区分 spec 中的运行要求和 status 中已上报的情况？ | 能解释为什么创建成功时已有 Pod 对象，节点名却可能为空。etcd 读到对象持久化这一层。 |
 | S03 · kube-scheduler 选择节点 | 调度器怎样发现未绑定的 Pod？资源请求、节点可分配资源与污点容忍怎样影响选择？ | 能从 `spec.nodeName` 看出绑定结果。Pod 停在 Pending 时，结合节点名与 FailedScheduling 事件判断是否还在等调度。 |
 | S04 · kubelet 与运行时启动容器 | 节点的 kubelet 怎样发现分给自己的 Pod，再通过 CRI 请容器运行时拉镜像、启动容器？遇到启动或资源问题时，回查 ContainerCreating 事件线索、RuntimeClass、cgroup，以及终止原因 OOMKilled 与退出码。 | 能说明节点上是谁让目标容器开始运行。下一章看节点观察到的状态怎样回到 Python。 |
-| S05 · 状态回报与 Watch | kubelet 怎样通过 API 上报 Pod 状态？Python 怎样通过 List/Watch 看到变化，判断目标容器可 exec，或沙箱服务已经就绪？ | 能从一次对象更新中区分 Pod 的 Running 阶段、目标容器的运行状态和服务需要的就绪条件，接回 Agent 执行第一条命令的位置。 |
+| [S05 · 状态回报与 Watch](steps/step-005-pod-status-watch/README.md) | kubelet 怎样通过 API 上报 Pod 状态？Python 怎样通过 List/Watch 看到变化，判断目标容器可 exec，或沙箱服务已经就绪？ | 能从一次对象更新中区分 Pod 的 Running 阶段、目标容器的运行状态和服务需要的就绪条件，接回 Agent 执行第一条命令的位置。 |
 | S06 · kube-controller-manager 管理 Job | 改为提交 Job 时，Job 控制器怎样按模板创建 Pod？从一次失败重试理解协调，再按需回查 `backoffLimit`、`activeDeadlineSeconds` 和 TTL 控制器按 `ttlSecondsAfterFinished` 进行的清理。 | 能指出 Job 控制器创建的 Pod 从 S03 接回调度，再经 S04 启动。能区分任务结束和资源删除。 |
 
 ## 每一章怎样展开
