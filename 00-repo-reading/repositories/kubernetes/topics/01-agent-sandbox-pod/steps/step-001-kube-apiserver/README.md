@@ -33,16 +33,18 @@ S06  另一种入口：提交 Job --> Job 控制器通过 API 创建 Pod --> 接
 下面把 kube-apiserver 内部的两段代码画成相邻两列。Python 到中间列是 HTTP 请求，中间列到右列的 `Create(obj)` 是服务端内部调用。[主题总览](../../README.md)
 
 ```text
-                     +------------ kube-apiserver ------------+
-Python client        | HTTP handler               Pod storage |
-     |               +------|--------------------------|------+
-     |--- POST + Pod ------>|                          |
-     |                      |--- Create(obj) --------->| [+]
-     |                      |<-- created Pod ----------|
-     |<-- 201 + Pod JSON ---|                          |
+                            +--------------- kube-apiserver ---------------+
+        Python client       | HTTP handler                     Pod storage |
+             |              +------|--------------------------------|------+
+             |                     |                                |
+ [1]         |-- POST + Pod JSON ->|                                |
+ [2]         |                     |-- Create(obj) ---------------->|
+             |                     |                                | [+]
+ [3]         |                     |<-- created Pod ----------------|
+ [4]         |<-- 201 + Pod JSON --|                                |
 ```
 
-从上往下读，每行是一次交接。`[+]` 表示存储接口内部暂时收起，下一章从这里打开。右边的 Pod storage 是 API Server 调用的 Pod 存储接口。它先交回创建结果，API Server 才向 Python 返回 201。
+沿左栏从 [1] 读到 [4]，每个编号对应一次交接。`[+]` 表示存储接口内部暂时收起，下一章从这里打开。右边的 Pod storage 是 API Server 调用的 Pod 存储接口。它先交回创建结果，API Server 才向 Python 返回 201。
 
 ## 1. Python 交出去的是什么
 
@@ -121,16 +123,18 @@ HTTP handler
 
 ## 3. Python 收到的 Pod 对象长什么样？
 
-回到章首的三条泳道，从上往下跟同一次请求。中间一列把 POST 请求体解码成 `obj`，交给右侧的 Pod storage。现在重点读最后两根向左的箭头。
+回到章首的三条泳道，从上往下跟同一次请求。中间一列把 POST 请求体解码成 `obj`，交给右侧的 Pod storage。这一节重点读向左的两根箭头 `[3]` 和 `[4]`。
 
 ```text
-                     +------------ kube-apiserver ------------+
-Python client        | HTTP handler               Pod storage |
-     |               +------|--------------------------|------+
-     |--- POST + Pod ------>|                          |
-     |                      |--- r.Create(..., obj) -->| [+]
-     |                      |<-- result (created Pod) -|
-     |<-- 201 + Pod JSON ---|                          |
+                            +--------------- kube-apiserver ---------------+
+        Python client       | HTTP handler                     Pod storage |
+             |              +------|--------------------------------|------+
+             |                     |                                |
+ [1]         |-- POST + Pod JSON ->|                                |
+ [2]         |                     |-- Create(obj) ---------------->|
+             |                     |                                | [+]
+ [3]         |                     |<-- created Pod ----------------|
+ [4]         |<-- 201 + Pod JSON --|                                |
 ```
 
 右侧交回的 `result` 是创建好的 Pod。中间的 HTTP 处理函数把它编码成 JSON，随 HTTP 201 交回左侧的 Python。
@@ -159,4 +163,20 @@ Content-Type: application/json
 
 对照第 1 节的 POST，`spec` 里还能找到你提交的 `sleep 600`。返回对象多了集群分配的 UID 和资源版本，创建时的 `status.phase` 是 `Pending`。所以 Python 已经拿到了这个 Pod 的身份和配置，容器启动还要等后续状态更新。
 
-**接到 S02**　`r.Create` 交回这个 Pod 之前，Pod storage 怎样把它写进 etcd？[沿这次创建继续看 S02](../step-002-etcd-pod-object/README.md)
+## S01 章末全图 · 从 Python 提交 Pod，到收到创建结果
+
+```text
+                            +--------------- kube-apiserver ---------------+
+        Python client       | HTTP handler                     Pod storage |
+             |              +------|--------------------------------|------+
+             |                     |                                |
+ [1]         |-- POST + Pod JSON ->|                                |
+ [2]         |                     |-- Create(obj) ---------------->|
+             |                     |                                | [+]
+ [3]         |                     |<-- created Pod ----------------|
+ [4]         |<-- 201 + Pod JSON --|                                |
+```
+
+Pod storage 在 `[3]` 把创建好的 Pod 对象交回 handler，handler 才在 `[4]` 向 Python 返回 HTTP 201 和 Pod JSON。
+
+**接到 S02。** 下一章打开 `[2]` 和 `[3]` 之间的 `[+]`，看 Pod storage 怎样把对象写入 etcd，以及凭什么能交回 `created Pod`。[沿这次创建继续看 S02](../step-002-etcd-pod-object/README.md)

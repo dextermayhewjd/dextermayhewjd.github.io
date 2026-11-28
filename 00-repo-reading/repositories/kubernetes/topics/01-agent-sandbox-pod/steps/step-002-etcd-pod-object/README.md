@@ -51,13 +51,15 @@ S06  另一种入口：提交 Job --> Job 控制器通过 API 创建 Pod --> 接
 读右边的两根箭头。进去的是“请创建 `sandbox-demo`”，回来的是“这个 Pod 对象已经创建”。右端的 `[+]` 收起了这中间发生的事。
 
 ```text
-                     +------------ kube-apiserver ------------+
-Python client        | HTTP handler               Pod storage |
-     |               +------|--------------------------|------+
-     |--- POST + Pod ------>|                          |
-     |                      |--- Create(obj) --------->| [+]
-     |                      |<-- created Pod ----------|
-     |<-- 201 + Pod JSON ---|                          |
+                            +--------------- kube-apiserver ---------------+
+        Python client       | HTTP handler                     Pod storage |
+             |              +------|--------------------------------|------+
+             |                     |                                |
+ [1]         |-- POST + Pod JSON ->|                                |
+ [2]         |                     |-- Create(obj) ---------------->|
+             |                     |                                | [+]
+ [3]         |                     |<-- created Pod ----------------|
+ [4]         |<-- 201 + Pod JSON --|                                |
 ```
 
 **图 2 · 展开 `[+]`：etcd 保存这条 Pod 记录，写入成功后才返回创建结果。**
@@ -65,20 +67,21 @@ Python client        | HTTP handler               Pod storage |
 左边三列保持原位。右边新增的 etcd 是保存集群资源对象的数据库。
 
 ```text
-                     +------------ kube-apiserver ------------+
-Python client        | HTTP handler               Pod storage |        etcd
-     |               +------|--------------------------|------+          |
-     |--- POST + Pod ------>|                          |                 |
-     |                      |--- Create(obj) --------->|                 |
-     |                      |                          |--- write ------>|
-     |                      |                          |<-- success -----|
-     |                      |<-- created Pod ----------|                 |
-     |<-- 201 + Pod JSON ---|                          |                 |
+                            +--------------- kube-apiserver ---------------+
+        Python client       | HTTP handler                     Pod storage |              etcd
+             |              +------|--------------------------------|------+                |
+             |                     |                                |                       |
+ [1]         |-- POST + Pod JSON ->|                                |                       |
+ [2]         |                     |-- Create(obj) ---------------->|                       |
+ [2a]        |                     |                                |-- create if absent -->|
+ [2b]        |                     |                                |<-- OK + revision -----|
+ [3]         |                     |<-- created Pod ----------------|                       |
+ [4]         |<-- 201 + Pod JSON --|                                |                       |
 ```
 
-**`write →`**　Pod storage 根据资源类型、命名空间和名字定位记录，请求 etcd 仅在键尚未存在时写入。
+**`[2a] create if absent →`**　Pod storage 根据资源类型、命名空间和名字定位记录，请求 etcd 仅在键尚未存在时写入。
 
-**`← success`**　etcd 确认记录已保存并交回写入版本。Pod storage 据此交回创建好的 Pod。
+**`[2b] ← OK + revision`**　etcd 确认记录已保存并交回写入版本。Pod storage 据此交回创建好的 Pod。
 
 ## 1. Pod storage 接到的是什么
 
@@ -120,8 +123,6 @@ status.phase                请求体中省略                          "Pending
 
 名字和命令来自请求体，命名空间取自请求路径，UID 和初始状态由服务端补上。创建请求结束后，另一个有读取权限的客户端仍可用 GET 按命名空间和名字读到这个 Pod。
 
-**接到 S03**　启动命令已经保存，此时 `spec.nodeName` 还是空的。接下来谁给这个 Pod 选节点？
-
 <details>
 <summary>回查本地源码：写入成功的依据在哪里</summary>
 
@@ -136,3 +137,20 @@ status.phase                请求体中省略                          "Pending
 | `staging/src/k8s.io/apiserver/pkg/registry/generic/registry/store.go:989` | 按名字处理 Get，让客户端通过资源 API 取回对象。 |
 
 </details>
+
+## S02 章末全图 · 从 Python 提交 Pod，到 etcd 确认写入并返回创建结果
+
+```text
+                            +--------------- kube-apiserver ---------------+
+        Python client       | HTTP handler                     Pod storage |              etcd
+             |              +------|--------------------------------|------+                |
+             |                     |                                |                       |
+ [1]         |-- POST + Pod JSON ->|                                |                       |
+ [2]         |                     |-- Create(obj) ---------------->|                       |
+ [2a]        |                     |                                |-- create if absent -->|
+ [2b]        |                     |                                |<-- OK + revision -----|
+ [3]         |                     |<-- created Pod ----------------|                       |
+ [4]         |<-- 201 + Pod JSON --|                                |                       |
+```
+
+**接到 S03。** `[2b]` 确认 `sandbox-demo` 已经保存；此时它的 `spec.nodeName` 仍为空。S03 接着看谁会发现这个 Pod，并为它选节点。
