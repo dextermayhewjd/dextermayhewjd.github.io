@@ -49,6 +49,7 @@
 - [Agent Lightning 的应用记录](repositories/agent-lightning/README.md)：本地仓库、固定源码版本与首步候选；当前进度在项目入口维护。
 - [Agent Sandbox 的应用记录](repositories/agent-sandbox/README.md)：本地仓库、固定源码版本与资料入口；具体阅读范围待确定，当前进度在项目入口维护。
 - [Kubernetes 共享基础](repositories/kubernetes/README.md)：从多个源码项目遇到的概念中积累通用知识，保留八类职责；这是基础专题，不是 Kubernetes 核心源码阅读项目。
+- [Picotron 架构带读](repositories/picotron/README.md)沿官方八步观察分布式能力怎样接入训练循环，每次与 Megatron Core 0.19.2 的同一职责对照。
 
 ```text
 00-repo-reading/

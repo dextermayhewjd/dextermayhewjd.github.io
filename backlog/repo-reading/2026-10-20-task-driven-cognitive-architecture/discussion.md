@@ -4248,3 +4248,67 @@ Agent Sandbox Step 000 按已确认骨架深度收束；[Step 001](../../../00-r
 用户在阅读 Dressage generate_preemptible 时，先要求开头调用树，再要求编号阶段折叠、每段先给阅读问题和执行骨架、具体代码进一步按需展开。用户随后表示大概理解四段，明确要求“把这个作为short term function的skill参考的reference”。
 
 已保存[完整参考快照](../../../.agents/skills/repo-reading-short-term-memory/references/long-function-progressive-disclosure.md)，并在 skill 的使用位置与样例索引接入。保留原卡与认识状态，说明适用长函数、不固定四段、不把材料完成当作理解完成。此为已确认的展示参考，不改写其他项目现有卡片。
+
+<a id="megatron-training-step-opening"></a>
+
+## 2026-11-28 · 借 Kubernetes 的逐章读法选择 Megatron 入口
+
+用户问“如果我们借鉴这里的 Kubernetes 思维，你觉得我们应该如何打开 Megatron?”。在沙箱主题中，前五章跟着同一个 Pod，到第六章才把入口换成 Job，观察谁接手了创建 Pod 的工作。Slime 的 Step 017 已经定位了训练数据交给 worker、训练完成后再向生成侧发布权重的外层流程。[Kubernetes 章节约定](../../../00-repo-reading/repositories/kubernetes/topics/01-agent-sandbox-pod/scope.md) · [Slime Step 017](../../../00-repo-reading/repositories/slime/topics/04-training-data-updates/steps/step-017-generation-training-loop/README.md)
+
+助手建议首个主题跟踪一次 GPT 参数更新。候选入口是 NVIDIA Megatron-LM 的 `train_step`。先固定一张 GPU、两个微批，观察前后向调度结束时留下的梯度，以及随后优化器成功更新的训练权重。后续可沿同一批数据把四层 GPT 分到两个流水线阶段，查看原来第二层到第三层的本地交接怎样变成跨卡传递激活值，反向时又传回什么。这是待确认的阅读建议，源码入口按上游提交 `4b4acac9` 静态核对。[训练步](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/training/training.py) · [前后向调度](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/core/pipeline_parallel/schedules.py)
+
+<a id="picotron-nanotron-megatron-choice"></a>
+
+### 先选择阅读仓库
+
+用户指出应先比较 Megatron、Picatron 和 Nanotron，再选首步入口。本次按 Hugging Face 的 Picotron 理解“Picatron”。沿用 Kubernetes 的读法，三个仓库都可以追同一个微批，观察它经过两个流水线阶段时，前向的激活值怎样交出去，反向的梯度又怎样传回来。
+
+- **Picotron** 的 `train_step_pipeline_afab` 把两次交接写在同一个函数中。官方教程的第 7 步先做完所有微批的前向再做反向，第 8 步引入 1F1B，进入稳定阶段后交替做一次前向和一次反向。两份代码可以直接对照。[流水线源码](https://github.com/huggingface/picotron/blob/main/picotron/pipeline_parallel/pipeline_parallel.py#L69) · [分步教程](https://github.com/huggingface/picotron_tutorial)
+- **Nanotron** 的 `DistributedTrainer.training_step` 把微批交给流水线引擎，再完成优化器更新。若问题是完整预训练作业怎样衔接模型、数据、训练和 checkpoint，这里有配置入口和真实的 SmolLM2 checkpoint 可对照。[训练器](https://github.com/huggingface/nanotron/blob/main/src/nanotron/trainer.py) · [SmolLM2 checkpoint](https://huggingface.co/HuggingFaceTB/SmolLM2-nanotron-ckpt)
+- **Megatron Core** 是 Slime 此处的实际依赖。若优先解释 Slime 的后端行为，可以从其 `train_one_step` 调用 `get_forward_backward_func()` 的位置进入对应版本的调度器。[Slime 调用点](https://github.com/THUDM/slime/blob/540ea919e45b8b929198abce008a103be9cfc779/slime/backends/megatron_utils/model.py) · [Megatron Core 调度器](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/core/pipeline_parallel/schedules.py)
+
+助手建议以“先画清一个微批的跨卡往返”为目标时从 Picotron 起步。图画清后即可回到 Megatron Core 核对实现。三者的取舍是本轮讨论，首读仓库待用户确认。
+
+<a id="megatron-framework-choice"></a>
+
+### 从整个训练框架比较相似度与教学顺序
+
+用户进一步说明，想借鉴的是“每一个部分的基本原理”以及“一步步增加每一个东西之后，这个系统应该如何演变”。上一轮拿单次流水线通信做选仓标准，范围过窄。这里要比较两件事，一是哪个框架的职责分工更接近 Megatron，二是用哪份代码能看清新增机制怎样接回原来的训练系统。[Learn Claude Code 的章节约定](../../../docs/learn-claude-code-writing-rules.md) · [Kubernetes 的前后两章怎样衔接](../../../00-repo-reading/repositories/kubernetes/topics/01-agent-sandbox-pod/scope.md)
+
+助手按稠密 Transformer 预训练的范围比较。**看整套框架的职责，Nanotron 更接近 Megatron。** Nanotron 的并行上下文给出各进程的分工，模型构造决定本进程持有哪些部分，训练器把微批交给流水线引擎，更新参数，并能保存模型、优化器和训练进度。Megatron Core 自带的短训练示例适合作总览，从建立并行组、构建 GPT，到调度前后向、更新参数和存取分片模型权重都能在同一文件定位。[Nanotron 训练器](https://github.com/huggingface/nanotron/blob/main/src/nanotron/trainer.py) · [Megatron Core 训练示例](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/examples/run_simple_mcore_train_loop.py)
+
+**看一项机制怎样长进原系统，Picotron 的分步教程更直接。** 先认出已有的模型、进程组与数据加载，再对照第 4 步如何拆一层计算，第 5、6 步如何从逐个同步梯度走到分桶同步，第 7、8 步如何从按层分段走到改变微批的前后向顺序。这些是教程的递进版本。以门控前馈层为例，Picotron 分开写出 `gate_proj` 和 `up_proj` 两路投影，按中间通道把工作分给各卡，再由 `down_proj` 合并各卡的贡献。Nanotron 将前两路合成 `gate_up_proj`，Megatron 的门控 MLP 用一个输出宽度加倍的 `linear_fc1` 产生两路结果，再经 `linear_fc2` 输出。这个对应说明了怎样把教学代码里的原理认回目标框架。[Picotron 分步教程](https://github.com/huggingface/picotron_tutorial) · [Picotron 的并行投影](https://github.com/huggingface/picotron/blob/main/picotron/tensor_parallel/tensor_parallel.py) · [Nanotron 的 Llama](https://github.com/huggingface/nanotron/blob/main/src/nanotron/models/llama.py) · [Megatron 的 MLP](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/core/transformer/mlp.py)
+
+本轮建议是用 Megatron Core 的短例子定位全局，用 Picotron 逐项学习改动，再回到 Megatron 对照同一职责。需要比较完整训练框架如何组织这些职责时再查 Nanotron。选仓与首步范围仍待用户确认。
+
+### 从教材迁移到 Megatron 时，哪些需要重新核对
+
+用户追问，读完 Picotron 能在多大程度上知道 Megatron 的实际做法，又怎样控制原版的阅读量。助手建议按机制配对阅读。Picotron 的逐步版本便于看见前后差异，Nanotron 的完整训练器适合对照多个职责怎样配合。
+
+以两卡张量并行为例，Picotron 的 `apply_tensor_parallel` 把已有模型的指定投影替换为列并行、行并行层。Megatron Core 的短例子在构造 GPT 时传入 `get_gpt_layer_local_spec()`，稠密前馈层的两次投影在构造时就选用并行实现。可以从教材迁移的是每卡负责哪些中间通道、局部结果怎样合回输出。回到原版后，定位所选配置的层定义与两次投影即可收束。[Picotron 的替换入口](https://github.com/huggingface/picotron/blob/main/picotron/tensor_parallel/tensor_parallel.py) · [Megatron 示例](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/examples/run_simple_mcore_train_loop.py) · [GPT 层规格](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/core/models/gpt/gpt_layer_specs.py)
+
+有的配置会引入新的职责。例如 Picotron 的训练循环给本进程的模型参数创建 AdamW，而 Megatron 启用分布式优化器时，同一数据并行组的进程分摊优化器状态，各自更新负责的参数分片。这时才需要把“谁持有状态、谁更新哪段参数”加进已有模型。[Picotron 训练循环](https://github.com/huggingface/picotron/blob/main/train.py) · [Megatron 分布式优化器](https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/features/dist_optimizer.html)
+
+### 用下游构建记录选择 Megatron 对照版本
+
+用户希望比较 slime、Miles、verl、AReaL 与 ROLL 的 Megatron 版本。NVIDIA 的 `core_v0.19.2` 标签解析为 `4b4acac9a1d28ea6829c8d4f566d75698a21249d`。slime 的默认 CUDA Dockerfile 取这个提交后应用项目补丁，verl 的 cu130 构建所用 `uv.lock` 也将同一标签锁到同一提交。据此建议 Picotron 教程对照这份 NVIDIA 源码。实际运行随下游发布镜像另行固定。[NVIDIA 标签](https://github.com/NVIDIA/Megatron-LM/tree/core_v0.19.2) · [slime 构建](https://github.com/THUDM/slime/blob/540ea919e45b8b929198abce008a103be9cfc779/docker/Dockerfile) · [verl 锁文件](https://github.com/verl-project/verl/blob/1d367a4f459a43768f76312c0d3430a99ec46b8c/uv.lock)
+
+Miles 日常开发跟随 fork 的 `miles-main`，v0.2.0 发布锁定 `radixark/Megatron-LM@809217f4`。AReaL v2.1.1 的 Linux x86_64 Megatron 依赖固定为 `megatron-core==0.19.0`。ROLL v0.4.0 的 torch2.11 CUDA Dockerfile 直接安装 NVIDIA 提交 `77c0f8cb3`。这些是各自构建路线的证据，样本不提供全社区使用占比。[Miles 发布锁](https://github.com/radixark/miles/blob/v0.2.0/release-lock.json) · [AReaL 依赖](https://github.com/areal-project/AReaL/blob/v2.1.1/pyproject.toml) · [ROLL 镜像表](https://alibaba.github.io/ROLL/docs/Getting%20Started/Installation/image_address/)
+
+### 读 0.19.2 时怎样参照 0.20 系列
+
+用户希望先知道大致差别，随实际阅读再回查具体实现。助手对照两个发布标签，官方短训练循环在 0.19.2 与 0.20.1 的源码相同。首轮继续沿两路张量并行的 GPT 训练示例阅读。0.20.0 扩展了广义张量并行的批次与序列切分，并引入实验性 Megatron-FSDP v2 适配器和更丰富的混合模型、专家执行路径。0.20.1 增加 Mixture-of-Kittens 专家后端，升级 Transformer Engine，并回补流水线输入存储等修复。进入相应机制时再比对应代码。[0.19.2 小训练循环](https://github.com/NVIDIA/Megatron-LM/blob/core_v0.19.2/examples/run_simple_mcore_train_loop.py) · [0.20.1 同一文件](https://github.com/NVIDIA/Megatron-LM/blob/core_v0.20.1/examples/run_simple_mcore_train_loop.py) · [0.20.0 发布说明](https://github.com/NVIDIA/Megatron-LM/releases/tag/core_v0.20.0) · [0.20.1 发布说明](https://github.com/NVIDIA/Megatron-LM/releases/tag/core_v0.20.1)
+
+### 2026-11-29 · Picotron 的 step 怎样承接两套章节写法
+
+用户希望讨论怎样使用本地 Picotron，并比较 Kubernetes 与 Learn Claude Code 的组织方式。建议围绕“同一个小模型怎样完成一次参数更新”设立主题，沿用 Kubernetes 的位置图，在每章按 Learn Claude Code 的写法给已有训练循环加一个机制。候选顺序是单进程单微批更新、两个微批累积、两个进程组成张量并行组、同一个前馈层切到两张卡。前两章可用“第二个微批开始前参数是否已更新”检查机制的差别。数据并行和流水线可在这个基线上按实际问题展开。
+
+首步候选是 Picotron `train.py` 的 `train_step` 及外层的 `optimizer.step()`，记录前者返回的 loss、它留下的梯度和外层更新参数的位置。Megatron 对照固定为 `core_v0.19.2`，可从官方小循环认出相同的职责；该例使用 TP=2、PP=1。这里记录的是章节提案。[Kubernetes 章节约定](../../../00-repo-reading/repositories/kubernetes/topics/01-agent-sandbox-pod/scope.md) · [Learn Claude Code 章节约定](../../../docs/learn-claude-code-writing-rules.md)
+
+### 首轮总路线先回答并行配置怎样变成每个进程的工作
+
+用户指出，只有先给出完整路线，才能判断单卡更新和微批累积是否值得独立成章。本轮暂按本地 CS336 第 7 讲理解其提到的课程。该讲已给出 DP、TP、PP 的切分示例。修订建议将单卡更新缩成总览，把微批放回流水线调度与数据并行同步的使用现场。正式步骤候选依次为进程组与 rank 坐标、张量并行的模型构造、流水线分层与微批调度、上下文并行的数据与注意力、数据并行的副本同步与参数更新、多维并行的一次完整更新。另从前馈层分出专家并行专题，用 Megatron 0.19.2 的 MoE 路由、分发、专家计算与合并追同一个 token。Picotron 的四维网格是 DP、PP、CP、TP。总路线与首步均为阅读建议。
+
+### 对照 Picotron 自己的分法，收拢首轮范围
+
+用户澄清，想比较先前提案与 Picotron 自身怎样拆分框架，强调“要抓大放小”。官方教程的八步依次引入模型、进程组、数据加载、TP、朴素 DP、梯度分桶、先全部前向再全部反向的 PP、交替前后向的 PP。建议把前 1–3 步合成训练总览，随后沿用 TP、DP、PP 三次机制变化。第 5–6 步是同一份梯度同步职责的两种实现，第 7–8 步是同一份模型分段的两种调度。CP 在完整框架的总图上定位，EP 留给 Megatron 的 MoE 问题。原提案中“把局部变化接回同一次更新”继续用在每章收尾，rank 表随该章需要使用。这个取舍仍是阅读建议。[Picotron 官方分步教程](https://github.com/huggingface/picotron_tutorial) · [当前本地版本对应的训练入口](https://github.com/huggingface/picotron/blob/59714b1bf25541dbeb6f5a721ed15f6d0768e786/train.py)
