@@ -2,6 +2,8 @@
 title: "MIT 18.06 线性代数"
 description: "从线性方程组出发，建立向量空间、正交性和特征值的整体理解。"
 weight: 10
+hideInOverview: true
+hideInProjectNav: true
 ShowToc: true
 ---
 
