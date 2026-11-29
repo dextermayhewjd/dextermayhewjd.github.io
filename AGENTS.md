@@ -23,6 +23,10 @@
 - 带读需要助手主动选观察点、给局部材料并邀请用户解释，再核对和推进；不要退化成被动记录，也不要给完答案后机械要求复述。每次优先解决当前表述中的一个关键区别，机制细节可继续留白。
 - 通用方法不另造课程顺序，不覆盖各专题已确认的学习边界。当前进度保持单一来源，Hugo 正文与步骤记录明确分工或引用同一正文；跨仓库使用须在目标仓库显式接入规则。
 
+## Harbor 与沙箱后端的阅读接续
+
+- 阅读顺序为 Harbor H03 → H04 → OpenSandbox O01 → O02；到执行端点解析处回查 Kubernetes，再回 Harbor H05，接续 OpenSandbox O03。切换项目或恢复会话时，先查 [Harbor 当前阅读位置](00-repo-reading/repositories/harbor/README.md#current-reading)。具体停在哪个小节只在此入口更新。
+
 ## Project Structure & Module Organization
 
 This repository is a Chinese-language learning website built with Hugo and the PaperMod theme.
