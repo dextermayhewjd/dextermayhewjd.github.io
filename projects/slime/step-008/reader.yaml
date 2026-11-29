@@ -1,0 +1,16 @@
+tree: |
+  BaseHarness.run 接住就绪沙箱、任务提示、地址和会话编号    harness/common.py:81–104
+  ├─ ① ensure_agent_user，复用运行账号并配置 Git    harness/common.py:97
+  ├─ ② HarnessContext，保存工作目录、会话编号与 Adapter 地址    harness/common.py:98–102
+  ├─ ③ ClaudeCodeHarness.write_config，放置事件脚本并写入 CLI 配置    harness/claude_code.py:57–84
+  └─ ④ ClaudeCodeHarness.launch_and_wait，组装启动命令和 env    harness/claude_code.py:86–109
+     ├─ 包装命令以初始化统计、记录进程编号并等待 CLI 子进程    harness/claude_code.py:100–108
+     └─ run_agent，准备输出目录，交付命令和等待预算    harness/common.py:111–126
+        └─ exec_and_wait，写启动脚本，清理旧状态后启动后台进程    agent/sandbox.py:124–155
+           ├─ CLI 运行期间：模型请求进入 BaseAdapter._run_turn，可重复多次    adapters/common.py:387–475
+           │  → 每次模型回复返回 CLI；主机仍在等进程结果
+           └─ 主机轮询完成文件 done_file，读取退出码或取得超时码    agent/sandbox.py:156–162
+        → run_agent 只取退出码，逐层返回给任务调用方    harness/common.py:115–126
+links:
+  env: '#card-launch-command'
+  done_file: '#card-exec-marker'

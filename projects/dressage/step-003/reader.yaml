@@ -1,0 +1,4 @@
+flow: dressage/topics/01-native-agent-rollout/steps/step-003-paddock-selection
+stageContinuation: paddock = get_paddock_from_env
+links:
+  blackbox_dispatch.generate: '#card-generate'

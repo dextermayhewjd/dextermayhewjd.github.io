@@ -1,1 +1,266 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Slime：架构与实践目录 on dextermayhewjd</title><link>https://dextermayhewjd.github.io/projects/slime/</link><description>Recent content in Slime：架构与实践目录 on dextermayhewjd</description><generator>Hugo</generator><language>zh-cn</language><atom:link href="https://dextermayhewjd.github.io/projects/slime/index.xml" rel="self" type="application/rss+xml"/><item><title>Slime 源码阅读顺序</title><link>https://dextermayhewjd.github.io/projects/slime/code-reading/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/code-reading/</guid><description>从模块职责到任务、模型、评测、Trace、并发、部署与训练交接的源码阅读路线。</description></item><item><title>Slime 全仓代码复用与项目路线</title><link>https://dextermayhewjd.github.io/projects/slime/reuse-roadmap/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/reuse-roadmap/</guid><description>梳理 Slime 全仓可复用的执行、评测、Trace、数据队列、模型服务与训练能力，以及 API、Kubernetes 和自部署模型的接入边界。</description></item><item><title>00 · 框架全景：从基本工作流逐步展开</title><link>https://dextermayhewjd.github.io/projects/slime/framework-walkthrough/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/framework-walkthrough/</guid><description>先建立基本工作流，每一步继承整体模型，再按问题展开目录、文件、函数与真实交接。</description></item><item><title>Rollout 接入与奖励：从 generate_and_rm 开始</title><link>https://dextermayhewjd.github.io/projects/slime/rollout-reward/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/rollout-reward/</guid><description>从框架调用侧接回 Coding Agent，区分生成函数选择、异步返回和奖励归属。</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Slime：一次 Agent rollout 怎样变成训练数据？ on dextermayhewjd</title><link>https://dextermayhewjd.github.io/projects/slime/</link><description>Recent content in Slime：一次 Agent rollout 怎样变成训练数据？ on dextermayhewjd</description><generator>Hugo</generator><language>zh-cn</language><atom:link href="https://dextermayhewjd.github.io/projects/slime/index.xml" rel="self" type="application/rss+xml"/><item><title>000 · 理解 Coding Agent 的核心骨架</title><link>https://dextermayhewjd.github.io/projects/slime/step-000/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-000/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标理解-coding-agent"&gt;1. 阅读目标：理解 Coding Agent&lt;/h3&gt;
+&lt;p&gt;先理解一份代码任务怎样被执行、怎样取得代码改动、怎样评测并交回样本，建立 Coding Agent 的整体工作轮廓。&lt;/p&gt;
+&lt;p&gt;本步按代码阅读指南先看正常路径，不从配置、日志或辅助函数逐行读起。&lt;/p&gt;</description></item><item><title>001 · 沿 _run_turn 读清一次模型请求</title><link>https://dextermayhewjd.github.io/projects/slime/step-001/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-001/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体目标&lt;/strong&gt;：理解 Coding Agent / Coding RL 的运行流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：Claude Code 发来的一次模型请求，怎样在 Adapter 中完成模型调用、把回复交回 CLI，并留下本轮轨迹？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读范围&lt;/strong&gt;：以 Claude Code / Anthropic 分支为场景，先看一次正常请求从接收到返回的过程。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体位置&lt;/strong&gt;：&lt;code&gt;examples/coding_agent_rl/generate.py&lt;/code&gt; 中的 &lt;code&gt;generate → _generate&lt;/code&gt; 编排整次任务；本步发生在 CLI 运行期间，由 CLI 通过 HTTP 请求 Adapter。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步指挥官&lt;/strong&gt;：&lt;a href="#card-baseadapter-_run_turn"&gt;BaseAdapter._run_turn&lt;/a&gt;，源码位于 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/adapters/common.py#L387-L475"&gt;slime/agent/adapters/common.py:387–475&lt;/a&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;选择理由&lt;/strong&gt;：它串联输入转换、模型生成、HTTP 响应与轨迹记录，可以沿它读清一次请求的处理过程。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-给出真正干活的核心骨架"&gt;3. 给出真正干活的核心骨架&lt;/h3&gt;
+&lt;h4 id="31-继承-step-0保留七项核心骨架"&gt;3.1 继承 Step 0：保留七项核心骨架&lt;/h4&gt;
+&lt;p&gt;下面原样继承 &lt;a href="https://dextermayhewjd.github.io/projects/slime/step-000/"&gt;Step 0 的核心骨架&lt;/a&gt;，用于定位本步。&lt;strong&gt;当前只展开第 4 项，其余各项保留整体位置。&lt;/strong&gt;&lt;/p&gt;</description></item><item><title>002 · CLI 结束后，收集运行统计与代码补丁</title><link>https://dextermayhewjd.github.io/projects/slime/step-002/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-002/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体目标&lt;/strong&gt;：理解 Coding Agent / Coding RL 的运行流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：CLI 结束后，怎样从执行沙箱中取得运行统计与代码补丁，并把两份结果交回主流程？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读范围&lt;/strong&gt;：以 Claude Code 为场景，按 &lt;code&gt;collect_metrics → git_diff&lt;/code&gt; 阅读，到两份结果交回 &lt;code&gt;_generate&lt;/code&gt; 为止；输入来源不清楚时再回查。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体位置&lt;/strong&gt;：CLI 已结束，执行沙箱仍处于使用期；主流程在这里收集结果，随后进入独立评测。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步指挥官&lt;/strong&gt;：&lt;code&gt;examples/coding_agent_rl/generate.py&lt;/code&gt; 中的 &lt;code&gt;_generate&lt;/code&gt;，重点看 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/examples/coding_agent_rl/generate.py#L296-L298"&gt;296–298 行&lt;/a&gt;对 &lt;code&gt;harness.collect_metrics&lt;/code&gt; 和 &lt;code&gt;swe.git_diff&lt;/code&gt; 的调用。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;选择理由&lt;/strong&gt;：它依次组织两项读取，接住 &lt;code&gt;agent_metrics&lt;/code&gt; 与 &lt;code&gt;diff_text&lt;/code&gt;，再将结果交给后续处理。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-给出真正干活的核心骨架"&gt;3. 给出真正干活的核心骨架&lt;/h3&gt;
+&lt;h4 id="31-继承整体骨架标出本步位置"&gt;3.1 继承整体骨架，标出本步位置&lt;/h4&gt;
+&lt;p&gt;以下继承 &lt;a href="https://dextermayhewjd.github.io/projects/slime/step-000/"&gt;Step 0 的整体骨架&lt;/a&gt;，是 &lt;code&gt;evaluation=False&lt;/code&gt; 正常路径的教学裁剪。参数通常省略；&lt;code&gt;baseline&lt;/code&gt; 与本步输入交接直接相关，因此保留。配置、入口检查、trace、异常与失败包装暂时折叠，源码中仍存在。&lt;/p&gt;</description></item><item><title>003 · 从代码补丁到评测奖励</title><link>https://dextermayhewjd.github.io/projects/slime/step-003/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-003/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体目标&lt;/strong&gt;：理解 Coding Agent / Coding RL 的运行流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：Step 002 得到的代码补丁，怎样在独立环境中接受评测，并返回奖励 &lt;code&gt;reward&lt;/code&gt; 和补丁应用状态 &lt;code&gt;applied_cleanly&lt;/code&gt;？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读范围&lt;/strong&gt;：选用 &lt;code&gt;scaleswe → eval_cmd&lt;/code&gt; 场景，读清环境准备、补丁应用、命令评分和结果返回，到评测结果交回 &lt;code&gt;_generate&lt;/code&gt; 为止。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体位置&lt;/strong&gt;：主流程取得 &lt;code&gt;diff_text&lt;/code&gt; 并离开执行沙箱后，由 &lt;code&gt;_generate&lt;/code&gt; 调用 &lt;code&gt;swe.run_evaluation&lt;/code&gt;，进入独立评测。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步指挥官&lt;/strong&gt;：&lt;code&gt;examples/coding_agent_rl/swe.py&lt;/code&gt; 中的 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/examples/coding_agent_rl/swe.py#L304-L340"&gt;_grade_scaleswe（304–340 行）&lt;/a&gt;；从 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/examples/coding_agent_rl/swe.py#L290-L298"&gt;run_evaluation（290–298 行）&lt;/a&gt;的协议分派进入。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;选择理由&lt;/strong&gt;：它串联评测环境、补丁应用、评分命令和结果封装，可以围绕它看清奖励怎样产生、结果怎样返回。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-给出真正干活的核心骨架"&gt;3. 给出真正干活的核心骨架&lt;/h3&gt;
+&lt;h4 id="31-继承整体骨架定位第-6-项"&gt;3.1 继承整体骨架，定位第 6 项&lt;/h4&gt;
+&lt;p&gt;沿用 Step 0 的 &lt;code&gt;evaluation=False&lt;/code&gt; 正常路径。下面是教学裁剪，参数通常用 &lt;code&gt;...&lt;/code&gt;，保留与补丁来路相关的 &lt;code&gt;baseline&lt;/code&gt;；配置、前置检查、追踪、日志及外层异常清理暂时折叠。&lt;/p&gt;</description></item><item><title>004 · 从会话轨迹到 Sample 列表</title><link>https://dextermayhewjd.github.io/projects/slime/step-004/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-004/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体目标&lt;/strong&gt;：理解 Coding Agent / Coding RL 的运行流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：已有会话轨迹怎样结合评测得到的 &lt;code&gt;reward&lt;/code&gt; 和基础样本 &lt;code&gt;base_sample&lt;/code&gt;，导出交回主流程的 &lt;code&gt;Sample&lt;/code&gt; 列表？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读范围&lt;/strong&gt;：沿 &lt;code&gt;evaluation=False&lt;/code&gt; 路径，从 &lt;code&gt;finish_session&lt;/code&gt; 进入，读清会话收尾、轨迹导出和文本补全，到样本列表返回为止。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体位置&lt;/strong&gt;：Step 003 返回评测结果后，&lt;code&gt;_generate&lt;/code&gt; 进入样本导出阶段，将已有轨迹、奖励和基础样本接起来。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步指挥官&lt;/strong&gt;：&lt;a href="#card-baseadapter-finish_session"&gt;BaseAdapter.finish_session&lt;/a&gt;，新版源码位于 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/adapters/common.py#L314-L345"&gt;slime/agent/adapters/common.py:314–345&lt;/a&gt;；调用位置为 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/examples/coding_agent_rl/generate.py#L326-L336"&gt;generate.py:326–336&lt;/a&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;选择理由&lt;/strong&gt;：它先收尾会话，再委托轨迹导出，最后补齐样本文本并返回列表，串联了本步需要理解的完整交接。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-给出真正干活的核心骨架"&gt;3. 给出真正干活的核心骨架&lt;/h3&gt;
+&lt;h4 id="31-继承整体骨架定位第-7-项"&gt;3.1 继承整体骨架，定位第 7 项&lt;/h4&gt;
+&lt;p&gt;沿用 Step 0 的 &lt;code&gt;evaluation=False&lt;/code&gt; 正常路径。以下为教学裁剪：省略大部分参数、配置、检查、追踪、日志与异常包装，保留核心调用及其顺序；&lt;code&gt;baseline&lt;/code&gt; 保留以接回 Step 002 的补丁来源。&lt;/p&gt;</description></item><item><title>005 · 登记本次 Agent 执行的会话配置</title><link>https://dextermayhewjd.github.io/projects/slime/step-005/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-005/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体目标&lt;/strong&gt;：理解 Coding Agent / Coding RL 的运行流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：一次 Agent 执行开始前，会话配置怎样按 &lt;code&gt;sid&lt;/code&gt; 登记到对应的 Adapter，供模型请求与样本导出使用？&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体编排&lt;/strong&gt;：&lt;code&gt;examples/coding_agent_rl/generate.py::_generate&lt;/code&gt; 在启动执行沙箱前准备 Adapter、执行编号与会话配置；本步回到这段准备过程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;核心入口&lt;/strong&gt;：&lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/adapters/common.py#L275-L292"&gt;BaseAdapter.open_session:275–292&lt;/a&gt;，由 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/examples/coding_agent_rl/generate.py#L270-L279"&gt;_generate:270–279&lt;/a&gt; 调用。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;选择理由&lt;/strong&gt;：Step 001 已看到运行时取用配置，Step 004 已看到结束时取走配置；这里补齐同一份配置最初的创建与登记。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-给出真正干活的核心骨架"&gt;3. 给出真正干活的核心骨架&lt;/h3&gt;
+&lt;h4 id="31-继承整体骨架定位第-1-项"&gt;3.1 继承整体骨架，定位第 1 项&lt;/h4&gt;
+&lt;p&gt;沿用前几步的 &lt;code&gt;evaluation=False&lt;/code&gt; 正常路径。以下为教学裁剪：省略参数、配置、检查、追踪、日志、超时与失败包装，保留业务调用及其顺序；&lt;code&gt;baseline&lt;/code&gt; 与运行统计接回 Step 002。&lt;/p&gt;</description></item><item><title>006 · 启动执行沙箱</title><link>https://dextermayhewjd.github.io/projects/slime/step-006/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-006/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体目标&lt;/strong&gt;：理解 Coding Agent / Coding RL 的运行流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：已有任务镜像怎样变成可供 Agent 使用的执行沙箱 &lt;code&gt;sb&lt;/code&gt;，并在使用结束后回收？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读范围&lt;/strong&gt;：沿 &lt;code&gt;boot_agent_sandbox&lt;/code&gt; 一次正常启动的路径，读清对象创建、环境就绪、CLI 准备、交付与退出；具体后端和失败机制按需展开。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体位置&lt;/strong&gt;：&lt;code&gt;_generate&lt;/code&gt; 已登记本次会话，现在准备执行环境；取得 &lt;code&gt;sb&lt;/code&gt; 后，调用方才能准备工作区并运行 Agent。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步指挥官&lt;/strong&gt;：&lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/examples/coding_agent_rl/generate.py#L110-L164"&gt;boot_agent_sandbox:111–164&lt;/a&gt;，入口是 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/examples/coding_agent_rl/generate.py#L283-L298"&gt;_generate:283&lt;/a&gt; 的 &lt;code&gt;async with&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;选择理由&lt;/strong&gt;：它串起取得沙箱、安装 CLI、交出对象和退出回收，能够在同一条主线中看清环境的完整使用边界。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-给出真正干活的核心骨架"&gt;3. 给出真正干活的核心骨架&lt;/h3&gt;
+&lt;h4 id="31-继承整体骨架定位第-2-项"&gt;3.1 继承整体骨架，定位第 2 项&lt;/h4&gt;
+&lt;p&gt;沿用前几步的 &lt;code&gt;evaluation=False&lt;/code&gt; 正常路径。以下为教学裁剪：省略多数参数、配置检查、追踪、日志、超时和失败包装，保留实际调用顺序与环境上下文；&lt;code&gt;baseline&lt;/code&gt; 和运行统计接回 Step 002。&lt;/p&gt;</description></item><item><title>007 · 准备任务工作区</title><link>https://dextermayhewjd.github.io/projects/slime/step-007/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-007/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体目标&lt;/strong&gt;：理解 Coding Agent / Coding RL 的运行流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：已有沙箱和 CLI 怎样接住题目配置，准备好任务工作区，并留下运行前的比较基准？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读范围&lt;/strong&gt;：沿 &lt;code&gt;scaleswe&lt;/code&gt; 正常路径，看清用户与目录准备、可选初始化、题目写入，以及初始 Git 树标识 &lt;code&gt;baseline&lt;/code&gt; 的返回。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体位置&lt;/strong&gt;：Step 006 已交出就绪的 &lt;code&gt;sb&lt;/code&gt;；本步准备工作区，随后同一个 &lt;code&gt;sb&lt;/code&gt; 交给 &lt;code&gt;harness.run&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步指挥官&lt;/strong&gt;：&lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/examples/coding_agent_rl/swe.py#L187-L209"&gt;swe.prepare_workspace:187–209&lt;/a&gt;，入口是 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/examples/coding_agent_rl/generate.py#L283-L298"&gt;_generate:285&lt;/a&gt;。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;选择理由&lt;/strong&gt;：它组织工作区的几项准备，改变沙箱内状态，并把初始快照标识交回调用方，能接清“准备完成后交出什么”。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-给出真正干活的核心骨架"&gt;3. 给出真正干活的核心骨架&lt;/h3&gt;
+&lt;h4 id="31-继承整体骨架定位第-3-项"&gt;3.1 继承整体骨架，定位第 3 项&lt;/h4&gt;
+&lt;p&gt;沿用 &lt;code&gt;evaluation=False&lt;/code&gt; 正常路径。以下为教学裁剪：省略多数参数、配置检查、追踪、日志、超时与失败包装，保留实际顺序及沙箱的使用边界。&lt;/p&gt;</description></item><item><title>008 · Harness 启动 CLI 与等待返回</title><link>https://dextermayhewjd.github.io/projects/slime/step-008/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-008/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体目标&lt;/strong&gt;：理解 Coding Agent / Coding RL 的运行流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：已就绪的沙箱与任务参数怎样变成一次 CLI 运行，执行结果怎样返回调用方？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读范围&lt;/strong&gt;：沿 Claude Code 的正常路径，接清运行上下文、CLI 配置、启动命令与环境变量、执行和等待；HTTP 接收留在 Step 009。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体位置&lt;/strong&gt;：Step 007 已准备好工作区和题目；现在从 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/examples/coding_agent_rl/generate.py#L283-L298"&gt;_generate:287&lt;/a&gt; 的 &lt;code&gt;await harness.run(...)&lt;/code&gt; 进入运行阶段。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步指挥官&lt;/strong&gt;：&lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/harness/common.py#L81-L104"&gt;BaseHarness.run:81–104&lt;/a&gt;。本轮采用的 &lt;code&gt;ClaudeCodeHarness&lt;/code&gt; 继承这个方法，具体配置与启动由自身实现。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;选择理由&lt;/strong&gt;：它串联用户准备、上下文、配置和启动等待，能够从同一个入口跟住参数传递及返回结果。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-给出真正干活的核心骨架"&gt;3. 给出真正干活的核心骨架&lt;/h3&gt;
+&lt;h4 id="31-继承整体骨架定位第-4-项"&gt;3.1 继承整体骨架，定位第 4 项&lt;/h4&gt;
+&lt;p&gt;沿用 &lt;code&gt;evaluation=False&lt;/code&gt; 的正常路径。以下为教学裁剪：省略多数参数、检查、日志、追踪、超时和失败包装，保留真实顺序及沙箱使用边界。&lt;/p&gt;</description></item><item><title>009 · 沙箱中的 CLI 怎样经 Adapter 请求 SGLang</title><link>https://dextermayhewjd.github.io/projects/slime/step-009/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-009/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体目标&lt;/strong&gt;：理解 Coding Agent / Coding RL 的运行流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：CLI 怎样经 Adapter 请求 SGLang，并收到模型回复？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读范围&lt;/strong&gt;：沿 Claude Code / Anthropic 的正常路径，接清地址交付、请求接入、模型往返。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体位置&lt;/strong&gt;：本步发生在 &lt;code&gt;_generate&lt;/code&gt; 等待 &lt;code&gt;harness.run(...)&lt;/code&gt; 的期间。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;请求处理入口&lt;/strong&gt;：&lt;a href="https://dextermayhewjd.github.io/projects/slime/step-001/#card-baseadapter-_run_turn"&gt;BaseAdapter._run_turn&lt;/a&gt; 组织一次请求的输入、生成与回复。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;必要回查&lt;/strong&gt;：&lt;code&gt;_AdapterService.endpoint&lt;/code&gt; 负责取得 Adapter 与服务地址；从它的构造和启动调用，找回请求入口的来路。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-给出真正干活的核心骨架"&gt;3. 给出真正干活的核心骨架&lt;/h3&gt;
+&lt;h4 id="31-整体骨架本步发生在哪里"&gt;3.1 整体骨架：本步发生在哪里&lt;/h4&gt;
+&lt;p&gt;以下为 &lt;code&gt;evaluation=False&lt;/code&gt; 正常路径的教学裁剪，省略多数参数、检查、日志、追踪及异常包装。&lt;/p&gt;</description></item><item><title>010 · 生成接入与奖励归属</title><link>https://dextermayhewjd.github.io/projects/slime/step-010/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-010/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;整体目标&lt;/strong&gt;：理解自定义 Agent 怎样接入 Slime 的生成与评分流程。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：框架怎样通过共享 &lt;code&gt;state&lt;/code&gt; 控制一次生成，接住结果，并决定后续评分？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;阅读范围&lt;/strong&gt;：先跟一个新 &lt;code&gt;Sample&lt;/code&gt;，沿 Coding Agent 返回样本列表的路径读通，保留生成准入、中止检查、名额释放和评分责任的边界。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;本步入口&lt;/strong&gt;：&lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/rollout/sglang_rollout.py#L289-L380"&gt;sglang_rollout.py::generate_and_rm&lt;/a&gt;，组织受控生成、资源释放、样本后处理与评分。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;调用者&lt;/strong&gt;：&lt;code&gt;generate_and_rm_group:425&lt;/code&gt; 为每个待生成 Sample 创建本函数的任务；本步只定位这一交接。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;已读下游&lt;/strong&gt;：&lt;code&gt;examples/coding_agent_rl/generate.py::generate → _generate&lt;/code&gt;，负责一次 Coding Agent 任务；此次从框架调用侧接回它。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-给出真正干活的核心骨架"&gt;3. 给出真正干活的核心骨架&lt;/h3&gt;
+&lt;h4 id="31-整体位置回到-coding-agent-的调用方"&gt;3.1 整体位置：回到 Coding Agent 的调用方&lt;/h4&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;generate_and_rm_group
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; └─ 创建任务：generate_and_rm(...) ← 本步指挥官
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; └─ 选中并等待：Coding Agent generate(...)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; └─ _generate(...) ← 前一主题的单题主线
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;进入&lt;/strong&gt;：&lt;code&gt;generate_and_rm_group&lt;/code&gt; 将一份待生成的 &lt;code&gt;Sample&lt;/code&gt; 交给本函数。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;返回&lt;/strong&gt;：Coding Agent 交回样本列表，本函数先释放生成名额，再完成后处理与奖励检查，把结果交回 &lt;code&gt;generate_and_rm_group&lt;/code&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h4 id="32-核心骨架共享状态--受控生成--结果处理--评分交付"&gt;3.2 核心骨架：共享状态 → 受控生成 → 结果处理 → 评分交付&lt;/h4&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-python" data-lang="python"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#75715e"&gt;# 1. 共享状态与输入上下文&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;state &lt;span style="color:#f92672"&gt;=&lt;/span&gt; GenerateState(args)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;queue_input &lt;span style="color:#f92672"&gt;=&lt;/span&gt; copy&lt;span style="color:#f92672"&gt;.&lt;/span&gt;copy(sample) &lt;span style="color:#75715e"&gt;# 316：生成前，浅拷贝输入，供后面继承上下文&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#66d9ef"&gt;if&lt;/span&gt; hasattr(sample, &lt;span style="color:#e6db74"&gt;&amp;#34;_queue_lease&amp;#34;&lt;/span&gt;) &lt;span style="color:#f92672"&gt;or&lt;/span&gt; hasattr(sample, &lt;span style="color:#e6db74"&gt;&amp;#34;_queue_receipt&amp;#34;&lt;/span&gt;):
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; queue_input&lt;span style="color:#f92672"&gt;.&lt;/span&gt;queue_generation_requests &lt;span style="color:#f92672"&gt;=&lt;/span&gt; &lt;span style="color:#f92672"&gt;...&lt;/span&gt; &lt;span style="color:#75715e"&gt;# 318–325：旧记录 + 本次生成请求&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#75715e"&gt;# 2. 受控生成：获取名额、分批放行、检查中止&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#66d9ef"&gt;await&lt;/span&gt; state&lt;span style="color:#f92672"&gt;.&lt;/span&gt;semaphore&lt;span style="color:#f92672"&gt;.&lt;/span&gt;acquire()
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#66d9ef"&gt;try&lt;/span&gt;:
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#66d9ef"&gt;await&lt;/span&gt; state&lt;span style="color:#f92672"&gt;.&lt;/span&gt;generation_pacer&lt;span style="color:#f92672"&gt;.&lt;/span&gt;wait()
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#66d9ef"&gt;if&lt;/span&gt; state&lt;span style="color:#f92672"&gt;.&lt;/span&gt;aborted:
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; sample&lt;span style="color:#f92672"&gt;.&lt;/span&gt;status &lt;span style="color:#f92672"&gt;=&lt;/span&gt; Sample&lt;span style="color:#f92672"&gt;.&lt;/span&gt;Status&lt;span style="color:#f92672"&gt;.&lt;/span&gt;ABORTED
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#66d9ef"&gt;return&lt;/span&gt; sample
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#66d9ef"&gt;with&lt;/span&gt; state&lt;span style="color:#f92672"&gt;.&lt;/span&gt;dp_rank_context() &lt;span style="color:#66d9ef"&gt;as&lt;/span&gt; _:
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; generate_func &lt;span style="color:#f92672"&gt;=&lt;/span&gt; load_function(&lt;span style="color:#f92672"&gt;...&lt;/span&gt;) &lt;span style="color:#75715e"&gt;# 本例用自定义生成器；无自定义时用 generate&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#66d9ef"&gt;if&lt;/span&gt; &lt;span style="color:#f92672"&gt;...&lt;/span&gt;: &lt;span style="color:#75715e"&gt;# 自定义生成器的签名包含 evaluation&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; generate_call &lt;span style="color:#f92672"&gt;=&lt;/span&gt; generate_func(&lt;span style="color:#f92672"&gt;...&lt;/span&gt;, evaluation&lt;span style="color:#f92672"&gt;=&lt;/span&gt;evaluation)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#66d9ef"&gt;else&lt;/span&gt;:
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; generate_call &lt;span style="color:#f92672"&gt;=&lt;/span&gt; generate_func(&lt;span style="color:#f92672"&gt;...&lt;/span&gt;)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#66d9ef"&gt;if&lt;/span&gt; getattr(generate_func, &lt;span style="color:#e6db74"&gt;&amp;#34;abort_mode&amp;#34;&lt;/span&gt;, &lt;span style="color:#66d9ef"&gt;None&lt;/span&gt;) &lt;span style="color:#f92672"&gt;==&lt;/span&gt; &lt;span style="color:#e6db74"&gt;&amp;#34;request&amp;#34;&lt;/span&gt;:
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; sample &lt;span style="color:#f92672"&gt;=&lt;/span&gt; &lt;span style="color:#66d9ef"&gt;await&lt;/span&gt; _run_request_abortable_generate(state, sample, generate_call)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#66d9ef"&gt;else&lt;/span&gt;:
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; sample &lt;span style="color:#f92672"&gt;=&lt;/span&gt; &lt;span style="color:#66d9ef"&gt;await&lt;/span&gt; _run_server_abort_generate(state, generate_call)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#66d9ef"&gt;finally&lt;/span&gt;:
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; state&lt;span style="color:#f92672"&gt;.&lt;/span&gt;semaphore&lt;span style="color:#f92672"&gt;.&lt;/span&gt;release()
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#75715e"&gt;# 3. 结果处理：保持任务归属，运行样本后处理&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;sample &lt;span style="color:#f92672"&gt;=&lt;/span&gt; inherit_queue_context(queue_input, sample)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;sample &lt;span style="color:#f92672"&gt;=&lt;/span&gt; &lt;span style="color:#66d9ef"&gt;await&lt;/span&gt; apply_rollout_sample_hooks(&lt;span style="color:#f92672"&gt;...&lt;/span&gt;, sample)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;sample &lt;span style="color:#f92672"&gt;=&lt;/span&gt; inherit_queue_context(queue_input, sample)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#75715e"&gt;# 4. 评分与交付：只给缺失奖励的结果补分&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#66d9ef"&gt;if&lt;/span&gt; args&lt;span style="color:#f92672"&gt;.&lt;/span&gt;group_rm: &lt;span style="color:#75715e"&gt;# 当前：是否把评分留到调用者收齐整组后&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#66d9ef"&gt;return&lt;/span&gt; sample
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;samples &lt;span style="color:#f92672"&gt;=&lt;/span&gt; sample &lt;span style="color:#75715e"&gt;# 当前阅读路径：生成器返回列表&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#66d9ef"&gt;if&lt;/span&gt; any(sample&lt;span style="color:#f92672"&gt;.&lt;/span&gt;status &lt;span style="color:#f92672"&gt;==&lt;/span&gt; Sample&lt;span style="color:#f92672"&gt;.&lt;/span&gt;Status&lt;span style="color:#f92672"&gt;.&lt;/span&gt;ABORTED &lt;span style="color:#66d9ef"&gt;for&lt;/span&gt; sample &lt;span style="color:#f92672"&gt;in&lt;/span&gt; samples):
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#66d9ef"&gt;return&lt;/span&gt; samples
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;samples_need_reward &lt;span style="color:#f92672"&gt;=&lt;/span&gt; [sample &lt;span style="color:#66d9ef"&gt;for&lt;/span&gt; sample &lt;span style="color:#f92672"&gt;in&lt;/span&gt; samples &lt;span style="color:#66d9ef"&gt;if&lt;/span&gt; sample&lt;span style="color:#f92672"&gt;.&lt;/span&gt;reward &lt;span style="color:#f92672"&gt;is&lt;/span&gt; &lt;span style="color:#66d9ef"&gt;None&lt;/span&gt;]
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;rewards &lt;span style="color:#f92672"&gt;=&lt;/span&gt; &lt;span style="color:#66d9ef"&gt;await&lt;/span&gt; batched_async_rm(&lt;span style="color:#f92672"&gt;...&lt;/span&gt;, samples_need_reward) &lt;span style="color:#75715e"&gt;# 当前：进入批量评分分派&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#66d9ef"&gt;for&lt;/span&gt; sample, reward &lt;span style="color:#f92672"&gt;in&lt;/span&gt; zip(samples_need_reward, rewards, strict&lt;span style="color:#f92672"&gt;=&lt;/span&gt;&lt;span style="color:#66d9ef"&gt;False&lt;/span&gt;):
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; sample&lt;span style="color:#f92672"&gt;.&lt;/span&gt;reward &lt;span style="color:#f92672"&gt;=&lt;/span&gt; reward
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#66d9ef"&gt;return&lt;/span&gt; samples
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;共享控制&lt;/strong&gt;：&lt;code&gt;state&lt;/code&gt; 通常复用进程内缓存的同一对象；&lt;code&gt;semaphore&lt;/code&gt; 管生成名额，&lt;code&gt;generation_pacer&lt;/code&gt; 分批放行，&lt;code&gt;aborted&lt;/code&gt; 决定此时是否继续生成。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;资源边界&lt;/strong&gt;：名额覆盖启动等待和生成，由 &lt;code&gt;finally&lt;/code&gt; 归还；hook 与评分在释放之后执行。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;数据交接&lt;/strong&gt;：第一部分先保存 &lt;code&gt;queue_input&lt;/code&gt;，第二部分的 &lt;code&gt;sample = await ...&lt;/code&gt; 接住生成结果，第三部分再从同一个 &lt;code&gt;queue_input&lt;/code&gt; 向结果继承上下文；后续按配置、状态与缺失奖励决定交付方式。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h4 id="第一部分补读queue_input-何时创建后面交给谁"&gt;第一部分补读：queue_input 何时创建，后面交给谁&lt;/h4&gt;
+&lt;p&gt;创建位置是 &lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/rollout/sglang_rollout.py#L316-L325"&gt;generate_and_rm:316–325&lt;/a&gt;：&lt;strong&gt;已取得 state，还没有申请 semaphore 名额，更没有调用生成器&lt;/strong&gt;。&lt;/p&gt;</description></item><item><title>011 · 一组生成任务怎样组织和交付</title><link>https://dextermayhewjd.github.io/projects/slime/step-011/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-011/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;本步问题&lt;/strong&gt;：一个 group 怎样拆成多个生成任务，怎样收齐结果并保持原来的对应关系？&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;选定路径&lt;/strong&gt;：新输入 group、Coding Agent、evaluation=False、group_rm=False；先走正常路径，再按问题补失败与重试。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="2-指挥官函数"&gt;2. 指挥官函数&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;入口：&lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/rollout/sglang_rollout.py#L388-L439"&gt;generate_and_rm_group:388–439&lt;/a&gt;。&lt;/li&gt;
+&lt;li&gt;调用者：&lt;a href="https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/rollout/fully_async_rollout.py#L214-L223"&gt;AsyncRolloutWorker._loop:214–223&lt;/a&gt;；本步只定位，不展开持续调度。&lt;/li&gt;
+&lt;li&gt;已读下游：&lt;a href="#card-generate_and_rm"&gt;generate_and_rm&lt;/a&gt;，负责单次生成控制、后处理和奖励归属。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="3-核心骨架与统一阅读导航"&gt;3. 核心骨架与统一阅读导航&lt;/h3&gt;
+&lt;h4 id="31-整体位置"&gt;3.1 整体位置&lt;/h4&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;AsyncRolloutWorker._loop（以后展开）
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; → generate_and_rm_group（本步：一组任务）
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; → 多个 generate_and_rm（前一步：各自生成与评分）
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ← 收回一组结果
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; → 完成回调与结果队列（以后展开）
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h4 id="32-完整核心骨架在同一流程中划分四段"&gt;3.2 完整核心骨架：在同一流程中划分四段&lt;/h4&gt;
+&lt;p&gt;从调用者提供的 group 开始，到返回这一组结果结束；①—④直接标在同一个函数体内。group 和 sampling_params 进入本函数时已经存在，本函数不负责从一个提示复制出多个输入。&lt;/p&gt;</description></item><item><title>012 · 多组生成任务怎样持续运行</title><link>https://dextermayhewjd.github.io/projects/slime/step-012/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-012/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;本步选择本地 AsyncRolloutWorker 分支。&lt;/strong&gt; _get_worker 在数据源没有 reader_config 时选择它；存在 reader_config 时选择 DistributedRollout。当前 Coding Agent 示例脚本默认 ROLLOUT_DATA_TRANSPORT=straw，默认走后一支；这里是已确认的本地调度实现阅读，不冒充该脚本默认运行轨迹。 分布式分支使用 Ray actor 及 actor 内部的 asyncio 生成池，见本步边界核对。&lt;/p&gt;</description></item><item><title>013 · 完成结果的入队与领取</title><link>https://dextermayhewjd.github.io/projects/slime/step-013/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-013/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;p&gt;接上 Step 012 的 Task 注册点，弄清三个时刻：&lt;strong&gt;准备并注册回调 → 任务结束后回调入队 → 消费方调用方法取组&lt;/strong&gt;。本步先追踪一组正常完成的结果，保留组编号与结果的对应关系。&lt;/p&gt;</description></item><item><title>014 · Trace 的工具总览与使用路线</title><link>https://dextermayhewjd.github.io/projects/slime/step-014/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-014/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;先知道官方提供哪些用法、它们怎样配合，再进入对应短期记录看代码与数据变化。&lt;/strong&gt; 本页保留整体位置、接口分类、核心骨架、阅读入口与停止位置；每个工具的调用示例、输入输出和具体行为统一放在 02。&lt;/p&gt;</description></item><item><title>015 · 自定义 generate 的接口约定与接入验证</title><link>https://dextermayhewjd.github.io/projects/slime/step-015/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-015/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;Goal：如果换成自己写的 Agent 生成函数，能说明框架怎样调用它、它应交回什么，以及怎样用一个最小测试检查接入是否正确。&lt;/strong&gt;&lt;/p&gt;</description></item><item><title>016 · Sample 怎样成为训练数据</title><link>https://dextermayhewjd.github.io/projects/slime/step-016/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-016/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;跟着同一份生成结果，说明 Sample 的字段怎样进入 &lt;code&gt;train_data&lt;/code&gt;，以及奖励和 mask 为什么还需要处理。&lt;/strong&gt; 前一步讨论“生成函数应该交回什么”，这一步接着看这些数据的使用方。&lt;/p&gt;</description></item><item><title>017 · 生成数据怎样进入训练并更新生成侧权重</title><link>https://dextermayhewjd.github.io/projects/slime/step-017/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/slime/step-017/</guid><description>&lt;h2 id="阅读范围scope"&gt;阅读范围（Scope）&lt;/h2&gt;
+&lt;div data-step-map aria-label="一轮训练的调用路线"&gt;
+&lt;p&gt;&lt;strong&gt;一轮 rollout&lt;/strong&gt; · train.py&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;交付数据与训练&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="#card-train-generate"&gt;1b · 接收本轮训练数据引用&lt;/a&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://dextermayhewjd.github.io/projects/slime/step-016/#card-rolloutmanager-_generate"&gt;进入 manager · 数据从哪里来&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="#card-batchbuilder-split_by_dp"&gt;5c · 各 DP rank 得到什么&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="#card-train-consume"&gt;1c · 交付同一批引用并等待训练&lt;/a&gt;&lt;ul&gt;&lt;li&gt;&lt;a href="#card-raytraingroup-async_train"&gt;进入 async_train · 区分任务引用和数据引用&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;登记完成&lt;/strong&gt;&lt;ul&gt;&lt;li&gt;&lt;a href="#card-train-completed"&gt;71 行 · 通知本批已消费&lt;/a&gt;&lt;ul&gt;&lt;li&gt;&lt;a href="#card-rolloutmanager-training_completed"&gt;进入 manager · 完成登记&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;发布权重&lt;/strong&gt;&lt;ul&gt;&lt;li&gt;&lt;a href="#card-train-publish"&gt;1d · 暂停、同步、按需恢复&lt;/a&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="#card-rolloutmanager-pause_rollout_admission"&gt;暂停接纳新任务&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="#card-raytraingroup-update_weights"&gt;向生成侧发布新权重&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="#card-rolloutmanager-resume_rollout_admission"&gt;按原状态恢复接纳&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="#card-asyncrolloutworker-_loop"&gt;回查 · 后台生成在哪里等&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;周期评估&lt;/strong&gt;&lt;ul&gt;&lt;li&gt;&lt;a href="#card-train-evaluate"&gt;98–99 行 · 检查本轮评估条件&lt;/a&gt;&lt;ul&gt;&lt;li&gt;&lt;a href="#card-rolloutmanager-eval"&gt;进入 manager · 执行评估&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;h3 id="1-阅读目标"&gt;1. 阅读目标&lt;/h3&gt;
+&lt;p&gt;从前一步的训练数据引用出发，看清“拿到引用 → 提交训练并等待 → 通知完成 → 更新生成侧权重”的一轮编排。train 父函数卡保存调用顺序与等待边界；async_train 卡记录提交与返回，training_completed 卡记录完成通知，当前 update_weights 卡接续生成侧权重更新。评估只看它放在何处。&lt;/p&gt;</description></item></channel></rss>

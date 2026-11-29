@@ -1,0 +1,5 @@
+links:
+  result: "#card-generate-return"
+  _discard_lifecycle_task: "#card-discard-lifecycle-task"
+  _call_paddock_terminate: "#card-paddock-terminate-call"
+  paddock.terminate: "#card-paddock-terminate-call"

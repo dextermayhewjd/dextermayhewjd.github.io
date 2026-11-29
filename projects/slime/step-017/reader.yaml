@@ -1,0 +1,31 @@
+overview:
+  - {label: 准备执行资源, code: main}
+  - {label: 编排本轮生成与训练, code: train, active: true}
+  - {label: 交付分片引用, code: RolloutManager.generate}
+  - {label: 提交并等待训练, code: RayTrainGroup.async_train}
+  - {label: 登记训练数据已消费, code: RolloutManager.training_completed}
+  - {label: 发布权重并按条件恢复, code: RayTrainGroup.update_weights}
+  - {label: 周期评估, code: RolloutManager.eval}
+
+tree: |
+  train 编排一轮生成、训练与权重发布  train.py:13–99
+  ├─ 启动时 RayTrainGroup.update_weights 发布初始权重，通知生成侧训练已就绪  train.py:16–25
+  └─ 逐个 rollout_id 进入循环  train.py:47
+     ├─ 生成侧的 BatchBuilder.split_by_dp 交回各副本的数据引用  rollout.py:390
+     │  └─ 外层接住引用列表 rollout_data_ref  train.py:51
+     ├─ RayTrainGroup.async_train 将同一批数据引用交给各训练 worker  train.py:67
+     │  └─ 返回训练任务的结果引用列表，外层等待这些任务完成  actor_group.py:163–166
+     ├─ RolloutManager.training_completed 把本轮编号交给数据管理侧  train.py:71
+     │  └─ 无批次时直接返回，有批次且轮次匹配时登记已消费  batch_builder.py:144–148
+     ├─ RolloutManager.pause_rollout_admission 请求暂停接纳并返回原状态  train.py:88
+     │  └─ 独立的本地 AsyncRolloutWorker._loop 观察到暂停，停止启动新任务  fully_async_rollout.py:200–228
+     ├─ RayTrainGroup.update_weights 将训练后的参数发布给生成侧，等待更新完成  train.py:89
+     ├─ 还有下一轮时，RolloutManager.resume_rollout_admission 检查 was_paused  train.py:92–93
+     │  └─ 原先未暂停才重新允许后台接纳新任务  rollout.py:156–158
+     └─ 按 args.eval_interval 判断本轮是否评估；条件成立时 RolloutManager.eval 处理评估数据与指标  train.py:98–99
+
+links:
+  rollout_id: '#card-train'
+  rollout_data_ref: '#card-train-generate'
+  was_paused: '#card-train-publish'
+  args.eval_interval: '#card-train-evaluate'

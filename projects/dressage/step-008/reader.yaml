@@ -1,0 +1,7 @@
+stageEnd: "result = multi_segment.expand_segments_to_samples"
+links:
+  blackbox_dispatch.generate: "#card-generate-take-segments"
+  trajectory_payload: "#card-generate-take-segments"
+  expand_segments_to_samples: "#card-expand-prepare-segments"
+  out.append: "#card-expand-collect-sample"
+  result: "#card-generate-receive-result"

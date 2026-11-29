@@ -1,0 +1,37 @@
+overview:
+  - label: 按组创建成员任务
+    code: generate_and_rm_group
+  - label: 控制单次生成与奖励归属
+    code: generate_and_rm
+    active: true
+  - label: 执行 Coding Agent 单题任务
+    code: generate → _generate
+  - label: 按成员原位置收回结果
+    code: asyncio.gather
+
+tree: |
+  generate_and_rm 接到一份待生成的 Sample                                  sglang_rollout.py:289–294
+  ├─ ① 取得共享的 GenerateState；保留输入上下文                            sglang_rollout.py:306–325
+  │  └─ 输入带租约或回执时，在 queue_input 追加本次请求记录                sglang_rollout.py:316–325
+  ├─ ② 获取名额，控制生成的启动与退出                                      sglang_rollout.py:329–351
+  │  ├─ await Semaphore.acquire → 取得一个生成名额                         sglang_rollout.py:329
+  │  ├─ await AsyncPacer.wait → 分批放行；已中止则标记样本并返回           sglang_rollout.py:332–335
+  │  ├─ GenerateState.dp_rank_context → 登记 rank，退出时减回计数          sglang_rollout.py:337–349
+  │  │  ├─ 按路径选择生成器，按签名决定是否传 evaluation                   sglang_rollout.py:338–344
+  │  │  ├─ 按请求中止的模式 → 登记当前任务并等待生成                       sglang_rollout.py:346–347
+  │  │  └─ 本例 await _run_server_abort_generate → 接住生成结果            sglang_rollout.py:348–349
+  │  │     └─ 活跃数加一，等待生成，退出时减一                             sglang_rollout.py:281–285
+  │  └─ finally 归还名额，包括中止和异常退出                               sglang_rollout.py:350–351
+  ├─ ③ 将原任务的上下文交给生成结果，再运行样本后处理                      sglang_rollout.py:353–355
+  │  ├─ inherit_queue_context(queue_input, sample) → 让新样本继承任务归属  sglang_rollout.py:353
+  │  ├─ await apply_rollout_sample_hooks → 无配置时保留原结果              sglang_rollout.py:354
+  │  │  └─ 有配置时逐项处理，输出可能换成新样本                            sample_hooks.py:52–64
+  │  └─ inherit_queue_context → 替换后的结果仍带原任务上下文               sglang_rollout.py:355
+  └─ ④ 启用组评分则交回上层，否则按结果形状与状态处理                      sglang_rollout.py:358–380
+     ├─ 列表含中止成员就返回；否则选出缺少 reward 的成员                   sglang_rollout.py:361–366
+     │  └─ await batched_async_rm → 将奖励写回缺分成员，返回完整列表       sglang_rollout.py:367–371
+     └─ 单个样本中止时直接返回，其他样本只在缺分时补分                     sglang_rollout.py:372–380
+
+links:
+  evaluation: "#card-single-generator"
+  reward: "#card-single-rewards"

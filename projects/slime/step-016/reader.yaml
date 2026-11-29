@@ -1,0 +1,31 @@
+overview:
+  - {label: 发起一轮生成, code: RolloutManager.generate}
+  - {label: 收集并展开组结果, code: _get_rollout_data}
+  - {label: 检查可复用的转换结果, code: BatchBuilder.begin}
+  - {label: 样本转为训练字段, code: BatchBuilder.convert, active: true}
+  - {label: 分片并交出数据引用, code: BatchBuilder.split_by_dp}
+
+tree: |
+  RolloutManager._generate 为本轮训练准备数据  rollout.py:335–390
+  ├─ 收集并展开生成结果，得到 Sample 列表  rollout.py:557–570
+  ├─ 有可复用的转换结果就提前返回，本例继续转换  rollout.py:380–385
+  ├─ BatchBuilder.convert 把同一批样本整理为训练字段  batch_builder.py:256–263
+  │  ├─ 有自定义转换时交给它，直接返回其结果  batch_builder.py:260–261
+  │  └─ 默认转换
+  │     ├─ BatchBuilder._post_process_rewards 准备原始奖励与训练奖励  batch_builder.py:263
+  │     │  └─ 取已有分数，按配置对组内独立 rollout 归一化并映回样本  batch_builder.py:211–254
+  │     ├─ train_data 按样本位置对齐 token、奖励和归属编号  batch_builder.py:268–288
+  │     ├─ 补齐或清零 loss_masks，按 rollout 汇总有效位置  batch_builder.py:292–321
+  │     └─ 有 rollout_log_probs 时一并保留，返回字段字典  batch_builder.py:335–443
+  └─ BatchBuilder.split_by_dp 接收字段字典，以对象存储交付各副本  rollout.py:390
+     ├─ build_dp_schedule 用长度、样本归属与并行配置制定分配计划  batch_builder.py:453–463
+     │  └─ 每个训练步先组成微批，再分给各 rank，交回四项索引与数量  dp_schedule.py:158–209
+     ├─ 按 partitions 为各副本取字段，附上本地微批安排，整理张量类型  batch_builder.py:498–523
+     └─ 每个副本一份包装引用，result 列表交回上层  batch_builder.py:527–530
+
+links:
+  train_data: '#card-convert-fields'
+  loss_masks: '#card-convert-masks'
+  rollout_log_probs: '#card-convert-return'
+  partitions: '#card-split-fields'
+  result: '#card-split-refs'

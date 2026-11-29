@@ -1,0 +1,20 @@
+stageEnd: "return self._job_result"
+trialEntrySummary: |
+  - **★ 从 A 树选一个 Task**　`tg.create_task(coro)` 为队列协程创建 Task。沿其中一个往下看。
+  - **队列准备 Trial**　`_run_trial` 调用 `_execute_trial_with_retries`，由后者创建 Trial 并挂接回调。
+  - **进入 B 树**　队列执行 `await trial.run()`。B 树展开这一次正常尝试。[队列调用源码](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/queue.py#L194)
+returnSummary: |
+  - **一次 Trial 完成**　`Trial.run()` 返回 `TrialResult`，经队列交给对应的 Task。
+  - **整批 Task 完成**　`Job.run()` 合并本批与已有的结果，返回 `JobResult`。
+  - **Dressage 接手**　`_run_partition` 收到 `JobResult`，随后调用 `plugin.on_job_end(result)`。
+links:
+  job.run: "#card-job-run"
+  _run_trials_with_queue: "#card-job-_run_trials_with_queue"
+  self._run_trials_with_queue: "#card-job-_run_trials_with_queue"
+  trial.run: "#card-trial-run"
+  _prepare: "#card-trial-_prepare"
+  self._prepare: "#card-trial-_prepare"
+  _run: "#card-singlesteptrial-_run"
+  self._run: "#card-singlesteptrial-_run"
+  _finalize: "#card-trial-_finalize"
+  self._finalize: "#card-trial-_finalize"

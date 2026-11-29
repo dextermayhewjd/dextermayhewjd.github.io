@@ -1,0 +1,32 @@
+overview:
+  - {label: 准备服务对象, code: _AdapterService}
+  - {label: 取得本次端点, code: state.endpoint}
+  - {label: 登记会话, code: adapter.open_session}
+  - {label: 准备执行沙箱, code: boot_agent_sandbox}
+  - {label: 准备工作区, code: swe.prepare_workspace}
+  - {label: 等待 CLI，其间可多次请求模型, code: harness.run, active: true}
+  - {label: 收集运行统计, code: harness.collect_metrics}
+  - {label: 提取补丁, code: swe.git_diff}
+  - {label: 评测补丁, code: swe.run_evaluation}
+  - {label: 导出训练样本, code: adapter.finish_session}
+tree: |
+  一次模型请求从沙箱中的 CLI 发出，经 Adapter 请求模型，回复沿原请求返回
+  ├─ ① 启动 CLI 之前：_AdapterService 管理服务对象、监听地址 adapter_url 与句柄    generate.py:167–222
+  │  └─ _AdapterService.__init__（首次使用），准备默认端点及所需配置    generate.py:168–182
+  │     ├─ 首次构造 Anthropic 协议应用时，AnthropicAdapter._register_routes 登记消息与计数路径    adapters/anthropic.py:48–50
+  │     └─ run_app_in_thread 运行同一个应用；监听就绪后交回实际端口    aiohttp_threaded.py:46–98
+  │        → 后台线程继续接收请求，后续任务可复用端点
+  ├─ ② ClaudeCodeHarness.launch_and_wait 把访问地址写入 CLI 的环境    harness/claude_code.py:86–109
+  │  → CLI 使用 ANTHROPIC_BASE_URL 发起消息请求，Harness 等待整项任务
+  └─ ③ 消息请求到达：应用匹配 POST 方法与消息路径，将请求交给登记的处理器
+     └─ BaseAdapter._run_turn 接住本次 HTTP 请求    adapters/common.py:387–475
+        ├─ 读取正文，取得会话配置，将消息与工具编码为模型输入 prompt_ids    adapters/common.py:394–423
+        ├─ 向模型服务发起独立请求，接住生成结果并准备协议回复    adapters/common.py:423–442
+        └─ 按普通或流式协议组织 response，记录轨迹后交回此次响应    adapters/common.py:442–475
+           → CLI 继续执行，期间还可以再次请求模型
+links:
+  ANTHROPIC_BASE_URL: '#card-cli-address'
+  response: '#card-http-reply'
+  adapter_url: '#card-service-endpoint'
+  POST: '#card-http-dispatch'
+  prompt_ids: '#card-http-generate'

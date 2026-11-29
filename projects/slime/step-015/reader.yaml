@@ -1,0 +1,29 @@
+overview:
+  - {label: 调度任务组, code: AsyncRolloutWorker._loop}
+  - {label: 为组内样本建任务, code: generate_and_rm_group}
+  - {label: 调用自定义生成实现, code: generate_and_rm, active: true}
+  - {label: 汇总组结果, code: asyncio.gather}
+  - {label: 交给完成队列, code: output_queue.put}
+
+tree: |
+  自定义生成的调用与验证
+  ├─ 运行时 · generate_and_rm 接住一个尚未完成的 Sample  sglang_rollout.py:289–306
+  │  ├─ 样本指定的路径优先于全局配置，两者都为空时用默认生成实现  sglang_rollout.py:338–339
+  │  ├─ 自定义签名声明 evaluation 时加传该关键字，其他情况传三个位置参数  sglang_rollout.py:341–344
+  │  ├─ 按中止模式选择等待方式  sglang_rollout.py:346–349
+  │  │  ├─ 请求级中止模式单独等待这次请求  sglang_rollout.py:346–347
+  │  │  └─ 本例由 _run_server_abort_generate 等待 Coding Agent 的 generate  sglang_rollout.py:348–349
+  │  │     └─ 正常训练路径将会话轨迹与奖励导出为 samples，交回调用方  generate.py:326–367
+  │  ├─ 归还名额，传递样本上下文，执行已配置的后处理  sglang_rollout.py:350–355
+  │  └─ 组级评分时直接交回，其他配置下先看 status，再对缺失的 reward 补分  sglang_rollout.py:357–380
+  └─ 独立验证 · test_custom_generate_function_path_supports_user_override  test_plugin_generate_contracts.py:148–162
+     ├─ 读取插件路径，核对前三个形参的名称和顺序  test_plugin_generate_contracts.py:149–153
+     ├─ generate_and_rm 运行测试生成实现，接收单个样本  test_plugin_generate_contracts.py:154–161
+     └─ 检查 result 的类型与基本字段  test_plugin_generate_contracts.py:93–98
+
+links:
+  evaluation: '#card-contract-call'
+  samples: '#card-contract-return'
+  status: '#card-contract-rewards'
+  reward: '#card-contract-rewards'
+  result: '#card-contract-assertions'
