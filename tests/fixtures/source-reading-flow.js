@@ -17,7 +17,7 @@ async function verifySourceReadingFlow() {
   const controls = picker.previousElementSibling;
   check(controls.matches('.reading-pane-controls'), 'Missing pane controls beside the step picker');
   const pathLinks = controls.previousElementSibling.querySelectorAll('a');
-  check(pathLinks.length === 2 && pathLinks[0].textContent.trim() === '源码阅读' &&
+  check(pathLinks.length === 2 && pathLinks[0].textContent.trim() === '项目' && pathLinks[0].pathname === '/projects/' &&
     pathLinks[1].pathname === new URL('../', location.href).pathname, 'Missing reading directory beside the step picker');
   check(trigger.textContent.trim() === location.pathname.match(/step-(\d+)\/$/)[1], 'Wrong step number');
   check(picker.nextElementSibling?.matches('.post-title') && picker.nextElementSibling.textContent.trimStart().startsWith('·'), 'Number must appear once before the title');

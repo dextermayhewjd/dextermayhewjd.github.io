@@ -16,6 +16,20 @@ test -f "$output_dir/projects/learn-claude-code/s17/index.html"
 test -f "$output_dir/courses/mit-1806/index.html"
 test -f "$output_dir/courses/mit-1806/01-systems/index.html"
 
+# Repo-reading projects reuse each Step README with the shared project sidebar.
+for project in picotron kubernetes harbor; do
+  project_dir="$output_dir/projects/$project"
+  for source in "00-repo-reading/repositories/$project"/topics/*/steps/*/README.md; do
+    step_dir="$(basename "$(dirname "$source")")"
+    step_path="/projects/$project/${step_dir:0:8}/"
+    page="$output_dir${step_path}index.html"
+    grep -Fq "$step_path" "$project_dir/index.html"
+    grep -Fq 'project-nav__link--active' "$page"
+    grep -Fq 'project-nav__mobile' "$page"
+    grep -Fq 'project-nav__desktop' "$page"
+  done
+done
+
 course_page="$output_dir/courses/mit-1806/01-systems/index.html"
 grep -q 'project-nav' "$course_page"
 grep -q 'class="project-nav__link project-nav__link--active"' "$course_page"

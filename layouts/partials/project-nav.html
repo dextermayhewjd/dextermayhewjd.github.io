@@ -8,8 +8,8 @@
   {{- end -}}
 {{- end -}}
 {{- if and $section (in (slice "courses" "projects") $section.Section) -}}
-<aside class="project-nav" data-project-nav="{{ $section.RelPermalink }}" aria-label="{{ $section.Title }} 导航">
-  <div class="project-nav__heading">{{ $section.Title }}</div>
+<aside class="project-nav" data-project-nav="{{ $section.RelPermalink }}" aria-label="{{ $section.LinkTitle }} 导航">
+  <div class="project-nav__heading">{{ $section.LinkTitle }}</div>
   <details class="project-nav__mobile">
     <summary>展开本方向导航</summary>
     <div class="project-nav__mobile-content">

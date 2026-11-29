@@ -46,7 +46,7 @@ class SlimeStepReaderTests(unittest.TestCase):
             self.addCleanup(server.shutdown)
             for number in range(5, 18):
                 with self.subTest(step=number):
-                    route = f"/projects/source-reading/slime/step-{number:03}/"
+                    route = f"/projects/slime/step-{number:03}/"
                     page = dest / route.strip("/") / "index.html"
                     page.write_text(page.read_text().replace("</body>", f"<script>{script}</script>{probe}</body>"))
                     result = subprocess.run([

@@ -8,7 +8,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PREVIEW = ROOT / "content/projects/source-reading"
+PREVIEW = ROOT / "content/projects"
 
 
 class SourceReadingPreviewTests(unittest.TestCase):
@@ -66,7 +66,7 @@ class SourceReadingPreviewTests(unittest.TestCase):
         scope = source.read_text()
         with tempfile.TemporaryDirectory() as directory:
             subprocess.run([hugo, "-D", "--quiet", "--destination", directory], cwd=ROOT, check=True)
-            page = (Path(directory) / "projects/source-reading/dressage/step-011/index.html").read_text()
+            page = (Path(directory) / "projects/dressage/step-011/index.html").read_text()
 
         outline = re.search(r'<ol class="scope-code scope-columns">(.*?)</ol>', page, re.S)[1]
         active, = re.findall(r'<li aria-current="step">(.*?)</li>', outline, re.S)
@@ -158,7 +158,7 @@ class SourceReadingPreviewTests(unittest.TestCase):
             self.skipTest("Hugo required to render the step picker")
         with tempfile.TemporaryDirectory() as directory:
             subprocess.run([hugo, "-D", "--quiet", "--destination", directory], cwd=ROOT, check=True)
-            project = Path(directory) / "projects/source-reading/dressage"
+            project = Path(directory) / "projects/dressage"
             labels = {"009": "原生黑盒 rollout", "010": "Harbor 接入"}
             available = {page.parent.name for page in project.glob("step-*/index.html")}
             for number, label in labels.items():
@@ -270,9 +270,9 @@ class SourceReadingPreviewTests(unittest.TestCase):
                         self.assertNotIn(private_marker, source)
 
     def test_local_preview_and_historical_exceptions(self):
-        for page in PREVIEW.rglob("*.md"):
+        for page in [*PREVIEW.glob("slime/**/*.md"), *PREVIEW.glob("dressage/**/*.md")]:
             with self.subTest(page=page):
-                self.assertIn("draft: true", page.read_text().split("---", 2)[1].splitlines())
+                self.assertNotIn("draft: true", page.read_text().split("---", 2)[1].splitlines())
         self.assertFalse((PREVIEW / "dressage/step-017").exists())
         overview = (PREVIEW / "slime/step-000/index.md").read_text()
         self.assertNotIn("<summary>", overview)

@@ -1,0 +1,24 @@
+{{- $source := .Page.Params.readingSource -}}
+{{- $body := replaceRE "^#[^\n]*\n" "" (readFile $source) -}}
+{{- $html := .Page.RenderString (dict "display" "block") $body | string -}}
+{{- $pages := where site.Pages "Params.readingsource" "ne" nil -}}
+{{- $external := dict
+    "../picotron_tutorial/" "https://github.com/huggingface/picotron_tutorial/blob/8c14c925e2069ec2756cdf1510ed2b8bb56a098e/"
+    "../picotron/" "https://github.com/huggingface/picotron/blob/59714b1bf25541dbeb6f5a721ed15f6d0768e786/"
+    "../Megatron-LM-0.19.2/" "https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/" -}}
+{{- range uniq (findRE `href="[^"]+"` $html) -}}
+  {{- $attribute := . -}}
+  {{- $url := strings.TrimSuffix "\"" (strings.TrimPrefix "href=\"" .) -}}
+  {{- if not (findRE "^(#|/|[a-zA-Z]+:)" $url) -}}
+    {{- $parts := split $url "#" -}}
+    {{- $path := path.Join (path.Dir $source) (index $parts 0) -}}
+    {{- $target := printf "https://github.com/dextermayhewjd/dextermayhewjd.github.io/blob/main/%s" $path -}}
+    {{- range $prefix, $base := $external -}}
+      {{- if hasPrefix $path $prefix -}}{{- $target = print $base (strings.TrimPrefix $prefix $path) -}}{{- end -}}
+    {{- end -}}
+    {{- with where $pages "Params.readingsource" $path -}}{{- $target = (index . 0).RelPermalink -}}{{- end -}}
+    {{- if gt (len $parts) 1 -}}{{- $target = print $target "#" (index $parts 1) -}}{{- end -}}
+    {{- $html = replace $html $attribute (printf "href=\"%s\"" $target) -}}
+  {{- end -}}
+{{- end -}}
+{{- $html | safeHTML -}}
