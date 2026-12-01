@@ -5,3 +5,7 @@
 随后用户指出，已经能跟完单个模型的训练，还需要看到本步在整条任务中的位置。试读图沿用 Step 1 的项目架构和训练闭环，把全景标记移到建模前的 `distributed setup`。用户认可这份图稿，并要求据此建立本章。
 
 图中的分组、建模和日志条件按官方教程源码静态核对。当前记录到图稿获认可，后续源码带读反馈随讨论补入。[本步正文](README.md) · [上一章](../step-001-modeling/README.md)
+
+复习时，用户把这一步概括为每张 GPU 对应一个 rank，再通过并行组知道要和谁协作。源码核对补充了先后关系。启动器先给进程提供全局 RANK 和 LOCAL_RANK，训练脚本用 LOCAL_RANK 选择本机 GPU，用全局 rank 初始化默认组。Step 2 新增的管理器随后将全局 rank 排进 DP、PP、TP 网格，得到各维度的组内位置、成员名单和通信组。这一澄清来自源码核对。[训练入口](../../../../../../../../picotron_tutorial/step2_process_group_manager/train.py) · [管理器](../../../../../../../../picotron_tutorial/step2_process_group_manager/process_group_manager.py)
+
+用户确认章末图保留两个 rank 的独立列，并在每列展开 Step 1 的训练更新。结果行统一写作 `updated weights`，由列标题标明所属进程。

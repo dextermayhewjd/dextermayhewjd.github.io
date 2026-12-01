@@ -180,27 +180,38 @@ is_wandb_rank = (
 ## 3. 章末 · 把建组结果接回原来的训练
 
 ```text
-                   torchrun · 2 processes
-                    ┌────────┴────────┐
-                    ▼                 ▼
-                  rank 0            rank 1
-                    │                 │
-              TP group [0,1]    TP group [0,1]
-                    │                 │
-                    ▼                 ▼
-              full Llama        full Llama
-                 + AdamW           + AdamW
-                    │                 │
-                    ▼                 ▼
-              Step 1 update     Step 1 update
-                    │                 │
-                    ▼                 ▼
-              updated weights   updated weights
+torchrun                 rank 0 / GPU 0                 rank 1 / GPU 1
+                            │                              │
+Step 2 · 建组               ▼                              ▼
+  TP 成员名单            [0, 1]                         [0, 1]
+  我在 TP 组的位置       0                              1
+                            │                              │
+Step 1 · 各自更新           ▼                              ▼
+  输入                   input_ids                      input_ids
+                            ↓                              ↓
+  完整 Llama             embedding                      embedding
+                            ↓                              ↓
+                         DecoderLayer × N               DecoderLayer × N
+                            ↓                              ↓
+                         final_norm → final_proj        final_norm → final_proj
+                            ↓                              ↓
+  模型输出               logits                         logits
+                            ↓                              ↓
+  计算损失               cross_entropy(logits,          cross_entropy(logits,
+                                       target_ids)                    target_ids)
+                            ↓                              ↓
+  反向传播               loss.backward()                loss.backward()
+                            ↓                              ↓
+  参数上的梯度           param.grad                     param.grad
+                            ↓                              ↓
+  优化器更新             AdamW.step()                   AdamW.step()
+                            ↓                              ↓
+  结果                   updated weights                updated weights
 ```
 
 **Step 2 新增的是训练前的分组。** 两边都知道自己的 TP 伙伴，随后各自构建完整的 Llama 和 AdamW，走 Step 1 的更新闭环。等 Step 4 调用 `apply_tensor_parallel(model)`，才会把投影层的工作分给 TP 组成员。[本步模型构建][train] · [Step 4 切分入口][tp]
 
-**接到 Step 3。** 微批加载器会读取本步留下的 `dp_world_size`，把微批大小、梯度累积次数和数据并行组大小相乘，得到全局 batch 大小。[下一步的数据加载器][data]
+**[接到 Step 3 · 数据加载](../step-003-dataloader/README.md)。** 微批加载器会读取本步留下的 `dp_world_size`，把微批大小、梯度累积次数和数据并行组大小相乘，得到全局 batch 大小。[下一步的数据加载器][data]
 
 本章的组成员和日志选择来自对官方教程提交 `8c14c925` 的静态核对。[本步交流记录](flow.md)
 
@@ -212,5 +223,5 @@ is_wandb_rank = (
 [tp-layers]: ../../../../../../../../picotron_tutorial/step4_tensor_parallel/tensor_parallel.py
 [data]: ../../../../../../../../picotron_tutorial/step3_dataloader/dataloader.py
 [tp]: ../../../../../../../../picotron_tutorial/step4_tensor_parallel/train.py
-[megatron-example]: ../../../../../../../../Megatron-LM-0.19.2/examples/run_simple_mcore_train_loop.py
-[megatron-groups]: ../../../../../../../../Megatron-LM-0.19.2/megatron/core/parallel_state.py
+[megatron-example]: https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/examples/run_simple_mcore_train_loop.py
+[megatron-groups]: https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/core/parallel_state.py

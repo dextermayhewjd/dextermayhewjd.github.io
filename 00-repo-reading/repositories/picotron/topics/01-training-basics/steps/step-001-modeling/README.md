@@ -177,5 +177,5 @@ input_ids ──→│ embedding                │
 [train]: ../../../../../../../../picotron_tutorial/step1_modeling/train.py
 [tutorial-final]: ../../../../../../../../picotron_tutorial/step8_pipeline_parallel_1f1b/train.py
 [model]: ../../../../../../../../picotron_tutorial/step1_modeling/model.py
-[megatron]: ../../../../../../../../Megatron-LM-0.19.2/examples/run_simple_mcore_train_loop.py
+[megatron]: https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/examples/run_simple_mcore_train_loop.py
 [groups]: ../../../../../../../../picotron_tutorial/step2_process_group_manager/process_group_manager.py
