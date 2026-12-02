@@ -25,6 +25,7 @@ Topic 01 的三个步骤建立训练基础。Topic 02 沿同一训练循环，�
 | --- | --- |
 | [04 · 上下文并行（CP）](topics/02-parallel-training/04-context-parallel/README.md) | Picotron 主仓已有实现。沿一条长序列看输入切片、Ring Attention 与训练更新。 |
 | [05 · 专家并行（EP）](topics/02-parallel-training/05-expert-parallel/README.md) | Megatron Core 0.19.2 对照。跟一个 token 走完路由、跨 rank 分发、本地专家计算和回收，并规划怎样接入 Picotron。 |
+| [06 · 序列并行（SP）](topics/02-parallel-training/06-sequence-parallel/README.md) | Megatron Core 0.19.2 对照。沿用 Step 004 的稠密 MLP，看同一 TP 组怎样在投影两侧收齐输入、按序列分发输出。 |
 
 ## 怎样对照 Megatron 0.19.2
 
@@ -43,7 +44,11 @@ Topic 01 的三个步骤建立训练基础。Topic 02 沿同一训练循环，�
 
 ## 当前阅读位置与源码版本
 
-当前进入 [Step 010 · Context Parallel Backward](topics/02-parallel-training/04-context-parallel/steps/step-010-context-parallel-backward/README.md)，从 `dout_E` 追踪查询 E 对 rank 0 的 `v_A` 的梯度贡献。[本步带读记录](topics/02-parallel-training/04-context-parallel/steps/step-010-context-parallel-backward/flow.md) · [回顾 Step 009 前向](topics/02-parallel-training/04-context-parallel/steps/step-009-context-parallel-forward/README.md)
+当前阅读 [Step 012 · Megatron Sequence Parallel](topics/02-parallel-training/06-sequence-parallel/steps/step-012-sequence-parallel/README.md)。从 Step 004 的下投影求和进入，看完整的 E 在哪些阶段由两卡持有，又在哪一步回到 rank 1。
+
+已讲完 [Step 011 · Megatron Expert Parallel 前向](topics/02-parallel-training/05-expert-parallel/steps/step-011-expert-parallel-forward/README.md)，从 token E 的专家选择跟到分发、专家计算与结果回收。
+
+已讲完 [Step 010 · Context Parallel Backward](topics/02-parallel-training/04-context-parallel/steps/step-010-context-parallel-backward/README.md)，从 `dout_E` 追到 Q/K/V 的梯度归位，回到本地投影继续反向。[本步带读记录](topics/02-parallel-training/04-context-parallel/steps/step-010-context-parallel-backward/flow.md) · [回顾 Step 009 前向](topics/02-parallel-training/04-context-parallel/steps/step-009-context-parallel-forward/README.md)
 
 - 教程 `projects/picotron_tutorial`，固定提交 `8c14c925`。[官方教程快照](https://github.com/huggingface/picotron_tutorial/tree/8c14c925e2069ec2756cdf1510ed2b8bb56a098e)
 - 完整实现 `projects/picotron`，固定提交 `59714b1b`。[主仓训练入口](../../../../picotron/train.py) · [官方源码快照](https://github.com/huggingface/picotron/tree/59714b1bf25541dbeb6f5a721ed15f6d0768e786)

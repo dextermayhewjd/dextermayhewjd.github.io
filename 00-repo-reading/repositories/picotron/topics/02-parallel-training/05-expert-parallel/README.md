@@ -2,6 +2,8 @@
 
 **Megatron Core 0.19.2 对照与实现规划**　[Picotron 八步路线](../../../README.md) · [上下文并行](../04-context-parallel/README.md)
 
+**源码带读**　[Step 011 · Megatron Expert Parallel 前向](steps/step-011-expert-parallel-forward/README.md)。跟 token E 走过 MoE 前向的两个通信阶段。去程把隐藏向量和路由权重送到专家，回程把已加权的专家贡献送回 E 的原位置。
+
 ## 1. 从 Picotron 的哪一层进入？
 
 官方教程的八步覆盖 TP、DP、PP。Picotron 主仓固定提交 `59714b1b` 增加 CP，进程网格是 `[DP, PP, CP, TP]`。其 DecoderLayer 直接构建稠密 `MLP(config)`，这个版本没有 MoE 路由器、分布到不同 rank 的专家或 EP 进程组。[分组实现](../../../../../../../picotron/picotron/process_group_manager.py) · [DecoderLayer](../../../../../../../picotron/picotron/model.py)
@@ -10,16 +12,16 @@
 
 ## 2. 跟一个 token 到专家，再回原位置
 
-教学例子取 EP=2、4 个路由专家、ETP=1。EP rank 0 持有 E0、E1，EP rank 1 持有 E2、E3。观察起初在 rank 0 的 token A；假设 top-2 router 为它选 E1 和 E3，权重分别为 p1、p3。
+本例有四位专家。rank 0 持有专家 0、1，rank 1 持有专家 2、3。E 起初在 rank 0，router 为它选中专家 1 和 3。
 
 ```text
-原位置 A → router → 两个目标 (E1,p1)、(E3,p3)
-                   ├─ 本地 E1 收到 x_A → E1(x_A)
-                   └─ dispatch 到 rank 1 → E3 收到 x_A → E3(x_A)
-combine 回到 A 的位置 → p1·E1(x_A) + p3·E3(x_A)
+E 的隐藏向量 x_E
+    ├─ 留在 rank 0 → 专家 1 → E₁ = 0.7 × MLP₁(x_E)
+    └─ 送到 rank 1 → 专家 3 → E₃ = 0.3 × MLP₃(x_E) → 发回 rank 0
+E 的原位置得到 y_E = E₁ + E₃
 ```
 
-上式表示数学结果。选用 Megatron 的 `alltoall` dispatcher 时，按目的 rank 整理 token，经过 EP 组的 all-to-all 送到专家所在 rank；本地专家计算后沿反向交换路径发回，恢复位置并合并。每个 rank 收到的 token 数可以不同，dispatcher 要随路由结果计算交换大小。实现也提供其他 dispatcher。本专题先读这一条路径。[MoELayer 选择 dispatcher](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/core/transformer/moe/moe_layer.py#L278-L310) · [token 分发与回收](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/core/transformer/moe/token_dispatcher.py)
+在本例的普通 `alltoall` dispatcher 中，去程分别交换隐藏向量和路由权重，回程交换已加权贡献。Step 011 沿这条路径阅读；专题 §3、§4 分别承接五维分组和 Picotron 的实现规划。 [MoELayer 选择 dispatcher](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/core/transformer/moe/moe_layer.py#L278-L310) · [token 分发与回收](https://github.com/NVIDIA/Megatron-LM/blob/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/core/transformer/moe/token_dispatcher.py)
 
 ## 3. 在 Megatron 中怎样组合五种并行？
 

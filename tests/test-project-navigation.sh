@@ -17,9 +17,11 @@ test -f "$output_dir/courses/mit-1806/index.html"
 test -f "$output_dir/courses/mit-1806/01-systems/index.html"
 
 # Repo-reading projects reuse each Step README with the shared project sidebar.
+grep -Fq '/projects/picotron/' "$output_dir/projects/source-reading/index.html"
+shopt -s nullglob
 for project in picotron kubernetes harbor; do
   project_dir="$output_dir/projects/$project"
-  for source in "00-repo-reading/repositories/$project"/topics/*/steps/*/README.md; do
+  for source in "00-repo-reading/repositories/$project"/topics/{*,*/*}/steps/*/README.md; do
     step_dir="$(basename "$(dirname "$source")")"
     step_path="/projects/$project/${step_dir:0:8}/"
     page="$output_dir${step_path}index.html"
@@ -29,6 +31,8 @@ for project in picotron kubernetes harbor; do
     grep -Fq 'project-nav__desktop' "$page"
   done
 done
+
+shopt -u nullglob
 
 course_page="$output_dir/courses/mit-1806/01-systems/index.html"
 grep -q 'project-nav' "$course_page"

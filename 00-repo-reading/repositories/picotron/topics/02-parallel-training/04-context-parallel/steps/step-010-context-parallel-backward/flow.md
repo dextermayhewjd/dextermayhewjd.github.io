@@ -1591,3 +1591,22 @@ rank 1 的 dV[A]  =  [2+2+0+1,  1+0+3+2]  =  [5, 6]
 助手：我会把三行交接图加在 §2.4 末尾，并把 `CP=2、DP=1` 下的参数梯度同步情况放进图下默认收起的源码注记。
 
 助手：已把三行图加在 §2.4 末尾，沿着 `dV[A]` 说明 Ring Attention 回传表示梯度、PyTorch 计算投影权重梯度、优化器更新本地参数这三步。图下默认收起的源码注记说明了为什么在 `CP=2、DP=1` 时，两张卡的投影权重仍可能更新为不同的值。[查看章末图](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/picotron/topics/02-parallel-training/04-context-parallel/steps/step-010-context-parallel-backward/README.md:274)
+
+用户：好的，那么目前是否已经把 context parallel 的 backward 讲完了？讲完了。
+
+助手：我会对照 Step 010 的阅读范围，把你这次确认记录在对应的 flow 里。
+
+助手：是的，**Picotron Step 010 的 Context Parallel Backward 已经讲完了**。从后续层传回的 `dout` 开始，到 `dQ` 在查询所在的 rank 累积、`dK/dV` 汇总后回到原始 K/V 所在的 rank，再交给 PyTorch 沿本地投影继续反向，已经走到了本步约定的终点。
+
+Step 009 的前向和 Step 010 的反向现在可以连起来复习了。已把这次确认记入本步 flow，并更新了[Picotron 阅读进度](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/picotron/README.md:46)。
+
+用户：那当前的 context parallel 还有什么时候我们需要理解？
+
+助手：我会对照 Picotron 的 CP 阅读范围和训练入口，用 repo-reading-order 判断哪些问题还值得接着看，以及什么场景才需要展开。
+
+助手：**就你当前的目标，Picotron 的基础 Context Parallel 已经可以收尾。** Step 009 讲清了为什么 E 需要远端的 K/V 才能完成前向，Step 010 讲清了反向时 E 对 A 的梯度贡献怎样回到 A 所在的卡。以后有两个具体场景值得回来再看：
+
+1. **要验证一次完整训练更新时，看共享参数梯度。** 这正好接你最后的问题。rank 0 收齐了 `dV[ABCD]`，rank 1 收齐了 `dV[EFGH]`，但两张卡持有同一份 `v_proj.weight` 的副本，各自只算出一份参数梯度。章末已经从源码查到，当前版本在 `CP=2、DP=1` 时不会挂载梯度桶。若以后要验证训练正确性，最直接的检查是用**同一份初始权重、同一条 A～H 样本**跑单卡和双卡各一步，对比更新后的 `v_proj.weight`。这是尚未做的运行验证。[训练入口](/home/hongshi/projects/picotron/train.py:192)
+2. **要决定长上下文训练用几张卡时，看显存和通信。** 两卡例子回答了“算得对不对”。换成四卡还想知道“值不值得”，就要看每卡少存了多少激活、每轮要传多少 K/V，以及本地计算能盖住多少传输时间。这时再看性能测量最有意义。
+
+**按你原来的五维并行阅读路线，我建议下一主题进入 Expert Parallel。** 可以沿用同一个 token E：在 CP 里，E 留在 rank 1，等别处的 K/V 过来；进入 EP 后，新的问题是 **router 给 E 选了哪个 expert，E 的隐藏向量怎样送过去，算完又怎样回到原位置？** [专家并行专题入口](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/picotron/topics/02-parallel-training/05-expert-parallel/README.md)
