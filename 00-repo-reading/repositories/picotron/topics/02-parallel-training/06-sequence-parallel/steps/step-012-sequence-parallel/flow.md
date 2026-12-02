@@ -949,3 +949,22 @@ Picotron 已发布到 Repo Reading。本地浏览器已打开对应页面，线�
 我会先看 Picotron 网页目录和侧栏怎样生成，再按本地学习目录调整层级，让 Step 001–003 归入训练基础，Step 004–012 归入并行训练下的各个专题。
 
 本地已验证新的目录树。打开 Step 006 时，桌面和移动侧栏都会展开「并行训练 → 数据并行」。12 个旧章节地址也都能跳转到对应的新位置。现在同步到 GitHub Pages。
+
+Picotron 网页已按学习层级重新分组。**Step 003「数据加载」归入训练基础，并行训练从 Step 004 开始。**
+
+```text
+Picotron
+├── 训练基础（Training Basics）
+│   ├── Step 001 · 建模
+│   ├── Step 002 · 进程组
+│   └── Step 003 · 数据加载
+└── 并行训练（Parallel Training）
+    ├── 张量并行 TP   · Step 004
+    ├── 数据并行 DP   · Step 005–006
+    ├── 流水线并行 PP · Step 007–008
+    ├── 上下文并行 CP · Step 009–010
+    ├── 专家并行 EP   · Step 011
+    └── 序列并行 SP   · Step 012
+```
+
+已在本地和 GitHub Pages 核对全部 12 个章节。进入章节时，侧栏会展开所属专题，之前收藏的章节链接也能跳到新位置。[线上 Picotron 目录](https://dextermayhewjd.github.io/projects/picotron/) · [本地 Picotron 目录](http://127.0.0.1:1313/projects/picotron/)
