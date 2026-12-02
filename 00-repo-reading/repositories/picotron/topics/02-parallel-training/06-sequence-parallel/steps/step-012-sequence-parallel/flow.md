@@ -928,3 +928,11 @@ total_input = all_gather_buffer
 我会用 `smart-commit` 核对 Picotron 这轮要提交的改动，再检查 Repo Reading 的网页入口。提交和推送后，我会打开本地页面，并核对 GitHub Pages 上的实际内容。
 
 现有网页只接入了 Picotron 的 Step 001–002，GitHub Pages 实际从 `gh-pages` 分支发布。我会让 Repo Reading 入口直接链接 Picotron，补齐 Step 003–012 的网页，并用普通提交更新发布分支。
+
+本地浏览器已打开 Repo Reading 和 Picotron。12 个章节链接都通过了检查，Step 011 和 012 的正文也已核对。两个分支都已推送，GitHub Pages 正在构建，我会等线上页面可访问后再确认。
+
+Picotron 已发布到 Repo Reading。本地浏览器已打开对应页面，线上也已逐一验证 **Step 001–012** 都能从 Picotron 目录进入，并核对了 Step 011 的专家并行和 Step 012 的序列并行正文。
+
+- 线上：[Repo Reading](https://dextermayhewjd.github.io/projects/source-reading/) → [Picotron](https://dextermayhewjd.github.io/projects/picotron/) → [Step 012 · Sequence Parallel](https://dextermayhewjd.github.io/projects/picotron/step-012/)
+- 本地：[Repo Reading](http://127.0.0.1:1313/projects/source-reading/) → [Picotron](http://127.0.0.1:1313/projects/picotron/)
+- GitHub：[内容提交 `5e10ae9b`](https://github.com/dextermayhewjd/dextermayhewjd.github.io/commit/5e10ae9b) · [网页发布 `b13499b2`](https://github.com/dextermayhewjd/dextermayhewjd.github.io/commit/b13499b2) · [部署成功记录](https://github.com/dextermayhewjd/dextermayhewjd.github.io/actions/runs/46830585581)
