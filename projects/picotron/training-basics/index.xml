@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>训练基础 · Training Basics on dextermayhewjd</title><link>https://dextermayhewjd.github.io/projects/picotron/training-basics/</link><description>Recent content in 训练基础 · Training Basics on dextermayhewjd</description><generator>Hugo</generator><language>zh-cn</language><atom:link href="https://dextermayhewjd.github.io/projects/picotron/training-basics/index.xml" rel="self" type="application/rss+xml"/><item><title>Step 1 · 搭起 Llama，完成第一次参数更新</title><link>https://dextermayhewjd.github.io/projects/picotron/training-basics/step-001/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/picotron/training-basics/step-001/</guid><description>&lt;p&gt;&lt;strong&gt;训练基础&lt;/strong&gt;　&lt;a href="https://dextermayhewjd.github.io/projects/picotron/"&gt;八步路线&lt;/a&gt; · &lt;a href="https://github.com/huggingface/picotron_tutorial/blob/8c14c925e2069ec2756cdf1510ed2b8bb56a098e/step1_modeling/train.py"&gt;教程 train.py&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id="0-读前定位--step-1-在-picotron-的哪里"&gt;0. 读前定位 · Step 1 在 Picotron 的哪里？&lt;/h2&gt;
+&lt;h3 id="01-项目架构图--谁负责什么"&gt;0.1 项目架构图 · 谁负责什么？&lt;/h3&gt;
+&lt;p&gt;先看官方教程逐步搭出的训练系统。&lt;code&gt;torchrun&lt;/code&gt; 启动进程，每个进程运行一份 &lt;code&gt;train.py&lt;/code&gt;，由脚本把下面这些部件接起来。&lt;/p&gt;</description></item><item><title>Step 2 · 两个训练进程怎样找到并行伙伴？</title><link>https://dextermayhewjd.github.io/projects/picotron/training-basics/step-002/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/picotron/training-basics/step-002/</guid><description>&lt;p&gt;&lt;strong&gt;训练基础&lt;/strong&gt;　&lt;a href="https://dextermayhewjd.github.io/projects/picotron/"&gt;八步路线&lt;/a&gt; · &lt;a href="https://dextermayhewjd.github.io/projects/picotron/training-basics/step-001/"&gt;上一章&lt;/a&gt; · &lt;a href="https://github.com/huggingface/picotron_tutorial/blob/8c14c925e2069ec2756cdf1510ed2b8bb56a098e/step2_process_group_manager/train.py"&gt;官方训练脚本&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id="0-读前定位--step-2-在-picotron-的哪里"&gt;0. 读前定位 · Step 2 在 Picotron 的哪里？&lt;/h2&gt;
+&lt;h3 id="01-项目架构图--谁负责什么"&gt;0.1 项目架构图 · 谁负责什么？&lt;/h3&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;torchrun ──starts──→ train.py (one per rank)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ├── sets up ──→ ProcessGroupManager
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ├── reads ────→ MicroBatchDataLoader
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ├── builds ───→ Llama
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; └── creates ──→ AdamW ──updates──→ Llama weights
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;本章跟着 &lt;code&gt;train.py&lt;/code&gt; 创建 &lt;code&gt;ProcessGroupManager&lt;/code&gt;。官方例子启动两个进程，每个进程各有一份管理器；数据加载器要到 Step 3 才接进来。&lt;a href="https://github.com/huggingface/picotron_tutorial/blob/8c14c925e2069ec2756cdf1510ed2b8bb56a098e/step2_process_group_manager/train.py"&gt;教程启动入口&lt;/a&gt;&lt;/p&gt;</description></item><item><title>Step 3 · 一段文本怎样变成训练用的输入和目标？</title><link>https://dextermayhewjd.github.io/projects/picotron/training-basics/step-003/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://dextermayhewjd.github.io/projects/picotron/training-basics/step-003/</guid><description>&lt;p&gt;&lt;strong&gt;训练基础&lt;/strong&gt;　&lt;a href="https://dextermayhewjd.github.io/projects/picotron/"&gt;八步路线&lt;/a&gt; · &lt;a href="https://dextermayhewjd.github.io/projects/picotron/training-basics/step-002/"&gt;上一章&lt;/a&gt; · &lt;a href="https://github.com/huggingface/picotron_tutorial/blob/8c14c925e2069ec2756cdf1510ed2b8bb56a098e/step3_dataloader/train.py"&gt;教程训练入口&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id="1-章首--接回-step-02-的-rank-0"&gt;1. 章首 · 接回 Step 02 的 rank 0&lt;/h2&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; rank 0 / GPU 0 rank 1 / GPU 1 Step 03 在这里改了什么
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;torchrun │ │
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ▼ ▼
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;Step 2 · 建组
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; TP 成员名单 [0, 1] [0, 1]
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; 我在 TP 组的位置 0 1
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; │ │
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ▼ ▼
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;Step 1 · 各自更新
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; 输入 input_ids input_ids ← ① 每轮取 batch = next(dataloader)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ↓ ↓ 从 batch[&amp;#34;input_ids&amp;#34;] 取输入
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; 完整 Llama embedding embedding
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ↓ ↓
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; DecoderLayer × N DecoderLayer × N
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ↓ ↓
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; final_norm → final_proj final_norm → final_proj
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ↓ ↓
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; 模型输出 logits logits
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ↓ ↓
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; 计算损失 cross_entropy(logits, cross_entropy(logits,
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; target_ids) target_ids) ← ① 从同一批的 batch[&amp;#34;target_ids&amp;#34;] 取目标
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ↓ ↓
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; 反向传播 loss.backward() loss.backward() ← ② 本例先把微批的平均 loss 除以 3，再反向
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ↓ ↓
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; 参数上的梯度 param.grad param.grad ← ② 第 1、2 次到这里，回到 ① 取下一批
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ↓ ↓
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; 优化器更新 AdamW.step() AdamW.step() ← ② 第 3 次反向完成后，才更新一次
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ↓ ↓
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; 结果 updated weights updated weights
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;沿左列看 rank 0。它从哪里拿到 &lt;code&gt;input_ids&lt;/code&gt; 和 &lt;code&gt;target_ids&lt;/code&gt;？从清空梯度到更新权重，中间要取几次数据？&lt;/p&gt;</description></item></channel></rss>
