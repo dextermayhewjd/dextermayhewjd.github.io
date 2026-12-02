@@ -936,3 +936,16 @@ Picotron 已发布到 Repo Reading。本地浏览器已打开对应页面，线�
 - 线上：[Repo Reading](https://dextermayhewjd.github.io/projects/source-reading/) → [Picotron](https://dextermayhewjd.github.io/projects/picotron/) → [Step 012 · Sequence Parallel](https://dextermayhewjd.github.io/projects/picotron/step-012/)
 - 本地：[Repo Reading](http://127.0.0.1:1313/projects/source-reading/) → [Picotron](http://127.0.0.1:1313/projects/picotron/)
 - GitHub：[内容提交 `5e10ae9b`](https://github.com/dextermayhewjd/dextermayhewjd.github.io/commit/5e10ae9b) · [网页发布 `b13499b2`](https://github.com/dextermayhewjd/dextermayhewjd.github.io/commit/b13499b2) · [部署成功记录](https://github.com/dextermayhewjd/dextermayhewjd.github.io/actions/runs/46830585581)
+
+## 网页目录按训练基础与并行训练分组
+
+**用户**
+
+能否做到重新处理一下，这边的每个 step bug 应该属于哪一个 folder？
+我指的是对应网页版的排布。因为 Step 3 的部分更多的是 Training Basic Parallel，是从 Step 4 到 Step 12。但是下面的数据并行、流水线并行、上下文并行、专家并行和序列并行，应该是基于 Parallel Training 下面的子文件夹。
+
+**助手**
+
+我会先看 Picotron 网页目录和侧栏怎样生成，再按本地学习目录调整层级，让 Step 001–003 归入训练基础，Step 004–012 归入并行训练下的各个专题。
+
+本地已验证新的目录树。打开 Step 006 时，桌面和移动侧栏都会展开「并行训练 → 数据并行」。12 个旧章节地址也都能跳转到对应的新位置。现在同步到 GitHub Pages。

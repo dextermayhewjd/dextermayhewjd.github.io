@@ -24,6 +24,19 @@ for project in picotron kubernetes harbor; do
   for source in "00-repo-reading/repositories/$project"/topics/{*,*/*}/steps/*/README.md; do
     step_dir="$(basename "$(dirname "$source")")"
     step_path="/projects/$project/${step_dir:0:8}/"
+    if [[ "$project" == picotron ]]; then
+      topic_path="${source#*/topics/}"
+      topic_path="${topic_path%/steps/*}"
+      folder="${topic_path#*-}"
+      if [[ "$folder" == */* ]]; then
+        subtopic="${folder#*/}"
+        folder="${folder%/*}/${subtopic#*-}"
+      fi
+      old_page="$output_dir${step_path}index.html"
+      step_path="/projects/$project/$folder/${step_dir:0:8}/"
+      grep -Fq "$step_path" "$old_page"
+      grep -Fq "$step_path" "$project_dir/$folder/index.html"
+    fi
     page="$output_dir${step_path}index.html"
     grep -Fq "$step_path" "$project_dir/index.html"
     grep -Fq 'project-nav__link--active' "$page"
