@@ -772,3 +772,1038 @@ TurnRecord 当前先保留“生成 token、logprob 与结束状态”的数据�
 - `_session_id:438–443` 与旧版 AST 相同，编号规则可复用原认识，仅需对齐调用与源码定位。
 
 这是下一处阅读与更新的推荐，尚未展开新一轮函数讲解、修改 Step 005 卡片或合并其长期记忆。Step 004 的完成确认保存于本节，具体当前接续仍以唯一路线为准。
+
+<a id="coding-agent-trajectory-comparison-20261202"></a>
+
+## 2026-12-02 · Coding Agent 的轨迹采集与环境执行接口
+
+**用户**
+
+是的，我知道，我只是在说这里的 Trojectory 的 Store 或者 Trojectory 的 Manager 和 TrustH 当中是否有相同或者说一样的地方，特别是在 Coding Agent 的分支当中。别的关于 AgentHarness 的下载的部分，我觉得我也非常的了解它具体的是在做什么，包括两个框架都有针对于 Harness 传输协议的改进以及进行统一化的分装管理，这些地方也是比较好理解的。
+但是我记得当时，针对不同的请求，各个 RL 框架都做了一系列的改进，或者说已经收敛了一系列的部分，包括轨迹是如何采集，包括最后 Harbor 层面到底是如何 upload skills 和执行对应的 command。这些东西它都已经固化成了某一系列的标准和事实，以及最精简的一系列的抽象。但是在 Dressage 和 Slime 当中肯定也有。Slime 虽然写的比较简洁，简洁的同时就是代表着它每个抽象都没有特别重，也就是代表着我需要把那些非常重要的部分单独拎出来，这是我的理解。同时，我对于这个东西的执行，对于 Slime 整体框架的理解还并不是非常的透彻，但是针对于这个岗位来说，这个点暂时不是必要的
+
+**助手**
+
+我会把范围缩到 Coding Agent 的两个具体交接：同一会话的多次模型请求怎样留下训练轨迹，以及 Harbor 怎样把 skills 放进环境并执行命令。我也会核对 `TrustH` 能否对应到已有记录里的具体名字。
+
+**有共性。就 Coding Agent 这条分支，Slime 的 `TrajectoryManager` 在职责上更接近 Dressage 的 `SessionManager` 加上会话结束时的轨迹组装。Dressage 的 `TrajectoryStore` 位于再下一步，负责接收已经组好的轨迹段，按标识保存、读取或取走。** 你写的 `TrustH` 我没在当前仓库和阅读记录里定位到；下面按你明确提到的 Slime、Dressage 来对照。[Slime 的轨迹管理器](/home/hongshi/projects/slime/slime/agent/trajectory.py:381) · [Dressage 的单步记录](/home/hongshi/projects/Dressage/dressage/proxy/session_manager.py:416) · [Dressage 的轨迹存储](https://github.com/Accio-Lab/Dressage/blob/3e3142fe8ea07e4504c3b20a936a4c201a3de44c/dressage/proxy/trajectory_store.py)
+
+### 1. 轨迹采集值得单独讲，因为它解决了三个不同的问题
+
+| 发生的时刻 | Slime Coding Agent | Dressage 原生 Coding Agent |
+|---|---|---|
+| **一次模型请求完成** | Adapter 成功写出回复后，调用 `manager.record_turn`，登记本轮输入消息、回复以及实际生成的 token 等数据。写回复时检测到断连，会跳过这次登记。[调用现场](/home/hongshi/projects/slime/slime/agent/adapters/common.py:435) | Proxy 调用 `SessionManager.record_step`，把请求消息、输入 token、回复 token 和对应 logprob 等写成一份 `StepRecord`。[记录字段](/home/hongshi/projects/Dressage/dressage/proxy/session_manager.py:95) |
+| **同一会话又来一个请求** | `TrajectoryManager` 按 `sid` 找到消息树，再按消息前缀决定这轮接到哪个节点。导出时还会检查 token 前缀是否能够连续拼接。[消息树与导出](/home/hongshi/projects/slime/slime/agent/trajectory.py:395) | 在 TITO 路径里，每步记录带有 `lineage_id` 和分段边界。会话收尾时按所属分支和边界组装 segments。[分支与分段](/home/hongshi/projects/Dressage/dressage/proxy/server.py:670) |
+| **rollout 取训练数据** | `finish_session → manager.get_trajectory` 直接得到带奖励的 `list[Sample]`。容易混淆的 `adapter.store[sid]` 另存会话运行状态，包括采样配置、上下文预算和前缀缓存。[会话收尾](/home/hongshi/projects/slime/slime/agent/adapters/common.py:314) | 收尾时 `TrajectoryStore.write_many` 发布已组装的段。rollout 按会话取回这些段，再用 `expand_segments_to_samples` 转成 Sample。[发布轨迹段](/home/hongshi/projects/Dressage/dressage/proxy/server.py:2879) · [取回并转样本](/home/hongshi/projects/Dressage/dressage/rollout/generate/blackbox_dispatch.py:301) |
+
+最适合拿出来讲的是**第二次请求**。Slime 的现有测试就给出了一个很小的例子：模型先生成 `call`，工具返回 `4`，模型看到 `4` 后再生成 `done`。这个正常续接案例的预期是交出**一份 Sample**：`call` 和 `done` 属于模型生成，工具返回的 `4` 保留为下一轮上下文，其位置的 loss mask 为 0。再只改变一个条件，让同一条 `call` 后面出现两种工具结果，Slime 的分支测试便要求导出两份 Sample，而且共享的 `call` 只参与一次损失计算。**这个例子比背两个类名更能说明，为什么轨迹管理值得成为独立模块。** [两轮工具调用测试](/home/hongshi/projects/slime/tests/test_agent/test_trajectory_manager_branching.py:624) · [共享前缀去重测试](/home/hongshi/projects/slime/tests/test_agent/test_trajectory_manager_branching.py:811)
+
+### 2. Harbor 的 skills 上传和命令执行，是另一组可以单独提取的接口
+
+沿本地 Harbor **v0.25.0** 的 Claude Code 路径，三个动作各有明确的负责人：
+
+1. **Trial 把文件交进环境。** `_upload_injected_skills` 为每个 skill 选定 `skills_root/<skill.name>`，调用 `agent_environment.upload_dir(source_dir, target_dir)`。已有 Dressage bwrap 探针曾从 `/runtime/skills/demo/SKILL.md` 读回上传内容，这一步的证据是文件到位。[Harbor 上传现场](/home/hongshi/projects/harbor/src/harbor/trial/trial.py:1818) · [已有读回结果](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/dressage/implementation/harbor-026-upgrade/investigations/05-skills-upload/skills-upload-output.txt)
+2. **具体 Agent 负责发现这些文件。** Claude Code 的适配器生成复制命令，把注入目录里的内容放到 `$CLAUDE_CONFIG_DIR/skills/`。这解释了为什么“文件已上传”和“这个 CLI 能发现它”需要分别核对。[Claude Code 注册 skills](/home/hongshi/projects/harbor/src/harbor/agents/installed/claude_code.py:1891)
+3. **Environment 负责执行命令并交回结果。** Claude Code 通过 `exec_as_agent` 执行准备命令和 CLI 启动命令，底层 `environment.exec` 接收命令、用户、环境变量等，交回退出码和输出。Dressage 的 Harbor 后端直接实现了 `upload_dir` 和 `exec`；Slime 自己的 Sandbox 协议更小，暴露 `write_file`、`read_file`、`exec`。**三个项目可迁移的共性是文件如何进入环境、程序如何找到文件、命令结果如何返回；Harbor 的 skill 目录约定属于它这一层的具体合同。** [Harbor 命令执行](/home/hongshi/projects/harbor/src/harbor/agents/installed/base.py:1032) · [Dressage 环境实现](/home/hongshi/projects/Dressage/dressage/integrations/harbor/environment.py:445) · [Slime Sandbox 协议](/home/hongshi/projects/slime/slime/agent/sandbox.py:55)
+
+按你这次的澄清，我会把阅读重点收成两份短对照。**第一份讲“同一会话的第二个模型请求怎样变成正确的训练轨迹”，第二份讲“一份 skill 怎样从本地目录走到 Agent 可见的位置，并留下命令执行证据”。** Harness 下载和协议封装沿用你已有的理解。Slime 整体执行机制目前仍有未知，针对这个岗位，先以能跨框架解释并核对这两个具体交接为准。[已记录的 Slime 阅读重点](/home/hongshi/projects/dextermayhewjd.github.io/slime_photo/code-reading/repo-reading-route.md:9)
+
+<a id="standalone-trajectory-management-20261202"></a>
+
+## 2026-12-02 · 独立专题《后训练框架的轨迹管理》
+
+**用户**
+
+```text
+我觉得我们是否需要单开一个内容，专门讲后训练框架如何做轨迹管理这个部分？
+### 1. 轨迹采集值得单独讲，因为它解决了三个不同的问题
+
+   发生的时刻              Slime Coding Agent                           Dressage 原生 Coding Agent
+  ━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   一次模型请求完成        Adapter 成功写出回复后，调用                 Proxy 调用 SessionManager.record_step，把
+                           manager.record_turn，登记本轮输入消息、回    请求消息、输入 token、回复 token 和对应
+                           复以及实际生成的 token 等数据。写回复时检    logprob 等写成一份 StepRecord。记录字段
+                           测到断连，会跳过这次登记。调用现场
+  ──────────────────────  ───────────────────────────────────────────  ────────────────────────────────────────────
+   同一会话又来一个请求    TrajectoryManager 按 sid 找到消息树，再按    在 TITO 路径里，每步记录带有 lineage_id 和
+                           消息前缀决定这轮接到哪个节点。导出时还会     分段边界。会话收尾时按所属分支和边界组装
+                           检查 token 前缀是否能够连续拼接。消息树与    segments。分支与分段
+  ──────────────────────  ───────────────────────────────────────────  ────────────────────────────────────────────
+   rollout 取训练数据      finish_session → manager.get_trajectory      收尾时 TrajectoryStore.write_many 发布已组
+                           直接得到带奖励的 list[Sample]。容易混淆的    装的段。rollout 按会话取回这些段，再用
+                           adapter.store[sid] 另存会话运行状态，包括    expand_segments_to_samples 转成 Sample。发
+                           采样配置、上下文预算和前缀缓存。会话收尾     布轨迹段 · 取回并转样本
+
+  最适合拿出来讲的是第二次请求。Slime 的现有测试就给出了一个很小的例子：模型先生成 call，工具返回 4，模型看到 4 后
+  再生成 done。这个正常续接案例的预期是交出一份 Sample：call 和 done 属于模型生成，工具返回的 4 保留为下一轮上下
+  文，其位置的 loss mask 为 0。再只改变一个条件，让同一条 call 后面出现两种工具结果，Slime 的分支测试便要求导出两份
+  Sample，而且共享的 call 只参与一次损失计算。这个例子比背两个类名更能说明，为什么轨迹管理值得成为独立模块。 两轮工
+  具调用测试 · 共享前缀去重测试
+把轨迹管理这个部分单独拎出来，好好讲一下。
+```
+
+**助手**
+
+我会把它写成一个独立的源码阅读专题，用 `repo-reading-chapter-flow` 来组织正文。先跟着 `call → 工具返回 4 → done` 看第二次请求怎样接上第一轮，再只改变工具结果，看共享回复为什么只能训练一次。Slime 和 Dressage 的源码入口会放在对应的交接处。
+
+已经跑通 Slime 的两个原仓测试：正常的两轮工具交互导出一份 Sample，共享同一条模型回复的两条分支导出两份。正文会把每段 token 的来源和 mask 画在一起，再用 Dressage 的原仓用例解释“请求到达顺序”和“所属历史分支”的区别。现有的 [Repo Reading 本地预览](http://127.0.0.1:1313/projects/source-reading/) 可以复用。
+
+已在 Repo Reading 下单开 **《后训练框架的轨迹管理》**，正文用同一次 Coding Agent 尝试串起单轮采集、历史续接、分支处理和训练样本导出。[打开本地专题](http://127.0.0.1:1313/projects/agent-trajectory-management/) · [打开 Markdown 正文](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training/trajectory-management/README.md)
+
+建议先看三个具体问题：
+
+1. **第二次请求已经带上了 `call`，为什么还要保存第一轮？** 因为第二次请求告诉你模型现在看到了什么，第一轮记录才保有 `call` 实际生成时的 token 和采样概率。在 `call → 工具返回 4 → done` 的测试里，Slime 导出一份 Sample。响应区域有 8 个 token 位置，只有 4 个参与策略损失；工具观察和模板标记作为上下文保留。[看两轮请求和 mask 表](http://127.0.0.1:1313/projects/agent-trajectory-management/#two-turn-sample)
+2. **同一个 `call` 后面出现两条分支，为什么两份 Sample 都保留它，却只训练一次？** 两条路径都要靠它解释后续动作，但它在运行中只生成过一次。第二份 Sample 因此保留它的 token 和原始 logprob，把对应的 loss mask 置为 0。[看共享前缀的两份样本](http://127.0.0.1:1313/projects/agent-trajectory-management/#shared-prefix)
+3. **Dressage 的 `TrajectoryStore` 在哪一步接手？** 单轮采集由 `SessionManager.record_step` 完成，Proxy 在收尾时按历史分支组段，Store 接收并交付已经组好的段。正文用一个交错到达的例子说明：同一会话里的 5 次生成，按时间看是 5 步，沿各自历史看则是 3 段。[看 Dressage 的历史分支图](http://127.0.0.1:1313/projects/agent-trajectory-management/#dressage-lineage)
+
+这三个例子都已用原仓测试通过验证。测试使用预设模型回复和测试 tokenizer，验证的是轨迹与样本的组装行为。
+
+## 2026-12-02 · 将轨迹管理归入 Post Training Infra
+
+**用户**
+
+把这个单独作为一个文件夹。我觉得要不先创建一个文件夹，放在后讯链，就在 repo reading 的下面，创建一个 topic，大标题是 post training infra，然后 post training infra 当中，trajectory management 作为一个子目录。这样我觉得比较合适，你觉得呢？
+
+**助手**
+
+我会把 `Post Training Infra` 设为 Repo Reading 下的专题入口，让 `Trajectory Management` 成为它的第一个子目录，并同步调整本地网页导航，保留之前的阅读链接。
+
+合适，已经按 **Repo Reading → Post Training Infra → Trajectory Management** 建好了。这样可以围绕同一个问题读多个框架。比如“第二次模型请求到来时，怎样接回第一轮已经生成的 token”，Slime 和 Dressage 的做法就放在同一篇里对照。
+
+```text
+00-repo-reading/topics/
+└── post-training-infra/
+    ├── README.md
+    └── trajectory-management/
+        └── README.md
+```
+
+可以从[专题首页](http://127.0.0.1:1313/projects/source-reading/post-training-infra/)进入，也可以直接读[轨迹管理正文](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/)或打开[本地 Markdown](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md)。
+
+已验证新目录导航、正文锚点和旧网址跳转。全站导航测试另在 Harbor Step 005 缺少网页入口处停止。
+
+<a id="trajectory-diagrams-20261202"></a>
+
+## 2026-12-02 · 从请求回包、前缀压缩读到样本导出
+
+**用户**
+
+我觉得这边你写的非常非常乱。我们都非常清楚这里是有两次模型请求，请尽量通过用图的方式，而并非直接给我非常大段的文字的方式来给出，说明这里到底是怎么做的。特别是，从一开始，两边到底是如何处理的，来看这件事情
+然后阅读的顺序肯定是：Agent 发出请求，模型服务返回请求并生成结果。然后 Agent 肯定是通过它要么是直接给 SG 浪直接发服务了，要么是通过先给 Proxy 这边记录了一下，之后再通过 Proxy 发送给 SG 浪推理请求服务。然后在 SG 浪这边再返回给 Proxy，Proxy 再返回给对应的 Harness 内部的 message 的部分。这是我的理解。
+然后我记得你之前说过的一系列内容，我只觉得这边的步骤不应该是这样子的。就是说 message 的部分，它是怎么一步步添加上去的，这部分我肯定是知道的，因为 learn clock code 那些东西我都学过，对吧？对应的 text，然后以及 tools assistant prompt 那些东西，我都知道。但是在这里如何处理一些别的问题，比如说针对于前缀，要么是被压缩了，context compression 了，context compaction 发生了，对吧？这一些类的情况下，我们首先是需要把整体的框架先捋清楚。捋清楚的这个部分，不单纯是说模型是如何发送请求的，以及我们在这边需要讲的比较特别的点，点是这里的 trajectory store 到底是如何管理这些请求的，这点也非常重要。并且最后是如何成为一份 sample 并反馈回去的，我觉得这个更加重要，对吧？
+
+**助手**
+
+我会用 `repo-reading-chapter-flow` 重排这篇正文。第一张图并排画 Slime 和 Dressage 的请求、回包和记录时点，再沿第二次请求画出前缀能接上、上下文压缩后接不上时，两边各自怎样交出训练样本。
+
+源码里有一个关键的时序差异。Slime 的 Adapter 先把回复写给 Harness，再登记这一轮。Dressage 的 Proxy 会在推理前选择历史分支，拿到生成结果后才写 `StepRecord`，然后把回复交给 Harness。`TrajectoryStore` 到会话收尾才接手，所以我会把它画在样本导出图里。
+
+正文已重画成三组对照图，按你说的顺序读。第一组从 Harness 发出请求开始，最后一组停在 rollout 拿到训练样本。[打开《从模型请求到训练样本》](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/)
+
+**① 请求经过谁，什么时候记下这一轮？**
+
+```text
+Slime    Harness → Adapter → SGLang → Adapter → 写回复给 Harness → record_turn
+Dressage Harness → Proxy   → SGLang → Proxy   → record_step     → 回给 Harness
+```
+
+在这两条 Coding Agent 路径里，Harness 都把请求发给中间层。你提到的“Proxy 在推理前记录一下”，具体要拆成两个时点：**推理前选历史分支，推理后才有生成 token 和 logprob，可以写成完整的 `StepRecord`**。图中 Dressage 取普通 JSON 回复路径。
+
+**② 第二次请求到来，旧前缀还能用吗？**
+
+```text
+旧前缀完整且 token 对齐     [原提示 → call → 工具结果 4 → done]     1 份 Sample
+整段旧历史被摘要替换        [原提示 → call]  [摘要 → done]          2 份 Sample
+```
+
+第二行仍是同一次任务。第二轮模型实际看见的是摘要，所以第二份样本也从摘要开始。Slime 把它挂到消息树的新路径，Dressage 为它建立新的 lineage。[看前缀与压缩对照图](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#context-compaction)
+
+**③ Store 在哪里接手，Sample 回到哪里？**
+
+```text
+Slime    TrajectoryManager 的会话树 → finish_session 导出 → rollout 拿到 Sample 列表
+Dressage SessionManager 的逐轮记录  → Proxy 按历史组段 → TrajectoryStore 发布段
+                                                    → rollout 取段，每段转一份 Sample
+```
+
+**Harness 收到模型回复，rollout 收到训练样本。** Dressage 的 `TrajectoryStore` 管的是会话收尾时已组好的段，逐请求记录由 `SessionManager` 持有。[看 Store、样本和 loss mask 图解](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#trajectory-export)
+
+本次 11 个原仓用例通过，使用的是测试模型回复。六幅图已在桌面和手机宽度核对。全站导航测试另停在 Harbor Step 005 缺少网页入口处。
+
+**本轮证据**
+
+固定版本为 Slime `18868a79` 与 Dressage `3e3142fe`。Slime 的两个 CPU rollout 参数用例以同一会话发两次请求，唯一的输入差别是第二轮是否以摘要替换历史。另两个 manager 用例检查线性样本和跨叶去重。Dressage 的四个 Proxy 用例覆盖 TITO 的正常续接、全量重建输入、无匹配前缀和交错分支，三个段转换用例检查单段、多段奖励占位和 mask/logprob 切片。技术解释见[图解正文](../../../../../../topics/post-training-infra/trajectory-management/README.md)。
+
+## 2026-12-02 · 正式 README 使用文本泳道图，原图文版作为候选稿
+
+**用户**
+
+暂时在 MD 文件中不放入这些图，暂时只是使用永道图来做对比，好吗？
+但是这里不直接移除这里的 diagrams。
+把这些作为不是 README 而是 potential README 放在一边。
+
+**助手**
+
+我会把现有图文版原样存为候选稿，保留 `diagrams/`。正式 `README.md` 改用 Markdown 里的等宽文本泳道图，对照两边的请求时序、前缀压缩和样本导出。我会沿用 `repo-reading-chapter-flow` 的泳道排版，核对网页也显示这一版。
+
+正式 README 已改为纯文本泳道图，按**请求回包 → 前缀续接或压缩 → 训练样本导出**对照 Slime 和 Dressage。[打开 README](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md) · [本地预览](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/)
+
+原图文版已原样另存为候选稿，六个 SVG 都保留在同目录的 `diagrams/` 中。[打开 potential-readme.md](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/potential-readme.md)
+
+## 2026-12-02 · 回查 rollout 记录，补齐模型请求的网络交接
+
+**用户**
+
+这里是否能够简单说一下这边的设计？我的理解是，Harness 发出的一系列请求会转接到对应的 adapter。然后，这里的 adapter 真的什么都没有发吗？就直接到 SGLAM 吗？请你重新看一下我们之前的记录，在本地写的关于 Rowart 这一方面的一系列记录，可以吗？
+我记得 Slime 是有 adapter，但我记得它好像也有网络的内存。然后，但是我们我的阅读 README.md 文件里面肯定有。
+
+然后 Dressage 这边，最近整体上好像都差不多，反正最后都是 Horonets 发到整整整整中国一系列的信息，怎样发到了 SG Lang 这边嘛，对吧？但是内部我记得是怎么处理消息，然后以及如何留下记录，肯定不是单纯地就这么简单的，只是通过这三个地方，肯定还有别的地方。请你仔细检查一下。
+
+**助手**
+
+我会回查本地 Slime 和 Dressage 的 rollout 阅读记录，再对照固定版本源码，核实三件事：Harness 拿到哪个地址，中间层实际向 SGLang 发什么，以及哪些数据留在本地会话里。正式 README 继续用文本泳道图。
+
+找到了你记得的记录。Slime Step 009 专门讲了两次 HTTP 请求，Dressage Step 006 则明确画出了沙箱内的 `RolloutLLMProxy` 和外部 Dressage Proxy。上一版把这两个代理合成了一格，也把 Slime 普通 JSON 回复的写出时点画早了。我会把这两处修正在第一组泳道里。
+
+**Slime 的 Adapter 确实会主动发出第二个 HTTP 请求。** 你记得的本地 README 里有这段，连发给 SGLang 的 JSON 和请求头都有示例。[原来的 Generate Tokens 阅读记录](</home/hongshi/projects/dextermayhewjd.github.io/slime_photo/4.Slime Core Components and Orchestration/4.1.Agent Rollout Adapters and Harnesses/3.Generate Tokens/README.md:235>)
+
+以 Claude Code 为例，Harness 负责启动 CLI、给它配置地址。每一轮真正发请求的是沙箱里的 Claude CLI。
+
+```text
+Slime
+Claude CLI ── /v1/messages ──▶ AnthropicAdapter ── /generate ──▶ SGLang Router → 推理 worker
+
+Dressage 原生黑盒 rollout
+Claude CLI ── /v1/messages ──▶ 容器内 RolloutLLMProxy
+           ── 由本地代理转成 /v1/chat/completions ──▶ 外部 Dressage Proxy
+           ── 由 SGLangRouterClient 发 /generate ──▶ SGLang Router 或指定 worker
+```
+
+**Slime 的 Adapter 同时做协议转换和会话管理。** 它收到 `system / messages / tools`，按当前会话的前缀和模板算出 `input_ids`，再把 `input_ids`、`sampling_params`、`rid` 和 `return_logprob: true` 发给 Router。你提到的内存状态也确实存在：`store[sid]` 留配置和前缀，`inflight[sid]` 跟踪在途请求，`TrajectoryManager` 留逐轮轨迹供最后导出 Sample。[本地 Step 009](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/slime/topics/01-coding-agent-rl/steps/step-009-adapter-request-entry/README.md) · [实际发送代码](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/adapters/common.py#L570-L632)
+
+**Dressage 上一版漏画了容器内的代理。** 本地代理转换协议、附上会话标识。外部 Proxy 才选择历史分支、构造输入 token、调用推理，并把结果登记为 `StepRecord`。回程也经过本地代理，Claude CLI 最终收到 Anthropic 格式的回复。`TrajectoryStore` 要等会话收尾才接收组好的段。[本地 Step 006 的去程与回程](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/dressage/topics/01-native-agent-rollout/steps/step-006-agent-execution/01-scope.md:140)
+
+我也修正了 Slime 的回包时点：普通 JSON 是**先构造响应对象 → 登记轨迹 → aiohttp 写出**，流式分支才会在登记前写出事件。正式 README 的第一组文本泳道已更新，三个使用模型替身或模拟上游的原仓用例通过。[打开修订后的泳道图](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#model-request-path)
+
+## 2026-12-02 · 对照第一步的协议转换与逐轮轨迹记录
+
+**用户**
+
+所以在这里的区别是什么呢？我清楚地记得，SLIME 是需要发送给对应的 adapter，然后 adapter 转化成为比较统一的格式之后，再发给 SGLang。这是这里的做法。然后对于 Dressage，它做的事情是全部转化成为 VLLM 的 chat completion，然后通过 select road 这种方式找到 SGLang 到底应该是……因为 select road 其实我得忘记是干嘛，然后它 build problem to token，然后发送给 SGLang。而 SGLang 返还给了 token 和 logit probabilities，然后记录当前的 step，step to probabilities，然后 AI 按照统一的格式，就是 OpenAI 的 chat reply，然后再返回给 Anthropic 的 reply。
+那么，这里在第一步有什么区别吗？还是说他们做到的都是在中间转化成为了某一种统一的格式，然后按照这种统一的格式，在 Dressage 这边是在 Proxy 层做了一层记录，对吗？那么 Slime 是在哪一层做的记录呢？
+
+**助手**
+
+我会按同一个 Claude CLI 请求核对两件事：两边把消息转成了什么，以及生成结束后谁真正写入轨迹。我也会在现有泳道图里标清 `_select_route` 选的对象。
+
+对，**两边都会转换消息，也都会在模型生成后记录这一轮。Slime 的记录发生在 Adapter 层，具体由 Adapter 持有的 `TrajectoryManager` 写入。Dressage 的记录发生在外部 Proxy 层，具体由 `SessionManager` 写入。**
+
+```text
+Slime    BaseAdapter._run_turn → TrajectoryManager.record_turn → TurnRecord 挂到 sid 的消息树
+Dressage 外部 Proxy        → SessionManager.record_step    → StepRecord 存入会话，带 lineage_id
+```
+
+**第一步的区别，是转换后的消息交给谁。** Slime 的 Adapter 把 Anthropic 消息和工具整理成内部格式，直接交给同一进程里的 tokenizer，再拿 `input_ids` 请求 SGLang。Dressage 多了一次 HTTP 交接：容器内代理把 Anthropic 请求转成 **OpenAI 兼容的 Chat Completions**，发给外部 Proxy，由外部 Proxy 编码并请求 SGLang。你说的“vLLM 的 chat completion”，更准确的名称是 OpenAI 兼容协议，这里实际执行推理的是 SGLang。
+
+**`_select_route` 选的是历史。** 比如第二轮带回了第一轮的 `call` 和工具结果 `4`，它要判断“这次请求接在哪个已记录的 step 后面”。确定分支和基础步骤后，`_build_prompt_tokens` 才构造本轮输入 ID。发给哪台推理 worker，是后面发送 `/generate` 时处理的另一件事。[Dressage 的历史选择](https://github.com/Accio-Lab/Dressage/blob/3e3142fe8ea07e4504c3b20a936a4c201a3de44c/dressage/proxy/server.py#L1000-L1084)
+
+两边记录的粒度也一致：**一次请求留一条生成记录，一条记录里有多个生成 token，每个 token 有自己的采样对数概率（logprob）。** Dressage 的 `TrajectoryStore` 到会话收尾才接手组好的轨迹段。[Slime 的记录调用现场](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/adapters/common.py#L463-L472) · [更新后的对照泳道图](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#model-request-path)
+
+<a id="trajectory-two-complete-swimlanes"></a>
+
+## 2026-12-02 · 对照两次模型请求的完整泳道，再定位逐轮记录
+
+**用户**
+
+那么我的意思是在当前的情况下，这里的 Cloud 发送给 Anthropic Adapter，再发给了 SGLang Router。Obvious 他在这里没有显示任何就是，他具体在哪一步收集了具体的轨迹。我其实不是特别清楚，就是说我们应该是对比的两个完全的，就是首先是两个完整的图，两个完整的永道图，对吧？相对完整的永道图，然后在这个相对完整的永道图上面，去找到其中的某一个小点，再把两个单独拿出来对比，对吧？那么，也就要求的是，如果一个东西在对应的层级上面能够找到同类的东西，那么他们其实起码在一张图里面都需要存在，对吧？但是当前的情况的感觉看上去好像不是这样子。
+
+当前的情况，Harness 具体发给谁？那么在这里是否是强调，强调的都是 ZRI 的情况下，一个是发给了对应的 Adapter，一个是发给了 RolloutLanguageModel 的 Proxy Adapter，在这边统一转换为形式。RolloutPolicy 也在统一转换形式。但是 RolloutPolicy、RolloutLanguageModelProxy 他还会发送给 DressageProxy，但是在 SLIME 就没有这样的一层，SLIME 就直接发给对应的 SGLang Router，对吧？
+
+但是在第二个请求到来的这边的时候，我们其实是不知道他是如何对比请求的。因为两方都应该存在类似于 TRAJECTORY 记录的部分，但是在第一个图里面这是没有的，在第二个图里面我们也不知道这个东西具体在哪。那么到底是应该在第一张图里面就把所有东西全部都囊括起来之后，再是做出一个张手的非常详细的一张图，然后再在分割的每个小点上面具体的展开，我觉得这样子是否是可能是一个比较好的方法？
+
+**助手**
+
+我会把正文改成你说的顺序：先并列给出两张完整泳道图，让第一轮轨迹写给谁、第二轮从哪里找历史、最后谁交回 Sample 都能直接在图上找到。后面的局部图只放大总图中标过的位置，继续用 Markdown 文本泳道。
+
+核对源码后，第二轮有个值得单独画出的区别。Slime 发给 SGLang 前查 Adapter 的前缀缓存，生成回来后才沿 `TrajectoryManager` 的消息树找挂接点。Dressage 在生成前就用第一轮的 `StepRecord` 选历史分支。我会把这几个动作放在推理请求的前后两侧。
+
+是，先各自跟完两次请求，再把同一时刻拿出来对照，更容易看清轨迹是谁写的、下一轮又是谁读的。上一版把 Slime 的记录动作放在 Adapter 的注释里，图上看不到接手的 `TrajectoryManager`。现在两张总图都从 Claude CLI 发请求一直画到 rollout 拿回 Sample。[Slime 完整泳道图](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#slime-overview) · [Dressage 完整泳道图](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#dressage-overview)
+
+| 观察时刻 | Slime | Dressage 原生 Coding Agent（TITO） |
+|---|---|---|
+| **A · CLI 发给谁？** | Claude CLI → `AnthropicAdapter` → SGLang Router。Adapter 自己编码并发 `/generate`。 | Claude CLI → 容器内 `RolloutLLMProxy` → 外部 Dressage Proxy → SGLang。本地代理转成 OpenAI 兼容请求，外部 Proxy 编码。 |
+| **B · 第一轮的 `call` 写给谁？** | Adapter 调 `TrajectoryManager.record_turn`，把第一轮生成挂到 `sid` 的消息树。同时，Adapter 把 `[P, call]` 和实际 token 留在自己的前缀缓存。 | 外部 Proxy 调 `SessionManager.record_step`，保存第一条 `StepRecord`，把 `[P, call]` 的快照加入会话前缀索引。 |
+| **C · 第二轮带回工具结果 `4`，怎么接？** | **推理前**查 Adapter 的前缀缓存，拼出本轮输入。**推理后**才沿 Manager 的消息树找到 `call`，挂上 `4 → done`。 | **推理前**，外部 Proxy 用 `_select_route` 查会话索引，选中第一步作为历史起点。**推理后**把第二条 `StepRecord` 写入已选分支。 |
+| **D · 谁交回 Sample？** | Manager 沿树拼出 Sample，经 Adapter 返回 rollout。 | 外部 Proxy 收尾组段，写入 `TrajectoryStore`。rollout 取回段，转成 Sample。 |
+
+**第二轮最值得看。** Slime 分两次回答“能不能接上”：发送前判断能否复用第一轮的真实 token，生成后判断新记录挂在哪个消息节点。Dressage 则在发送前就选定历史步骤和分支。因此，和 Slime 的 `TrajectoryManager` 对照逐轮记录时，应看 Dressage 的 `SessionManager`。`TrajectoryStore` 出现在会话收尾。[第二轮局部对照](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#match-second-request) · [整段历史被摘要替换时的对照](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#context-compaction)
+
+正式 README 使用文本泳道图，原图文稿和六张 SVG 保存在专题目录。已核对本地预览与 Markdown 中的图一致。[专题 README](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md)
+
+<a id="trajectory-local-questions-20261203"></a>
+
+## 2026-12-03 · 两张总图之后的局部图各讲什么
+
+**用户**
+
+好的，这里的总图一和总图二已经把请求和样本交付都说明清楚了，那么下面几个到底是在说哪些点呢？
+
+**助手**
+
+我会对照现有正文，看看总图下面每一块多回答了什么，尤其是第二轮如何认出第一轮，以及两轮生成怎样变成训练样本。
+
+下面有四张局部图，分别展开**第一轮的记录、第二轮的续接判断，以及训练样本的 loss mask**。 中间两张图对照的是同一个第二轮请求在两种输入下的结果。
+
+| 局部图 | 这一块具体在讲什么 |
+|---|---|
+| **A、B · 第一轮留下什么？** | A 的转发路径在总图里已经讲清，这里重点看 B。CLI 收到的是工具调用 `call`，框架还保存了输入 token、实际生成的 token 和逐 token 的 logprob。Slime 把 `TurnRecord` 挂到消息树，另存前缀缓存。Dressage 保存 `StepRecord`，给它的消息快照建索引。 |
+| **C · 第二轮怎么认出第一轮？** | 第二轮送来 `[P, call, 4]`，其中 `[P, call]` 是旧前缀，`4` 是新观察。Slime 在推理前查缓存复用旧 token，生成 `done` 后才在消息树上找挂接点。Dressage 在推理前就选中第一步，生成后把第二步写到已选分支。 |
+| **C 的摘要对照 · 什么情况下会拆成两份？** | 仍是同一会话、两次请求，只把第二轮输入整体换成 `[summary]`。这时找不到旧前缀，两次生成各自保留。本例导出 `[P, call]` 和 `[summary, done]` 两份 Sample。 |
+| **D · 拼成一份 Sample 后，究竟训练什么？** | 回到正常续接的 `[P, call, 4, done]`。模型生成的 `call` 和 `done` 参与策略损失。工具返回的 `4` 也要保留，因为模型看见它才生成 `done`，但它的位置 `loss_mask = 0`。 |
+
+A、B 下方的折叠项供回查 HTTP 请求和回包时点。末尾三个折叠项分别讲分叉后共享的 `call` 怎样只训练一次，请求交错时怎样找回各自的历史，以及一个任务拆成多份 Sample 后 reward 怎样归属。
+
+我把这几个观察点补在了总图二之后。[局部图导读](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#local-questions)
+
+<a id="trajectory-stacked-swimlanes-20261203"></a>
+
+## 2026-12-03 · 每个局部问题分别沿 Slime 和 Dressage 向下读
+
+**用户**
+
+但是这里流水线就不能这样子并排，不太好看出来。
+
+**助手**
+
+我会把总图下面的四处局部对照改成上下排列。每处先沿 Slime 的箭头读完，再看 Dressage 怎样处理同一个输入。第二轮会明确标出查历史、发起推理和写回记录的先后。
+
+四处局部对照已经拆开。第二轮的 Slime 图现在能一路读到“查 Adapter 缓存 → 推理 → 在消息树上挂接”，下方的 Dressage 图从同一份输入重新开始。我在核对网页上两图的实际位置。
+
+总图下面的四组局部泳道已改成**上下排列**。每组先读完 Slime，再从同一份输入开始读 Dressage。桌面和窄屏都已核对。[查看四组局部泳道](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#local-questions)
+
+以第二轮收到 `[P, call, 4]` 为例，两张图现在可以各自从上往下读。[打开第二轮泳道图](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#match-second-request)
+
+**Slime**
+
+```text
+Adapter 查前缀缓存，复用第一轮的 token
+  ↓
+SGLang 生成 done
+  ↓
+TrajectoryManager 在消息树上找到 call，挂上 4 → done
+```
+
+**Dressage**
+
+```text
+外部 Proxy 查会话历史，选中第一步及其分支
+  ↓
+SGLang 生成 done
+  ↓
+SessionManager 把第二步写入已选分支
+```
+
+<a id="trajectory-numbered-outline-20261203"></a>
+
+## 2026-12-03 · 开头的编号文档树与独立折叠泳道
+
+**用户**
+
+可以把对应的文档数放在开头，然后把每一个部分的结构都按照这样子来修改，但是要给出对应的一级标题的序号。
+
+**助手**
+
+我会把文档树放到开头，给五个主章节统一编号，并把每章正文和每张局部泳道图做成独立的折叠项。默认展开第 3 章和其中的 Slime 图，接着你当前的位置读。
+
+已把文档树放在开头，五个主章节按 **1–5** 编号，目录和正文标题一致。点击章节标题可以收起或展开整节，Slime 和 Dressage 的泳道图也可以独立开合。
+
+默认展开 **第 3 章「第一轮谁转发，谁记录结果？」** 和其中的 Slime 图。已验证桌面、窄屏及键盘操作。[打开本地预览](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/) · [查看 README](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md)
+
+## 2026-12-03 · 编号标题下方的开关与默认展开
+
+**用户**
+
+大体上没有问题，但这里的展开和折叠，特别是在一级标题下的内容，为什么可点击的按钮在标题上？
+
+**助手**
+
+我会看一下一级标题和折叠控件在 README 里是怎么嵌套的，再核对网页上实际能点的区域。
+
+**用户**
+
+以及所有内容默认展开，在需要时可以伸缩
+
+**助手**
+
+原因找到了：五个编号标题都写在 `<summary>` 里面，所以浏览器把标题整行当成了开关。我会把开关移到标题下方，让所有章节、泳道图和补充说明默认展开。
+
+之前把编号标题放进了 `<summary>`，所以点击标题就会折叠整章。现在五个标题独立显示，开关位于各标题下方，标为 **「展开 / 收起本章内容」**。
+
+**所有章节、泳道图和补充说明都默认展开。** 需要时可以收起整章，也可以单独收起一张图。已在桌面和窄屏验证点击与键盘操作。[查看本地预览](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/)
+
+## 2026-12-03 · 总图与局部的两级编号，首轮 HTTP 服务的职责
+
+**用户**
+
+好的，那么我们现在来看一下这边的放大 A、B、D 一轮到底谁转发谁记录结果部分。这里的 Dressage 和 Slime 的异共同之处到底在哪里？
+我们之前讲述的它的位置也不太一样，因为 Slime 还多了一个 LLM Proxy 层来代替掉了，它把原来 Azure Epic Adapter 这边的这个抽象又多分出来了一层。
+也就是说，Slime 的部分首先是需要先发送到 Anthropic 的 adapter 作为一个 service，然后 Dressage 这边是把 raw 号 language model，proxy 这边单独作为一个 service。
+就这个抽象之间的区别是否也需要提一下？
+在问账的第三节，我觉得这边的序号编排并不合适。两张总图应该用一级标题的 1.1 和 1.2 来给出，下面的内容如果是一级标题的话，应该是 2.1 和 2.2 和 2.3这是我的理解。
+
+**助手**
+
+我会核对两个 HTTP 服务分别在哪里启动、谁向 SGLang 发请求、谁登记生成结果，再把这个区别补进首轮小节。编号按你说的分成两组：总图用 1.1、1.2，局部放大用 2.1、2.2、2.3。
+
+**多出 `RolloutLLMProxy` 这一层的是 Dressage。** 两边的共同点是，Claude CLI 都先请求一个 HTTP 服务，由 SGLang 生成结果，拿到生成 token 和 logprob 后才记录这一轮。区别在于谁承担协议转换和推理请求。
+
+- **Slime** 的入口是 rollout 侧的 `AnthropicAdapter`。同一个 Adapter 接收 Anthropic 消息、编码输入、请求 SGLang Router。结果回来后，它调用 `TrajectoryManager.record_turn`。
+- **Dressage** 把这些职责拆给两个服务。容器内的 `RolloutLLMProxy` 接收 Anthropic 消息，转成 OpenAI 兼容请求发给外部 Dressage Proxy。外部 Proxy 编码输入、请求 SGLang，结果回来后调用 `SessionManager.record_step`。
+
+文档树和正文已同步改号。**1.1、1.2** 分别是 Slime 和 Dressage 总图。**2.1** 讲首轮转发与记录，**2.2** 讲第二轮续接，**2.3** 讲样本导出。2.1 的两张泳道图现在都从 Claude CLI 画起，可以直接看到第一跳发给谁。[查看 2.1 首轮泳道](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#record-first-turn)
+
+## 2026-12-03 · 2.1 的异同怎样集中观察
+
+**用户**
+
+好的，那我们再具体看一下这边的 2.1 内容。对比之后，能通过一同的方式来集中体现。有没有更好的方案？当前的两个涌道图没有任何问题，但“一同”的部分是否有更好的观察和理解方案？
+
+**助手**
+
+我会看 2.1 两张泳道图下面的“数据对照”，用同一轮 `call` 试一种更紧凑的读法，把共同的数据交接和不同的服务分工放在一起看。
+
+我建议把 2.1 末尾的「数据对照」改成一个问题：**接住 Claude 请求的组件，和拿到 SGLang 结果后发起轨迹登记的组件，是同一个吗？**
+
+读两张泳道图时，各找三根箭头就够了。
+
+| 观察哪根箭头 | Slime | Dressage |
+|---|---|---|
+| **A · CLI 的请求落到谁？** | `AnthropicAdapter` | 容器内 `RolloutLLMProxy` |
+| **B · SGLang 把生成 ID 和 logprob 回给谁？** | `AnthropicAdapter` | 外部 Dressage Proxy |
+| **B · 谁把这轮交给谁记录？** | Adapter → `TrajectoryManager.record_turn` | 外部 Proxy → `SessionManager.record_step` |
+
+**共同点看后两行。** 两边都是由直接拿到 SGLang 采样结果的组件发起登记。CLI 拿到可执行的工具调用 `call`，Manager 留下这一轮的输入 ID、生成 ID 和逐 token 的 logprob。
+
+**差异看前两行。** Slime 两行都是 `AnthropicAdapter`，协议入口和推理调用在同一个服务。Dressage 两行是不同的 Proxy，中间多一次 OpenAI 兼容的 Chat Completions HTTP 交接。
+
+这样，两张泳道图负责读**先后顺序**，图后的三行负责看**同一职责落在哪个组件**。
+
+## 2026-12-03 · 2.1 按共同方案对照具体实现
+
+**用户**
+
+不是，我是在说这里的 2.1 具体应该是怎样的修改，能够更加好地理解这里的相同点、共同采取了哪些方案，具体的实现上面有什么区别。
+
+**助手**
+
+我会直接改 2.1，把图后的“数据对照”改成三项共同设计：怎样适配请求、怎样采集真实生成、怎样让下一轮找回这条记录。每项先写两边为什么这样做，再写 Slime 和 Dressage 各自怎么实现。
+
+2.1 已经改成**先看两张泳道图，再按三个设计问题对照实现**。图里读调用顺序，图后每项先说明两边共同解决什么问题，再给出 Slime 和 Dressage 的具体做法。[直接看 2.1 的共同方案与实现差异](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#first-turn-design)
+
+| 共同采用的方案 | Slime 怎样实现 | Dressage 怎样实现 |
+|---|---|---|
+| **适配请求**。让 CLI 用 Anthropic 协议发消息，让 SGLang 用 token ID 推理。 | 一个 Adapter 完成消息转换、编码和推理请求。 | 本地代理先转成 OpenAI 兼容请求，外部 Proxy 再编码并请求推理。 |
+| **采集真实生成**。同一个 `call` 要交给 CLI 执行，也要为训练留下实际生成 ID 和逐 token 的 logprob。 | Adapter 调 `record_turn`，把 `TurnRecord` 挂到消息树的 `call` 节点。 | 外部 Proxy 调 `record_step`，把生成数据和分支归属存入 `StepRecord`。 |
+| **留下可查的历史**。第二轮带回 `[P, call, 4]` 时，要能从 `[P, call]` 找回第一轮记录。 | Adapter 把消息前缀、工具定义和 `turn` 一起缓存。 | 会话给消息快照建索引，按前缀找到候选 `step_id`，再取回原记录。 |
+
+## 2026-12-03 · Terminal 预览首轮转发与记录结构
+
+**用户**
+
+好的，我在这里。如何理解到的内容就是：按照当前的叙述，但这里的设计点除了我提到的，多了一个抽象层级，以及所谓的 RecordTen 和 RecordStep 这种名字上的差异，或者说具体数据结构上的差异是什么？
+是否适合在对应的小分点上面展开后，作为一个可以缩进的部分再缩进？
+只是用于理解双方的区别。
+现在 Terminal 中给出你觉得单在这一步上面的异同
+也就是 A B的异同
+
+给出一下你觉得比较合适的方案。
+在 terminal 中间展示出来
+
+**助手**
+
+我会用第一轮 `P → call` 核对两件事：A 转发时交出去的是什么，B 记录时 token、消息和历史归属分别存在哪里。然后在 Terminal 打印一份可以直接放在 2.1 小分点下面的缩进预览。
+
+**Terminal 图稿**
+
+候选位置：00-repo-reading/topics/post-training-infra/trajectory-management/README.md
+2.1 → ① 请求适配、② 生成采集 → 各嵌入一个默认展开的“实现差异”折叠项
+
+图稿原文见紧接的答复。
+
+**助手**
+
+适合再缩进一层。建议在 2.1 的 **A「请求适配」** 和 **B「生成采集」** 下各放一个默认展开的折叠项。外层用一句话讲共同做法，内层展示具体实现。Terminal 预览如下。
+
+```text
+2.1 · 第一轮 P → call（只列本轮相关字段）
+
+A · 请求适配
+  共同做法：CLI 发 Anthropic Messages，两边最终都用 input_ids 请求 SGLang。
+  ▾ 实现差异：消息在哪里变成 token？
+    Slime
+      AnthropicAdapter 在进程内把 messages + tools 编成 input_ids。
+    Dressage
+      RolloutLLMProxy 转成 OpenAI Chat Completions，经 HTTP 发给外部 Proxy。
+      外部 Dressage Proxy 再把 messages + tools 编成 input_ids。
+
+B · 生成采集
+  共同做法：SGLang 返回后，CLI 得到可执行的 call，会话留存本轮采样数据。
+  ▾ 数据结构差异：采样数据和历史归属各放在哪里？
+    Slime · record_turn 接收 Adapter 已构造的 TurnRecord
+      消息树：P → assistant(call)
+                   └─ 节点的 turn 指向 TurnRecord
+                      └─ prompt_ids、output_ids、output_log_probs
+      请求消息和回复消息单独传给 record_turn；节点的父子关系表示历史归属。
+
+    Dressage · record_step 用外部 Proxy 传入的字段构造 StepRecord
+      session.steps 中的 StepRecord
+        ├─ 采样：prompt_token_ids、response_token_ids、response_logprobs
+        ├─ 消息：request_messages = [P]，messages_snapshot = [P, call]
+        └─ 归属：step_id、lineage_id；首轮 route_base_step_id = None
+```
+
+B 最值得记住的是：**Slime 把采样记录挂到消息树节点上，沿节点关系看它属于哪段历史。Dressage 把消息快照和分支标识直接写进采样步骤，读这条 `StepRecord` 就能看到它的归属。** [Slime 的节点挂接](/home/hongshi/projects/slime/slime/agent/trajectory.py:535) · [Dressage 的记录构造](/home/hongshi/projects/Dressage/dressage/proxy/session_manager.py:490)
+
+## 2026-12-03 · 首轮采集和次轮查历史分别在哪里
+
+**用户**
+
+这样子已经挺好的了，但是那请求是配合深圳彩集都有了，那么历史查找呢？还是说历史查找已经包含在深圳彩集里面？
+此外，这里的 dress 也增加了一个 rollout language model proxy，但 SLIME 中只有 cloud-cli 和 Anthropic adapter，并没有中间这样一个层级
+這個對比的點也需要写进去吗？
+整体已经非常好
+请沿用当前的这个格式，在我们说的地方稍微进行一点拓展。
+
+**助手**
+
+我会沿用上一版的缩进格式，把 A 里多出来的 HTTP 交接画清楚，再给 B 补一层“怎样给历史查找留依据”。这里要区分登记时找树节点和下一轮推理前查历史。
+
+源码里能看到 Slime 的两次查找。`record_turn` 查消息树，决定把结果挂在哪里。下一轮发给 SGLang 前，Adapter 查 `prompt_prefixes`，决定复用哪些 token。我会把这两个动作放到 2.1 的同一个折叠项里，并在 A 标出 Dressage 多出的那一跳。
+
+**Terminal 图稿**
+
+图稿原文见紧接的答复。
+
+**助手**
+
+**历史查找单列更清楚。** Slime 在 B 查消息树，是为了把刚生成的 `call` 挂对位置。第二轮 C 查前缀缓存，是为了把第一轮的真实 token 接回输入。Dressage 多出的 `RolloutLLMProxy` 已标在 A，三个对照项都默认展开，可以分别收起。[查看 2.1 的对照](http://127.0.0.1:1313/projects/source-reading/post-training-infra/trajectory-management/#first-turn-design)
+
+```text
+2.1 · 第一轮 P → call
+
+A · 请求适配
+  共同做法　CLI 发 Anthropic Messages，SGLang 收 input_ids。
+  ▾ 谁把消息变成 token？
+    Slime    Claude CLI → AnthropicAdapter → SGLang Router
+             同一个 Adapter 编码并发 /generate。
+    Dressage Claude CLI → RolloutLLMProxy → Dressage Proxy → SGLang
+             容器内代理转 OpenAI Chat Completions，经 HTTP 交给外部 Proxy 编码并发 /generate。
+
+B · 生成采集
+  共同做法　拿到 SGLang 回包的组件发起登记，CLI 收到可执行的 call。
+  ▾ 谁登记，记在哪里？
+    Slime    AnthropicAdapter → TrajectoryManager.record_turn → call 节点上的 TurnRecord
+    Dressage 外部 Dressage Proxy → SessionManager.record_step → session.steps 中的 StepRecord
+
+③ 历史查找 · 首轮 A 查空 → B 留下 [P, call] → 次轮 C 用 [P, call, 4] 查回
+  ▾ 首轮写在哪里，次轮到哪里找？
+    Slime
+      B  Manager 查消息树定挂接点。Adapter 把消息、tools 和 turn 存进 prompt_prefixes。
+      C  Adapter 用 _session_prompt_ids 查缓存，复用首轮真实 token，再接工具结果 4。
+    Dressage（TITO）
+      B  SessionManager 给消息快照建 prefix_tree 索引，用 steps_by_id 保存记录。
+      C  外部 Proxy 用 _select_route 查候选，按 step_id 取回记录，校验前缀后沿原分支续接。
+```
+
+## 2026-12-03 · 在 Terminal 保留字段级对照
+
+**用户**
+
+2.1 · 第一轮 P → call（只列本轮相关字段）
+
+  A · 请求适配
+    共同做法：CLI 发 Anthropic Messages，两边最终都用 input_ids 请求 SGLang。
+    ▾ 实现差异：消息在哪里变成 token？
+      Slime
+        AnthropicAdapter 在进程内把 messages + tools 编成 input_ids。
+      Dressage
+        RolloutLLMProxy 转成 OpenAI Chat Completions，经 HTTP 发给外部 Proxy。
+        外部 Dressage Proxy 再把 messages + tools 编成 input_ids。
+
+  B · 生成采集
+    共同做法：SGLang 返回后，CLI 得到可执行的 call，会话留存本轮采样数据。
+    ▾ 数据结构差异：采样数据和历史归属各放在哪里？
+      Slime · record_turn 接收 Adapter 已构造的 TurnRecord
+        消息树：P → assistant(call)
+                     └─ 节点的 turn 指向 TurnRecord
+                        └─ prompt_ids、output_ids、output_log_probs
+        请求消息和回复消息单独传给 record_turn；节点的父子关系表示历史归属。
+
+      Dressage · record_step 用外部 Proxy 传入的字段构造 StepRecord
+        session.steps 中的 StepRecord
+          ├─ 采样：prompt_token_ids、response_token_ids、response_logprobs
+          ├─ 消息：request_messages = [P]，messages_snapshot = [P, call]
+          └─ 归属：step_id、lineage_id；首轮 route_base_step_id = None
+我的意思是沿用当前这里的内容的详细程度。
+
+**助手**
+
+我会按你贴的版本保留 A、B 的字段和树结构，在 A 标明多出的 HTTP 交接，再把历史查找补到同样的详细程度。
+
+**Terminal 图稿**
+
+图稿原文见本条最后的答复。
+
+**用户**
+
+当前不用直接修改预购上面的网页。
+
+**用户**
+
+当前不用直接修改hugo 上面的网页
+只需要考虑对应的信息就可以了
+
+**助手**
+
+刚才的字段展开已经写进了 2.1。我会撤回刚才这次网页改动，把详细对照放在这里。
+
+刚才这次 Hugo 改动已撤回，已核对本地预览与改动前一致。按你贴的详细程度，A 看协议在哪一层转换，B 看记录的字段和归属，③ 再看下一轮凭什么找到 B 的那份记录。
+
+```text
+2.1 · 第一轮 P → call（只列本轮相关字段）
+
+A · 请求适配
+  共同做法　CLI 发 Anthropic Messages，两边最终都用 input_ids 请求 SGLang。
+  ▾ 实现差异 · 消息在哪里变成 token？
+    Slime
+      Claude CLI → AnthropicAdapter → SGLang Router
+      Adapter 在进程内把 messages + tools 编成 input_ids，直接发 /generate。
+    Dressage
+      Claude CLI → RolloutLLMProxy → Dressage Proxy → SGLang
+      容器内的 RolloutLLMProxy 转成 OpenAI Chat Completions，经 HTTP 发给外部 Proxy。
+      外部 Dressage Proxy 再把 messages + tools 编成 input_ids，发 /generate。
+
+B · 生成采集
+  共同做法　SGLang 返回后，CLI 得到可执行的 call，会话留存本轮采样数据。
+  ▾ 数据结构差异 · 采样数据和历史归属各放在哪里？
+    Slime · record_turn 接收 Adapter 已构造的 TurnRecord
+      消息树　P → assistant(call)
+                   └─ 节点的 turn 指向 TurnRecord
+                      └─ prompt_ids、output_ids、output_log_probs
+      prompt_messages = [P] 和 response_message = call 单独传入。
+      节点的父子关系表示历史归属。
+
+    Dressage · record_step 用外部 Proxy 传入的字段构造 StepRecord
+      session.steps 中的 StepRecord
+        ├─ 采样　prompt_token_ids、response_token_ids、response_logprobs
+        ├─ 消息　request_messages = [P]，messages_snapshot = [P, call]
+        └─ 归属　step_id、lineage_id，首轮 route_base_step_id = None
+
+③ 历史查找 · 首轮留下什么，次轮到哪里找？
+  共同做法　B 留下可匹配的 [P, call]。C 收到 [P, call, 4]，在推理前查回第一轮。
+  ▾ 实现差异 · 从消息前缀怎样找到刚才那份记录？
+    Slime · B 的 record_turn 查消息树，决定当前结果挂在哪里
+      Adapter 随后往 session.prompt_prefixes 追加一个 PromptPrefix
+        ├─ messages = [P, call]　供下一轮匹配
+        ├─ tools                 一起核对工具定义
+        └─ turn                  指向 B 中同一份 TurnRecord
+      C 的 _session_prompt_ids 查这份缓存。本例复用 turn.prompt_ids
+      和 turn.output_ids，再拼上工具结果 4 的后缀。
+
+    Dressage（TITO）· 首轮 A 的 _select_route 查空历史，创建第一条 lineage
+      B 的 record_step 更新活动会话
+        ├─ session.prefix_tree          用规范化的 [P, call] 快照索引候选 step_id
+        └─ session.steps_by_id[step_id]  指向 B 中那份 StepRecord
+      C 的 _select_route 查候选，按 step_id 取回记录，再校验渲染后的前缀。
+      本例选中第一步，沿同一条 lineage 续接（append）。
+```
+
+## 2026-12-03 · 字段级对照写入本地 Markdown
+
+**用户**
+
+目前的所有内容只修改本地的MD 文件，并不直接修改 Hugo。
+
+**助手**
+
+我会把刚才的字段级对照写进本地轨迹管理 README 的 2.1，沿用 A、B 和历史查找三个默认展开的部分。
+
+当前阶段只更新 `00-repo-reading/` 下的本地 Markdown。2.1 已按你给的详细程度写入，分别展开了 A 的协议转换、B 的采样字段与历史归属，以及下一轮如何查回同一份记录。[查看本地 README 的 2.1](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:166)
+
+## 2026-12-03 · Terminal 预览 2.1 的修改方式
+
+**用户**
+
+2.1 · 第一轮 P → call（只列本轮相关字段）
+
+A · 请求适配
+  共同做法　CLI 发 Anthropic Messages，两边最终都用 input_ids 请求 SGLang。
+  ▾ 实现差异 · 消息在哪里变成 token？
+    Slime
+      Claude CLI → AnthropicAdapter → SGLang Router
+      Adapter 在进程内把 messages + tools 编成 input_ids，直接发 /generate。
+    Dressage
+      Claude CLI → RolloutLLMProxy → Dressage Proxy → SGLang
+      容器内的 RolloutLLMProxy 转成 OpenAI Chat Completions，经 HTTP 发给外部 Proxy。
+      外部 Dressage Proxy 再把 messages + tools 编成 input_ids，发 /generate。
+
+B · 生成采集
+  共同做法　SGLang 返回后，CLI 得到可执行的 call，会话留存本轮采样数据。
+  ▾ 数据结构差异 · 采样数据和历史归属各放在哪里？
+    Slime · record_turn 接收 Adapter 已构造的 TurnRecord
+      消息树　P → assistant(call)
+                   └─ 节点的 turn 指向 TurnRecord
+                      └─ prompt_ids、output_ids、output_log_probs
+      prompt_messages = [P] 和 response_message = call 单独传入。
+      节点的父子关系表示历史归属。
+
+    Dressage · record_step 用外部 Proxy 传入的字段构造 StepRecord
+      session.steps 中的 StepRecord
+        ├─ 采样　prompt_token_ids、response_token_ids、response_logprobs
+        ├─ 消息　request_messages = [P]，messages_snapshot = [P, call]
+        └─ 归属　step_id、lineage_id，首轮 route_base_step_id = None
+
+③ 历史查找 · 首轮留下什么，次轮到哪里找？
+  共同做法　B 留下可匹配的 [P, call]。C 收到 [P, call, 4]，在推理前查回第一轮。
+  ▾ 实现差异 · 从消息前缀怎样找到刚才那份记录？
+    Slime · B 的 record_turn 查消息树，决定当前结果挂在哪里
+      Adapter 随后往 session.prompt_prefixes 追加一个 PromptPrefix
+        ├─ messages = [P, call]　供下一轮匹配
+        ├─ tools                 一起核对工具定义
+        └─ turn                  指向 B 中同一份 TurnRecord
+      C 的 _session_prompt_ids 查这份缓存。本例复用 turn.prompt_ids
+      和 turn.output_ids，再拼上工具结果 4 的后缀。
+
+    Dressage（TITO）· 首轮 A 的 _select_route 查空历史，创建第一条 lineage
+      B 的 record_step 更新活动会话
+        ├─ session.prefix_tree          用规范化的 [P, call] 快照索引候选 step_id
+        └─ session.steps_by_id[step_id]  指向 B 中那份 StepRecord
+      C 的 _select_route 查候选，按 step_id 取回记录，再校验渲染后的前缀。
+      本例选中第一步，沿同一条 lineage 续接（append）。
+
+现在在 terminal 中给出你打算修改的一系列方式。
+并且我觉得当前这样的一个数据格是挺好的。首先，首先在 terminal 中打印出来这个部分
+
+**助手**
+
+我会先在 Terminal 原样打印你贴的 2.1，再用几行标出建议的修改位置。
+
+**Terminal 图稿**
+
+第一份是上方用户消息中的 2.1 原文。第二份是下方答复中的修改方案。
+
+**助手**
+
+Terminal 已先打印完整原稿，再打印本地 Markdown 的修改方案。
+
+```text
+拟修改位置　2.1 → 两张首轮泳道图之后 → 共同方案与实现差异
+
+① 请求适配（A）
+  外层放一句共同做法。展开后先列 Slime，再列 Dressage。
+  在 Dressage 的两个 Proxy 之间标出 HTTP /v1/chat/completions。
+  在两边实际编码的组件旁标出 messages + tools → input_ids。
+
+② 生成采集（B）
+  展开后直接用原稿里的两棵字段树。
+  Slime 从 call 节点读到 turn，再读到三个采样字段。
+  Dressage 从 session.steps 中的 StepRecord 分别读采样、消息、归属。
+
+③ 历史查找（B 留下，C 查回）
+  每个框架下面都按「首轮写入 → 次轮推理前读取」排。
+  Slime    写 PromptPrefix → 匹配 messages 和 tools → 从 turn 取回 token。
+  Dressage 写快照索引和 StepRecord → 查候选 step_id → 取记录、校验前缀。
+
+三个标题下各放一个默认展开的折叠项。收起后，仍能看到各项的共同做法。
+```
+
+**用户**
+
+就完整展示我刚才给你画的那一个部分
+
+**助手**
+
+按你贴的原稿完整展示。
+
+Terminal 和答复均完整展示本条首条用户消息的图稿，从“2.1 · 第一轮 P → call（只列本轮相关字段）”到“本例选中第一步，沿同一条 lineage 续接（append）。”。
+
+**用户**
+
+那么就按照这个方式来，看一下 2.1 的具体实现差异的部分
+
+**助手**
+
+我会把本地 README 的 2.1 图后对照按刚才的图稿排版，让 `call` 节点、采样字段和下一轮查找用的索引都能沿缩进直接读出来。
+
+已按这份图稿更新本地 2.1。三个部分各自默认展开，可以分别收起。[查看本地 README 的实现差异](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:166)
+
+答复随后完整展示本条首条用户消息中的 2.1 图稿。
+
+**用户**
+
+为什么当前 MD 文件当中的这一系列格式和在 Terminal 当中有区别不一样？
+请给出具体的原因和理由。
+
+**助手**
+
+我会对照本地 README 的写法和 Terminal 图稿，具体指出哪些差异来自排版选择，哪些来自 Markdown 渲染。
+
+**差异主要是在写入 README 时产生的。** 我把你确认的 Terminal 图稿重新排成了 Markdown 段落，保留了字段和顺序，却改了换行、缩进和对齐。上一条说“已按这份图稿更新”，没有讲清这个区别。
+
+| 你看到的区别 | 具体原因 |
+|---|---|
+| Terminal 里 `A · 请求适配` 独占一行，`共同做法` 缩进到下一行。MD 里两者在同一行。 | 我把标题和共同做法写进了同一个段落。这个差异在 MD 源文件里就已经存在。[README 第 171 行](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:171) |
+| Terminal 里 `▾ 实现差异`、`Slime`、调用链逐层向右缩进。MD 里可以折叠，但展开后几行靠左。 | 我用 `<details open>` 和 `<summary>` 实现折叠，又用行尾 `\` 强制换行。折叠标签控制显隐，行尾 `\` 控制换行，两者都不会自动补回原稿的缩进。[README 第 173 行](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:173) |
+| Terminal 里树枝和字段说明按列对齐。MD 里 `└─` 的起点、`tools` 和 `turn` 后面的说明位置不同。 | Terminal 按字符格保留原稿空格。我在 MD 里改用了全角空格和行内代码，也删掉了用于对齐说明的填充空格。预览时正文与代码还可能使用不同字体。[README 第 194 行](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:194) · [第 216 行](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:216) |
+
+我这样排版，是为了让小项可以独立折叠，并把源码链接放在对应字段旁边。**这两个需求都允许保留原稿的排版**。折叠项内可以放原样的 `text` 代码块，源码链接可以放在块外。当前的差异来自我选用的写法。
+
+**用户**
+
+那么，是否也是因为折叠块的部分太多了，导致出现这样的问题？如果折叠块的部分稍微小一点的话，是否会不一样？我希望在 MD 文件当中展示的格式能和 terminal 当中的完全一致，需要怎么修改？
+
+**助手**
+
+我会把 2.1 的对照正文放进一个 `text` 代码块，保留外层折叠，把源码链接放到块外，再逐字符核对它和 Terminal 原稿。
+
+折叠块的数量会影响 **A、B、③ 之间的间距**。每多一个折叠项，就多一行可点击的标题。把折叠范围缩小，只会改变点击后收起哪些行。之前 `└─` 和字段说明没有对齐，直接原因是我把原稿拆成了普通段落，并改写了用于对齐的空格。
+
+我已经把本地 2.1 改成**一个默认展开的折叠项，里面放一整块 `text` 原稿**。A、B、③ 现在一起展开和收起，源码链接放在代码块外。已逐字符核对，**46 行正文与 Terminal 原稿完全一致**，包括空行、缩进和树枝位置。[查看本地 2.1](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:166)
+
+这次只改了本地 Markdown。以后若同步到 Hugo，现有网页检查会把新增的对照代码块也算作泳道图，届时需要区分两者。[现有检查](/home/hongshi/projects/dextermayhewjd.github.io/tests/test-project-navigation.sh:50)
+
+**用户**
+
+这里只有请求适配、声称采集和历史查找这几个小点需要做到可以折叠，别的都不需要。还是你觉得目前这种状态是最好的？
+
+**助手**
+
+我会把 2.1 的折叠按钮放在「请求适配」「生成采集」「历史查找」这三个小点上，让它们各自收起，并保留 Terminal 原稿里的字段树和缩进。
+
+我觉得这三个小点分别折叠更合适。比如只想复习历史查找时，可以收起请求适配和生成采集，直接对照 Slime 的 `prompt_prefixes` 与 Dressage 的 `prefix_tree`。
+
+本地 2.1 已按这个方式调整。**请求适配、生成采集、历史查找**各有一个按钮，默认展开。两张泳道图和源码说明直接显示。三项的正文继续使用等宽代码块，已核对字段树、缩进和换行与 Terminal 原稿一致。[查看本地 2.1](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:158)
+
+## 2026-12-03 · B 的采样粒度与消息归属
+
+**用户**
+
+我是否可以理解为，当前 SLIME 和 DRESSEDGE 中这一系列生成采集的部分，DRESSEDGE 做到的内容只是把对应的 PROMPT ID、RESPONSE ID 和 RESPONSE 的 probabilities（包括 LOCK probabilities）记录下来，但是并没有做到像 SLIME 一样的细颗粒度？
+也就是这边的必胜成材鸡的部分
+
+**用户**
+
+我是否可以理解为，当前 SLIME 和 DRESSEDGE 中这一系列生成采集的部分，DRESSEDGE 做到的内容只是把对应的 PROMPT ID、RESPONSE ID 和 RESPONSE 的 probabilities（包括 LOCK probabilities）记录下来，但是并没有做到像 SLIME 一样的细颗粒度？
+也就是这边的生成采集的部分
+
+**助手**
+
+我会对照 `TurnRecord` 和 `StepRecord` 的字段，分别看采样细到哪一级，以及记录怎样关联到消息历史。
+
+你记对了 Dressage 的三个核心采样字段。**如果“细颗粒度”指每个生成 token，Slime 和 Dressage 在 B 这一步都记录到了 token 级。**
+
+假设同一个工具调用 `call` 由 3 个 token 生成。Slime 用 `output_ids[i]` 和 `output_log_probs[i]` 配对，Dressage 用 `response_token_ids[i]` 和 `response_logprobs[i]` 配对。两边都能查到第 2 个生成 token 的 ID 和它的 **logprob**，也就是该 token 在当时上下文下被采样的概率的对数。[Slime 的字段与长度检查](/home/hongshi/projects/slime/slime/agent/trajectory.py:393) · [Dressage 的采集调用](/home/hongshi/projects/Dressage/dressage/proxy/server.py:2479)
+
+**你在图里看到的差别，是这一轮生成怎样关联到消息历史。**
+
+- **Slime** 把 `TurnRecord` 挂在 `P → assistant(call)` 的 `call` 节点上。采样字段在 `turn` 里，沿父节点能看到它接在哪段历史后面。[Slime 的挂接逻辑](/home/hongshi/projects/slime/slime/agent/trajectory.py:398)
+- **Dressage** 把采样字段、请求消息 `[P]`、生成后的快照 `[P, call]` 和分支标识 `lineage_id` 放进同一份 `StepRecord`。图里的三个采样字段只是节选，这份记录还包含 `raw_response_text` 等字段。[Dressage 的记录构造](/home/hongshi/projects/Dressage/dressage/proxy/session_manager.py:490)
+
+**用户**
+
+但是你觉得它们的最终意义一样吗？因为 SLIME 把这个放在了一个树的节点上面，也就是说它最后的消息会长成一棵树。但是 DRESSAGE 是根据前向的 Lineage，把这一棵树具体的、可用的所有 sample 的片段直接切分下来保存。
+虽然最后在利用的时候可以直接通过这种方式看到，或者说直接转化为 sample 的效率是最高的，但是如果做 pre-search 的话，那么是否没有办法去预判在哪一个节点上面增加更多的消息，这样的实验是没有办法做的？
+
+**助手**
+
+我会核对 Dressage 在会话进行中怎样选分支、什么时候才切成训练片段，再用“回到较早的一步，多试一条回复”这个例子对照 Slime。
+
+**如果你的 pre-search 指“回到一个已经走过的步骤，再试另一条后续路径”，Dressage 可以做。** 两者的训练目标相近，都要把多轮生成交成可训练的样本。你这里把 Dressage 的两个时刻合在了一起。**会话进行中选分支，会话结束时才切训练段。** [Dressage 选分支](/home/hongshi/projects/Dressage/dressage/proxy/server.py:1000) · [收尾时切段](/home/hongshi/projects/Dressage/dressage/proxy/server.py:2800)
+
+Dressage 的 TITO 测试里就有一个三次请求的例子。后两次都从**第一步的同一份消息快照**出发。[三次请求与分支断言](/home/hongshi/projects/Dressage/tests/test_proxy.py:4499)
+
+```text
+第 1 次   root → one                      create
+                 ├─ 加消息 append → two    append
+                 └─ 加消息 branch → three  branch
+```
+
+第 3 次请求到来时，第 2 步已经走完。Dressage 仍能匹配到第 1 步的快照，发现它是这条 lineage 的较早步骤，就以第 1 步为起点创建新 lineage。Slime 对应的做法是，生成回来后沿消息树找到匹配节点，把新的后续消息和生成结果挂上去。**一个用历史 step 标记分叉，一个用消息节点的父子关系表示分叉。** [Dressage 创建分支](/home/hongshi/projects/Dressage/dressage/proxy/server.py:1069) · [Slime 挂接消息](/home/hongshi/projects/slime/slime/agent/trajectory.py:398)
+
+如果你说的“预判”是**在下一次请求发出前，主动决定哪个节点值得再探索**，那是搜索策略的职责。实验可以由 rollout 或搜索控制器选中旧步骤、取它的消息前缀、追加候选动作并发起请求。如果候选动作依赖沙箱里的文件状态，还要恢复或重放到那个时刻。两种轨迹表示都能记录探索出来的分支，单凭它们无法判断哪个节点最值得探索，也无法断定哪种转 Sample 的效率最高。
+
+**用户**
+
+不是，我的意思是，如果只是考虑 dressage 的使用历史的 step 来标记分叉，它会创造新的 lineage，但它并不像一开始 dressage 里面的 root tree 一样，是我的理解。
+也就是说，如果在构建一个对应的可视化节点生产路径的过程中，Linux 虽然依旧保留了这样的数据结构，但它因为直接切出去，那么这里是否依旧合适？或者说，它作为一个 base，两者中间除了具体如何生成可供训练的 sample 片段之外，这两个数据结构是否会导致任何形式上的不一样？
+
+**助手**
+
+我会核对 Dressage 在分叉时保存了哪些父子关系，以及收尾后的训练段还保留哪些关系。这直接决定了可视化里能画出哪些节点和边。
+
+**会有区别。Dressage 适合做「每次模型生成从哪一步分叉」的可视化。Slime 的树更直接地支持「每条消息挂在哪个节点」的可视化。** 可以用同一次分叉看清这个差别。
+
+```text
+Slime · 一个节点是一条消息
+P → assistant(call)
+       ├─ tool(4) → assistant(done₁)
+       └─ tool(5) → assistant(done₂)
+
+Dressage（TITO）· 一个节点是一次模型生成
+step 1 · call  [lineage L1]
+  ├─ step 2 · done₁  [L1，append，base = step 1]
+  └─ step 3 · done₂  [L2，branch，base = step 1]
+```
+
+**你说的“切出去”，在 Dressage 里是给新路径一个 `lineage_id`。** `L2` 自己有一个起点，同时保留 `branch_from_step_id = step 1`。所以画图时，`step 3` 仍然连回 `step 1`。甚至会话结束后，TITO 的 lineage 段还带着 `branch_from_step_id` 和 `step_ids`，逐步快照也带着 `route_base_step_id`。拿到这些元数据，就能重建**已发生的 step 分叉**。[分叉创建](/home/hongshi/projects/Dressage/dressage/proxy/server.py:1079) · [训练段元数据](/home/hongshi/projects/Dressage/dressage/proxy/server.py:1559) · [逐步快照元数据](/home/hongshi/projects/Dressage/dressage/proxy/server.py:1446)
+
+**真正影响可视化的是 `tool(4)` 这一层。** 在 Slime 中，它本身就是 `MessageNode`，可以直接沿 `parent` 和 `children` 找上下游。在 Dressage 中，`tool(4)` 出现在 `step 2` 的请求消息里，没有单独的 `step_id`。要让它成为图上可点击的节点，可视化层需要读取消息快照，比较父子两步之间新增了哪些消息，再把它画在连接线上。Dressage 的 `prefix_tree` 用来按消息前缀找候选 step，也不会直接提供这样一棵逐消息树。[Slime 消息节点](/home/hongshi/projects/slime/slime/agent/trajectory.py:62) · [Dressage 步骤字段](/home/hongshi/projects/Dressage/dressage/proxy/session_manager.py:95) · [前缀索引](/home/hongshi/projects/Dressage/dressage/proxy/session_manager.py:53)
+
+所以，如果你的图要回答**“哪次生成之后试了两条路？”**，Dressage 可以直接作为基础，按 step ID 连边即可。如果要回答**“在哪条工具消息之后分叉？”**，Slime 已把这个位置表达成节点，Dressage 则需要从消息快照补出这一层。
+
+**用户**
+
+也就是说，在对应生成后续工具时，Dressage 需要考虑的内容是：需要通过已有的数据结构把原先的那条消息数给直接拼出来。但是 SLIME 虽然说实现的功能是一样的，但是 SLIME 这个数据结构天生保留了这样的一个分叉的特质，是我的理解？
+
+**助手**
+
+我会用 `call → tool(4)` 这个例子，把“准备下一轮推理”和“画出逐消息分叉”区分开。
+
+**对，你对 Slime 的理解是准确的。** 再把 Dressage 那句里的“什么时候需要拼”说精确一点。**要画逐消息树时才需要还原，要继续下一轮推理时，只需要当前这条路径。**
+
+- **继续推理。** 工具返回 `4` 后，Harness 发来 `[P, call, tool(4)]`。Dressage（TITO）匹配到生成 `call` 的历史 step，用这一步的 token 和新增后缀构造下一轮输入。整个过程无需先拼出会话的所有分支。Slime 在这个时点也通过 Adapter 的前缀缓存准备输入。[Dressage 组装输入](/home/hongshi/projects/Dressage/dressage/proxy/server.py:2080) · [Slime 组装输入](/home/hongshi/projects/slime/slime/agent/adapters/common.py:416)
+- **查看分叉。** 假设同一个 `call` 后分别出现 `tool(4)` 和 `tool(5)`。后续两轮登记后，Slime 的 `call` 节点直接有这两个消息子节点。Dressage 原生也保留了**哪两个生成 step 从同一个历史 step 接出**。如果还要把 `tool(4)`、`tool(5)` 各画成独立节点，才需要从两条请求的消息快照中把它们展开。[Slime 消息树挂接](/home/hongshi/projects/slime/slime/agent/trajectory.py:398) · [Dressage 的消息与分支字段](/home/hongshi/projects/Dressage/dressage/proxy/session_manager.py:95)
+
+**用户**
+
+也就是说，实际上面并不会有特别多的区别，或者说功能上面其实并没有特别多的区别，只不过是说数据结构不同，导致后期如果要恢复的时候，进行的操作是不完全一致的？
+以及我比较想知道那颗具体的消息数的数据结构，虽然是很直观的，但是在处理具体数据的时候，是否会导致一个效率问题，或者说计算复杂度的问题？
+
+**助手**
+
+我会核对 Slime 挂接消息、沿叶子导出样本，以及 Dressage 查历史 step 的实际循环，看看分支数量和共享前缀长度分别影响哪一步。
+
+**就记录分叉、续接历史、产出训练样本这三件事，你的理解基本成立。** Slime 直接保存消息之间的父子关系。Dressage 直接保存生成 step 之间的分叉关系，要画到每条工具消息时，再从快照展开。这个差异也会影响**写入时怎么找位置、导出时要重复走多少路**。
+
+Slime 消息树的开销可以看两个动作。
+
+| 动作 | 实际怎么走 | 什么时候开销变大 |
+|---|---|---|
+| **登记一轮** | `record_turn` 从根开始匹配请求历史。在每一层，顺序检查 `children`，找到匹配消息才往下走。找到父节点后，追加一个子节点是摊销 `O(1)`。 | 单链有 `d` 条历史消息时，约做 `d` 次消息比较。如果 `call` 下已有 20 种工具结果，要挂第 21 种，光这一层就可能比较 20 次。消息内容越长，单次比较也可能越贵。[找挂接点](/home/hongshi/projects/slime/slime/agent/trajectory.py:450) |
+| **导出样本** | `get_trajectory` 枚举叶子，每个叶子都沿 `parent` 回到根。仅这一步回溯的工作量就是**所有叶子深度之和**，后面还有 token 拼接。 | 假设 20 条路径共享前 100 个消息节点。树里这段前缀只存一份，但导出 20 条路径时，共享部分会贡献约 `20 × 100 = 2,000` 次节点访问。[按叶导出](/home/hongshi/projects/slime/slime/agent/trajectory.py:425) · [沿父节点回溯](/home/hongshi/projects/slime/slime/agent/trajectory.py:110) |
+
+**一个容易忽略的情况是长单链。** 即使完全没有分叉，只要每轮都从根重读越来越长的历史，跑 `T` 轮、每轮增加固定条数的消息，累计挂接比较次数也可以达到 `O(T²)`。这是轨迹登记的复杂度，模型推理耗时要另算。[逐轮挂接](/home/hongshi/projects/slime/slime/agent/trajectory.py:398)
+
+Dressage 也有查找成本。按已知 `step_id` 取记录很快，但**从新请求判定应该接到哪个 step** 时，当前实现会给不同长度的消息前缀计算指纹，再把其余历史 step 加入候选，逐个校验渲染后的前缀。因此，两种结构都有随历史增长的成本。上面的复杂度来自源码里的循环，实际哪一侧更快，需要用相同消息长度、轮数和分支数测量。[Dressage 候选生成](/home/hongshi/projects/Dressage/dressage/proxy/session_manager.py:78) · [候选校验](/home/hongshi/projects/Dressage/dressage/proxy/server.py:1013)
+
+**用户**
+
+所以，从这个两个角度来看，他们有任何优劣吗？
+
+**助手**
+
+我会按刚才的两个角度对照：拿到一条新请求时怎样找到历史，以及会话结束后怎样恢复路径、导出样本。
+
+有。**如果你要做 Coding Agent 的逐消息分叉可视化，我会选 Slime 的消息树作基础。如果你要按模型调用追溯分支、查看训练段，我会选 Dressage 的 `StepRecord + lineage`。** 两种表示让不同的操作更直接。
+
+| 角度 | Slime 消息树 | Dressage（TITO） |
+|---|---|---|
+| **恢复路径、解释分叉** | 从 `call.children` 就能看到 `tool(4)` 和 `tool(5)` 两条路，共享历史在消息树里只表示一次。代价是要查看某个叶子的完整历史，得沿 `parent` 回溯。[消息节点](/home/hongshi/projects/slime/slime/agent/trajectory.py:102) | 已知 `step_id` 就能取到该步的消息快照和分支归属，回答“这次生成从哪一步接出”很直接。要把两条工具结果分别画成节点，则要比较父子步骤的快照。[步骤字段](/home/hongshi/projects/Dressage/dressage/proxy/session_manager.py:95) |
+| **计算开销、导出样本** | 登记时沿匹配路径向下走，分叉处扫描兄弟节点。导出时每个叶子都回到根，所以**共享前缀很长、叶子很多**时会反复走同一段。[挂接](/home/hongshi/projects/slime/slime/agent/trajectory.py:450) · [导出](/home/hongshi/projects/slime/slime/agent/trajectory.py:425) | 每步已经带有拼段用的 token 和 mask，收尾时可以按段逐步拼接。代价在找历史和分组上。新请求要校验候选，当前实现还会**为每条 lineage 扫一遍全部 step**。若有 `L` 条 lineage、`S` 个 step，仅这次分组就是 `O(L × S)`。[候选查找](/home/hongshi/projects/Dressage/dressage/proxy/session_manager.py:76) · [分组](/home/hongshi/projects/Dressage/dressage/proxy/server.py:670) · [拼段](/home/hongshi/projects/Dressage/dressage/proxy/server.py:1535) |
+
+对你关心的场景，**Slime 的优势是能直接指出“哪条具体消息处分叉”，Dressage 的优势是能直接取出“某次生成当时看到了什么、属于哪条分支”**。至于训练样本交付速度，上述循环说明了各自在哪里付成本。没有同一批轨迹的实测，无法排出总体快慢。
+
+**用户**
+
+那么你觉得有必要把这个 PN 的对比写在 MD 文档里面，还是说不需要？
+
+**助手**
+
+我会看一下 2.1 现有的收尾位置，判断这段对比放在哪里能帮你读懂字段树。
+
+**值得写。** 我建议放在 **B「生成采集」两棵字段树的下面**，用两行回答读者看完图最容易产生的问题。两边都记录到 token 级，为什么还要用不同的数据结构？这两行跟着 B 一起折叠。[本地 README 的 B 小节](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:180)
+
+拟写入的两行是
+
+> **Slime** 把 `turn` 挂在消息节点上。想看同一个 `call` 后出现了哪些工具结果，沿 `children` 就能看到各条分支。  
+> **Dressage** 把消息快照和分支归属放进 `StepRecord`。想看某次生成收到了哪些消息、从哪一步接出，读这条记录就能找到。要画逐消息树，再从快照展开工具消息。
+
+**计算开销留在 2.3「样本导出」更合适。** 到那里再对照 Slime 如何从各叶子回溯共享前缀、Dressage 如何按 lineage 筛选 step，读者可以把开销对应到具体操作。总体快慢目前没有实测结论。
+
+**用户**
+
+好的，那么就这么写。
+
+**助手**
+
+我会把两行取舍放在本地 README 的 B 字段树下面，再把两种导出开销放到 2.3 对应的泳道图旁边。
+
+已写入本地 README。
+
+- **2.1 · B 生成采集**　两棵字段树下补了两行取舍。看某条消息之后有哪些分支，沿 Slime 的 `children`。看某次生成的输入和分支归属，读 Dressage 的 `StepRecord`。这两行随 B 一起折叠。[查看字段树下的对比](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:199)
+- **2.3 · 样本导出**　两张泳道图下分别说明 Slime 回溯共享前缀的开销，以及 Dressage 按 lineage 筛选 step 的开销。[Slime 导出](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:360) · [Dressage 导出](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:382)
+
+**用户**
+
+目标想要知道 2.2 和 2.1 之间，第二轮如何接回第一轮的部分，有什么特定的区别？还是说我们在 2.1 的第三条里面已经讲清楚了？还是说这边单独拿出来，仔细地看一下是如何处理的？
+
+**助手**
+
+我会把 2.1 第三条和 2.2 对着同一个 `[P, call, 4]` 读，指出哪些内容重复，哪些只有跟到第二轮回包后才能看清。
+
+**2.1 的第三条已经讲清了正常续接的前半程，2.2 值得单独读后半程。** 你在 2.1 已经看到，第二轮带回 `[P, call, 4]` 时，Slime 去哪里找第一轮的真实 token，Dressage 怎样找到 `step 1` 并选中 `append`。这部分确实有重叠。[2.1 · 历史查找](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:205)
+
+**2.2 要看的是，拿旧 token 拼出输入之后，新生成的 `done` 究竟接在哪里？** 以 `/generate` 为界看，两边的区别就很清楚。
+
+```text
+Slime
+  推理前　Adapter 查前缀缓存 → 复用第一轮 token，接上 4 的后缀
+  回包后　Manager 再查消息树 → 找到 call 节点，挂上 4 → done
+
+Dressage（TITO）
+  推理前　Proxy 选定 step 1 和它的 lineage → 沿这条历史拼输入
+  回包后　record_step 沿已选的 lineage 写入 step 2，记录 base = step 1
+```
+
+Slime 的两次查找用途不同，一次决定**喂给模型哪些 token**，一次决定**把结果挂到哪个节点**。Dressage 在发起推理前就选好了基础步骤，回包后沿用这个选择。[2.2 · Slime 泳道](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:251) · [Dressage 泳道](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:271)
+
+我建议**保留 2.2**。读完上面四行，再把第二轮输入换成 `[summary]`，旧前缀完全消失。这个例子里，Slime 把 `summary → done` 挂成同一棵树上的另一条路径，Dressage 创建新的 lineage。这样就能看清，**同一个会话里的第二次请求，既可能续接，也可能另起路径**。[2.2 · 前缀换成摘要](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:289)
+
+**用户**
+
+或者说，这里的 2.2 和 2.3 在详细查看 C 和 D 的过程当中：一个是在看如何在每一个 step 当中把新的内容加到 2.2 当中去；另外一个是在每个 step 结束的时候，如何把内容还原成为一份对应的训练样本？
+
+**助手**
+
+我会对照 C 和 D 的触发点，尤其是你说的“每个 step 结束”到底对应一次模型回包，还是整个会话收尾。
+
+基本正确。需要改一个时间点。**2.2（C）按模型调用更新轨迹，2.3（D）在整个会话收尾时把轨迹组装成训练样本。**
+
+```text
+第一轮结束   P → call             登记第一轮，留下可查的历史
+第二轮开始   [P, call, 4]         查第一轮，准备这次推理的输入  ┐
+第二轮结束   模型生成 done         把本轮结果接到相应的历史上    ┘ C · 2.2
+会话收尾     两轮记录 + 任务奖励    组装并交付训练 Sample          D · 2.3
+```
+
+**C 的产物是更新后的轨迹。** Slime 在 `call` 节点下挂上 `4 → done`。Dressage 沿已选的 lineage 写入 `step 2`。如果 Agent 继续发第三次请求，还会重复这类续接。[2.2 · 第二轮如何续接](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:243)
+
+**D 的产物才是训练 `Sample`。** 本例正常续接，**两次模型调用合成一份样本**。`call` 和 `done` 参与训练，工具返回的 `4` 保留为上下文，loss mask 为 0。若会话中出现分支或分段边界，同一次收尾也可能导出多份样本。[2.3 · 从轨迹到训练样本](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:339)
+
+**用户**
+
+所以这里的 2.2 和 2.3 更多的是在详细说明，应该如何正确使用 2.1 当中提到的这个 Session Manager 或者说 Schedule Manager 中的数据结构，以及这个数据结构每次到底存和放了哪些东西，这是我的理解。
+
+**助手**
+
+我会把你的理解对回三个小节，顺便核对 Slime 和 Dressage 各由谁持有这些数据。
+
+对，你抓住了这三节的主线。**2.1 看首轮留下什么，2.2 看下一轮怎样读旧记录、写新记录，2.3 看会话收尾时怎样把累计记录变成训练样本。** 这里的类名是 Slime 的 `TrajectoryManager` 和 Dressage 的 `SessionManager`。
+
+| 小节 | Slime | Dressage（TITO） |
+|---|---|---|
+| **2.1 · 首轮写** | Manager 把 `TurnRecord` 挂在 `call` 节点。Adapter 另存 `[P, call]` 的前缀缓存。 | Manager 保存 `StepRecord`，并给 `[P, call]` 的消息快照建索引。 |
+| **2.2 · 次轮读，再写** | 推理前，Adapter 查自己的缓存组输入。生成 `done` 后，Manager 查消息树，把 `4 → done` 挂到 `call` 后面。 | 推理前，外部 Proxy 查活动会话，选中 `step 1`。生成 `done` 后，Manager 把 `step 2` 写进选定的 lineage。 |
+| **2.3 · 会话收尾** | Manager 沿叶子读取累计的 `TurnRecord`，组装 `Sample`。 | 外部 Proxy 读取累计的 steps，按 lineage 和边界组段，发布到 `TrajectoryStore`。rollout 取段再转成 `Sample`。 |
+
+所以，你说的“每次存放了哪些东西”主要对应 **2.1 和 2.2**。到 **2.3**，值得追的是另一个问题。这批记录交给训练时，哪些 token 保留为上下文，哪些 token 参与损失计算？[本地 2.3 · 样本导出](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/topics/post-training-infra/trajectory-management/README.md:339)

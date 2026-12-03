@@ -968,3 +968,68 @@ Picotron
 ```
 
 已在本地和 GitHub Pages 核对全部 12 个章节。进入章节时，侧栏会展开所属专题，之前收藏的章节链接也能跳到新位置。[线上 Picotron 目录](https://dextermayhewjd.github.io/projects/picotron/) · [本地 Picotron 目录](http://127.0.0.1:1313/projects/picotron/)
+
+## 2026-12-02 · 首轮收束后的原生 Megatron 与 Agent 框架阅读方案
+
+**用户**
+
+看一下吧，我们记得我们之前已经把这里的 Pictron 的部分全部给读完了，对吧？但是，我们遇到的一个问题是：如果我们需要掌握原生 Megatron 的所有内容，我们需要如何去阅读或构建关于这里 Megatron 的部分的内容？以及我们之前阅读 Slime 是通过某一条具体流程去读 Slime，如果我们想要通过一个骨架去读 Slime 的话，我们需要如何去阅读？
+
+并且如果我们的主要目标是看
+2.熟悉大模型与 Agent 相关应用技术，理解模型调用、工具调用、上下文管理、任务执行、日志 Trace 和结果评估等核心链路；
+这里的这些部分，我们是否需要从 SLIME 或者 DREADSET 提取一些通用的信息、内容，或者关键的一些节点和知识呢？
+
+请给出一个你比较具体的方案，或者说你想说的内容
+
+**助手**
+
+我会先核对 Slime 的阅读路线、已读记录和你提到的项目名称，再用 `repo-reading-scope` 和 `repo-reading-order` 两个 skill，把原生 Megatron、Slime 骨架和岗位里的六条链路分别落到具体的源码入口上。
+
+在 Picotron 的 Step 012 里找到了上次的收束记录。六种并行机制已经走过第一遍，当时留下的问题是组合后的反向与参数更新。Slime 也已有整轮训练骨架。接下来我会核对两处最影响方案的交接：Slime 在哪里进入 Megatron，以及工具执行和模型请求在 Agent 任务里分别由谁负责。
+
+**对，按我们当时定的范围，Picotron 这一轮已经读完，可以收束。** Step 001–008 走完官方教程，Step 009–010 补了 Picotron 主仓的上下文并行前向与反向，Step 011–012 借原生 Megatron 补了专家并行和序列并行的前向。最后一次讨论明确留下了一个问题：**这些机制组合起来以后，一份梯度从哪张卡产生，在哪个进程组汇总，最后谁更新参数？** 这正好可以作为原生 Megatron 专题的起点。[Picotron 阅读目录](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/picotron/README.md) · [Step 012 当时的收束记录](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/picotron/topics/02-parallel-training/06-sequence-parallel/steps/step-012-sequence-parallel/flow.md:902)
+
+你说的 DREADSET，我按之前一起读的 **Dressage** 理解。针对你贴的岗位第 2 条，我建议优先做一件事：**把 Slime 和 Dressage 已读过的材料，整理成一份可以脱离仓库名称讲清楚的 Agent 任务案例。** 原生 Megatron 单列为分布式训练专题。两条线在“Agent 轨迹变成训练批次”那里接起来，学习上可以分别推进。
+
+## 一、用骨架读 Slime，从已读的 Step 017 往里看
+
+之前跟的是“一道代码题怎样做完”。现在换一个观察位置：**站在 `train.py::train`，看这一轮训练需要谁交付什么，再把那道代码题放回生成环节。** 你之前已经连贯复述过 Step 017，可以直接复用它的骨架。[Step 017 的整体位置与骨架](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/slime/topics/04-training-data-updates/steps/step-017-generation-training-loop/01-scope.md:35)
+
+| 站在哪一层看 | 正常路径上发生什么 | 读到哪里就可以返回上一层 |
+|---|---|---|
+| **一轮训练** · `train` | `RolloutManager.generate` 交回数据引用 → actor 训练 → 登记本批已消费 → 暂停接纳并发布新权重 → 按条件恢复、评估 | 能指出这一轮用哪批数据、下一轮生成用哪版权重。[训练主循环](/home/hongshi/projects/slime/train.py:46) |
+| **一个 rollout 批次** · `RolloutManager._generate` | 取得本批生成结果 → `BatchBuilder.convert` 转成训练字段 → `split_by_dp` 按训练侧的 DP 布局交付 | 能说明单题交出的 `Sample` 怎样成为上层收到的数据引用。[批次生成与转换](/home/hongshi/projects/slime/slime/ray/rollout.py:335) |
+| **一次任务尝试** · Coding Agent 的 `_generate` | 开会话、准备工作区 → Harness 启动 CLI → CLI 运行期间调用模型与工具 → 提取补丁、独立评测 → 训练路径将轨迹和奖励整理成样本 | 能指出谁执行了任务、谁看到了模型交互、谁给出了分数。[单题编排](/home/hongshi/projects/slime/examples/coding_agent_rl/generate.py:254) |
+
+读法是**先在一层把交接顺序走通，再选一个节点下钻**。例如，问“工具结果怎么进入下一轮模型输入”，就进入第三层；问“这些回复怎么参与参数更新”，才从第二层进入训练后端。两边真正共用的源码入口是 `get_forward_backward_func()`：Slime 的 `train_one_step` 把自己的批次和 loss 计算交给 Megatron 的前后向调度。这里就是跨仓库阅读时可以准确落脚的位置。[Slime 调用 Megatron 的位置](/home/hongshi/projects/slime/slime/backends/megatron_utils/model.py:668)
+
+## 二、岗位里的六项能力，应该从 Slime 和 Dressage 提取什么
+
+建议以**一次 SWE 代码修复尝试**串起六项。Slime 能从工作区跟到补丁和评分。Dressage 提供另一个视角：接入黑盒 Agent 时，CLI 输出记录程序报告的事件，模型代理记录请求与回复。两边对照的是同一个问题，各自的运行证据按尝试归属。[Slime 单题阅读索引](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/slime/topics/01-coding-agent-rl/README.md) · [Dressage 的两条观察通道](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/dressage/references/cli-output-and-model-api.md)
+
+| 岗位节点 | 应当能够独立回答的问题 | 最合适的源码或证据 |
+|---|---|---|
+| 模型调用 | 一次请求带了哪些消息、工具定义和采样参数？返回内容怎样还给 Agent？ | Slime 的 `BaseAdapter._run_turn` 能看到从请求翻译、调用 SGLang 到记录本轮、返回 CLI 的全过程。[一次模型请求](/home/hongshi/projects/slime/slime/agent/adapters/common.py:387) |
+| 工具调用 | 谁提出动作，谁真正执行，执行结果怎样回到 Agent？ | Coding Agent 把循环交给外部 CLI。Slime 自带的 tau-bench 例子把它摊开了：模型输出 → 解析成 `Action` → `env.step(action)` → 工具观察写回消息。[显式工具循环](/home/hongshi/projects/slime/examples/tau-bench/trainable_agents.py:177) |
+| 上下文管理 | 第二次请求比第一次多了什么？历史被压缩或改写后，怎样知道模型当时实际看到了什么？ | 先对照连续两次请求的 `messages`，再看 Slime 的 `TrajectoryManager.record_turn` 和 Dressage 按会话取回的轨迹段。用于当前推理的上下文、事后保存的轨迹、交给训练的样本各有用途。[Slime 轨迹](/home/hongshi/projects/slime/slime/agent/trajectory.py:381) · [Dressage 轨迹收尾](/home/hongshi/projects/Dressage/dressage/rollout/generate/blackbox_dispatch.py:301) |
+| 任务执行 | 一道题怎样成为一次有身份、有工作区、有结束状态的尝试？谁取回产物，谁清理环境？ | 对照 Slime 的会话、沙箱和 Harness，与 Dressage 原生 `blackbox_dispatch.generate` 的环境领取、Agent 执行和清理。[Dressage 单任务主线](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/dressage/topics/01-native-agent-rollout/README.md) |
+| 日志与 Trace | 同一次尝试卡在模型、工具还是评测？各自有什么证据？ | Slime 的 `agent_run`、`agent_model_turn`、`evaluation` 给出阶段与耗时；Dressage 的 CLI stdout 和代理记录补充程序事件、请求内容。此前 Step 014 暂缓，这次可以只关联一条任务时间线。[Slime Trace 入口](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/slime/topics/03-trace-diagnostics/README.md) |
+| 结果评估 | Agent 正常退出后，凭什么判定题目做对了？一个任务导出多个轨迹段时，成功率按什么计数？ | Slime 从工作区提取 diff，独立评测得到 `reward` 和 `applied_cleanly`。Dressage 能把同一会话的多个 segment 展开为多个 Sample，评估汇总要保留原任务和尝试的归属。[补丁评测](/home/hongshi/projects/slime/examples/coding_agent_rl/swe.py:290) · [分段转样本](/home/hongshi/projects/Dressage/dressage/rollout/multi_segment.py:118) |
+
+**第一个具体阅读单元，我选 `TrainableAgentMixin.asolve`。** 只跟一个“调用工具后任务还没结束”的回合：看第一次模型请求，看 `env.step` 返回的 observation，再回到循环顶部看第二次请求。能指出工具输出在哪一步成为下一轮输入，就可以停。随后回看熟悉的 Coding Agent，问同一个问题：循环藏进 CLI 后，框架还能从哪里观察这次交接？这样就能带着一段看得见的交接，回到之前读过的黑盒路径。[工具结果写回的位置](/home/hongshi/projects/slime/examples/tau-bench/trainable_agents.py:302)
+
+这一专题最终值得留下的是**一份可以复盘的任务记录**：题目和尝试身份、两轮实际请求、中间一次工具动作与结果、阶段耗时、最终产物、评分依据。优先复用已有运行产物；只有测试样例的字段就标明来源。一个具体的验收问题是：“CLI 退出码为 0，但 reward 为 0，我到哪里查是没有产生有效补丁、补丁没有成功应用，还是测试没有通过？”能拿同一次尝试的证据回答它，六项能力就接在了一起。
+
+## 三、原生 Megatron，按一次参数更新构建独立专题
+
+我建议沿用 Picotron 对照过的 **Megatron Core 0.19.2，提交 `4b4acac9`**。本机 `Megatron-LM` 当前 HEAD 是 `b5af8407`，下面的入口按 NVIDIA 固定提交核对。材料建议放在与 Picotron 并列的 `00-repo-reading/repositories/megatron/`。章首都标明正在读哪一层：Megatron-LM 的训练程序负责组织整次运行，Megatron Core 提供模型、并行、调度和优化器组件。[NVIDIA 对项目组成的说明](https://raw.githubusercontent.com/NVIDIA/Megatron-LM/4b4acac9a1d28ea6829c8d4f566d75698a21249d/README.md)
+
+| 建议顺序 | 从哪里开始 | 本章交付什么认识 |
+|---|---|---|
+| 1. 一次最小更新 | 官方 `run_simple_mcore_train_loop.py` 用 TP=2、PP=1，显式调用前后向调度、`finalize_model_grads`、`optim.step()` | 跟一个微批指出 loss 在哪里形成、梯度何时就绪、哪一句改变参数。[官方小训练循环](https://raw.githubusercontent.com/NVIDIA/Megatron-LM/4b4acac9a1d28ea6829c8d4f566d75698a21249d/examples/run_simple_mcore_train_loop.py) |
+| 2. 正式 GPT 预训练 | `pretrain_gpt.py → pretrain → train → train_step` | 把数据迭代器、模型构建、微批、loss 和优化器放回正式程序，画出与小循环对应的五个位置。[GPT 入口](https://raw.githubusercontent.com/NVIDIA/Megatron-LM/4b4acac9a1d28ea6829c8d4f566d75698a21249d/pretrain_gpt.py) · [训练驱动](https://raw.githubusercontent.com/NVIDIA/Megatron-LM/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/training/training.py) |
+| 3. 组合并行与反向 | 从熟悉的稠密 MLP 开始，打开 SP，再换成 MoE 层；用 PP 跟微批、用 CP 跟序列分片 | 给 **TP 投影权重、SP 下的 LayerNorm 参数、一个专家的权重**各画一条梯度路径，标出持有者、通信组和更新者。这一章直接续上 Picotron 留下的问题。[梯度收尾源码](https://raw.githubusercontent.com/NVIDIA/Megatron-LM/4b4acac9a1d28ea6829c8d4f566d75698a21249d/megatron/core/distributed/finalize_model_grads.py) |
+| 4. 规模化训练与恢复 | 从同一次更新伸到梯度桶、分布式优化器、混合精度、通信重叠和分片 checkpoint | 解释换一种配置后参数、梯度、优化器状态各在哪里；恢复训练时还要恢复哪些状态。用一次保存和续跑验证恢复边界。 |
+| 5. 整仓能力覆盖 | 对固定版本的模型家族、数据与 tokenizer、推理、后训练、性能工具及测试逐项建索引 | 每项从一个真实入口追到可观察的输出或副作用，再选相应例子或测试验证。推理等具有独立入口的能力单开任务线。按版本记录已定位、已读、已验证与剩余缺口。 |
+
+所以，**如果现在优先准备岗位第 2 条，就先读透“一次工具调用怎样进入下一次模型请求”，再用 Slime 和 Dressage 还原一份有 Trace、有产物、有评分的任务。** 如果下一轮专攻原生 Megatron，第一章就从官方小循环里相邻的 `finalize_model_grads` 和 `optim.step()` 开始。

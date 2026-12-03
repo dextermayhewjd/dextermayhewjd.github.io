@@ -6,6 +6,10 @@
 
 ## 当前接续
 
+**2026-12-03 · Post Training Infra 的轨迹管理专题按图接续。** 从两张总图跟完同一个 Claude CLI 的两次请求，再看第一轮留下的记录、第二轮发送前与生成后的历史匹配、上下文压缩后的分段及样本交付。用户确认两张总图已经讲清请求和样本交付。本轮对照总图下面各节分别展开的逐轮记录、第二轮历史匹配和 Sample 的 loss mask。[专题总图](../../00-repo-reading/topics/post-training-infra/trajectory-management/README.md#slime-overview) · [首次独立成章](../../00-repo-reading/repositories/slime/topics/01-coding-agent-rl/steps/step-004-trajectory-to-samples/04-flow.md#standalone-trajectory-management-20261202) · [两张总图的对照与纠正](../../00-repo-reading/repositories/slime/topics/01-coding-agent-rl/steps/step-004-trajectory-to-samples/04-flow.md#trajectory-two-complete-swimlanes) · [局部图各自展开的问题](../../00-repo-reading/repositories/slime/topics/01-coding-agent-rl/steps/step-004-trajectory-to-samples/04-flow.md#trajectory-local-questions-20261203)
+
+**2026-12-02 · 当前岗位复习重点。** 用户明确 Harness 下载及协议统一封装已较好理解，Slime 整体执行仍有未知，当前优先提取 Coding Agent 的跨框架交接。此次对照 Slime 与 Dressage 的单轮采集、会话续接及轨迹导出，并定位 Harbor 上传 skills 与环境执行命令的职责。后续建议用两轮工具请求理解轨迹，再用一个 skill 核对文件交付与执行；本轮为源码对照，未开启新步骤。[用户原话与本次对照](../../00-repo-reading/repositories/slime/topics/01-coding-agent-rl/steps/step-004-trajectory-to-samples/04-flow.md#coding-agent-trajectory-comparison-20261202)
+
 **2026-11-03 跨仓库接续：以 Agent Lightning 理解 Kubernetes。** 用户确认新仓库的目的在于承接已读 Slime，补充 Kubernetes 中 Agent 任务的执行与管理。Slime 的既有已读事实、Step 017 正常主线收束与 Trace 暂缓保持；未新增 Slime 步骤。Agent Lightning 的目标、候选与后续进度统一见[该项目入口](../../00-repo-reading/repositories/agent-lightning/README.md#current-reading)，岗位依据见[本次分工](job-alignment.md#agent-lightning-k8s-20261103)。
 
 **2026-11-03 本机源码定位。** 实际 checkout 为 `/home/fredkeira/projects/slime`，HEAD 是 `540ea919e45b8b929198abce008a103be9cfc779`；`/home/hongshi/projects/slime` 当前不存在。已跟踪文件没有工作区修改，存在未跟踪的 `.ua/`、`docs/repo-reading-route.md` 与 `docs/repo-reading/`，本次未改动。源码仓库内的旧阅读材料保留；当前学习状态继续以本路线为准。已有步骤的固定版本 `18868a79` 不因本机 HEAD 不同而改写；本次与 HEAD 的差异检查确认 `slime/agent/sandbox.py` 未变化，其他差异尚未开展阅读校准。

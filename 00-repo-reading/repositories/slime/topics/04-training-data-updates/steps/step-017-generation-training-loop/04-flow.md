@@ -988,3 +988,64 @@ Step 015 的固定生成器与单个测试已读但未运行；它们可用于�
 本轮在生成接口已读的历史纠正之后，重新区分“还有未知实现”和“岗位要求继续单独通读”。判断为：当前没有必须新增的 Slime 源码专题；可停止本轮通读。只保留运行中的结果/资源一致性、评估与实验复现交接两个具体问题触发的方向，不把它们重新列成必读清单。
 
 依据包括 Step 012 的正常调度范围、Step 013 的结果交付收束与失败边界、Step 015 的接口和后续计数理解，以及 Step 017 的整轮复述。具体原文对应与停止点见[本轮取舍](../../../../slime后续阅读顺序/2026-10-29-existing-foundation-and-remaining-scope.md#slime-optional-directions-20261101)。Trace 暂缓、现有未知和运行证据界限保留，未新增实际阅读或实践。
+
+## 2026-12-02 · 从 Slime 整轮流程转向 Agent 后训练框架的模块化阅读方案
+
+**用户**
+
+我觉得我还是想搞清楚一下这里关于后训练框架的一系列内容。但是 SLIME 其实写得比较散，我们之前在浏览或阅读的过程中，是顺着整体每一步具体在做什么的方式去读的。但是在我们读了 Dressage 以及这边的 Open The Sandbox 之后，发现它应该存在一种共性的中间层级。也就是说，如果我们一定会需要创建一个对应的 Agent，以及一定会使用某种 Sandbox，并且如果我们需要通过 Proxy 把这一部分请求发给 SGLang 的 Server，那么我们在这里需要做的或者说需要考虑的内容，就应该是这些具体的步骤或者说固定的模块。我们之前可能是想全部走一遍，但当前我们需要做的是否是和 Peckatron 一样，把一些关键的模块单独拎出来，单独地去好好讲、聊和了解？
+请给出你打算告诉我的以及做的具体方案。
+
+**助手**
+
+我会从 Slime 的一次 Agent rollout 出发，对照 Dressage 和 OpenSandbox，核清三件事：谁启动 Agent、谁提供执行环境、谁转发并记录模型请求。再据此划分适合单独讲的模块，并说明每一章怎样接回后训练。
+
+源码里有一个很适合做章首的交接：Slime 启动 CLI 时同时传入沙箱句柄、会话 ID 和模型入口；Dressage 则先把环境状态、会话和代理地址交给 `register_agent`，再用 `call_agent` 发送题目。这能让我们直接比较同一项职责，也能看清哪些步骤可以合并或拆开。
+
+**是。我建议把下一阶段改成一个可以独立阅读的「Agent 后训练框架」专题。** 之前沿 Slime 的 `generate` 走一遍，解决了“这道题从哪里进、最后交出什么”。现在更值得解决的是：**为什么要有这些组件？换掉其中一个，哪些交接仍然必须成立？** 这和读 Picotron 时把 TP、DP、PP 单独拎出来讲是同一种读法。Picotron 始终跟着同一个训练程序，这里则始终跟着**同一道代码修复题的一次尝试**。
+
+### 一、先把你说的“共性中间层”画出来
+
+对我们正在研究的在线 Agent 强化学习，最值得提取的是下面这组关系：
+
+```text
+Rollout 编排器把一道题交给一次 Agent 尝试
+  │
+  ├─ Agent 在工作区运行工具 → 取得观察结果 → 加入下一轮上下文
+  ├─ Agent 带着上下文请求模型 → Adapter / Proxy → SGLang → 回复交回 Agent
+  │                    Adapter / Proxy 按会话记录这一轮模型交互
+  │
+  ├─ 工作区留下的补丁 → 独立评测 → 本次尝试的 reward
+  └─ 各轮实际输入与生成输出 → 轨迹 → 可训练的 token 和 mask
+
+同一次尝试的轨迹与奖励 → Sample → 训练批次 → 更新策略 → 新权重供后续 rollout 使用
+```
+
+你提到的 Agent、Sandbox、Proxy 都值得单独讲。**固定的是它们承担的职责，具体对象的创建方式和生命周期可以不同。** Agent 可以是现成的 Claude Code 进程，沙箱可以预热后领取，一个代理服务可以承接许多会话。Slime 的 Coding Agent 用 Harness 启动 CLI、用 Adapter 接模型请求；Dressage 原生路线用 Paddock 注册并调用 Agent；选用 Harbor 时，运行一次尝试的职责转交给 Trial。OpenSandbox 则让我们单独看清环境创建、命令执行与释放。离线 SFT 的边界也很清楚：Slime 可以直接从已有对话构造 token 和 mask，省去现场运行 Agent 的环节。[三条 Agent 执行路径对照](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/dressage/references/design-on-slime.md:11) · [Slime 的离线 SFT 入口](/home/hongshi/projects/slime/slime/rollout/sft_rollout.py:17)
+
+### 二、把中间这五个模块单独讲透
+
+| 模块 | 值得单独拿一章回答的问题 | 用哪个实现讲清楚 |
+|---|---|---|
+| **1. Agent 接入与运行** | 框架怎样把题目、工作区、会话和模型地址交给一个 Agent？启动之后，谁推动多轮模型与工具交互？ | 用 Slime 的 `BaseHarness.run` 讲启动 CLI；用 Dressage 的 `register_agent → call_agent` 对照“配置运行条件”和“真正交题”如何拆开。[Slime Harness](/home/hongshi/projects/slime/slime/agent/harness/common.py:81) · [Dressage 调用方](/home/hongshi/projects/Dressage/dressage/rollout/generate/blackbox_dispatch.py:232) |
+| **2. 执行环境与 Sandbox** | 上层拿到怎样的句柄才可以开始工作？文件和命令落在哪里？补丁必须在什么时候取出？谁负责释放环境？ | OpenSandbox 已读的创建、使用、释放三步足够做主体。接回 Slime 的一个具体细节：它在退出执行沙箱前取出 diff，随后才把 diff 交给评测。这就解释了环境生命周期为什么会影响结果正确性。[OpenSandbox 已读三步](/home/hongshi/projects/dextermayhewjd.github.io/00-repo-reading/repositories/opensandbox/README.md) · [OpenSandbox 官方示例](https://github.com/opensandbox-group/OpenSandbox) · [Slime 提取补丁的位置](/home/hongshi/projects/slime/examples/coding_agent_rl/generate.py:296) |
+| **3. 模型接入与 Proxy** | Agent 怎样找到模型入口？一次请求属于哪个会话？谁翻译消息和工具定义、调用 SGLang、把回复还给 Agent？ | 从 Slime 的 `BaseAdapter._run_turn` 跟一次往返，再对照 Dressage 的代理和 `SGLangRouterClient.generate`。这章要画清两种地址：沙箱执行端点接收命令，模型端点接收生成请求。[Slime 单轮请求](/home/hongshi/projects/slime/slime/agent/adapters/common.py:387) · [Dressage 的 SGLang 客户端](/home/hongshi/projects/Dressage/dressage/proxy/sglang_client.py:176) |
+| **4. 上下文、轨迹与训练样本** | 工具输出进入下一轮上下文后，哪些 token 属于模型生成，哪些只作为上下文？会话压缩或分段后，怎样保留原任务归属？ | Slime 用 `TrajectoryManager` 记录 turn 并构造 mask；Dressage 从 Proxy 取回 segments，再展开成 Sample。贯穿本章的例子就选“一次工具输出夹在两次模型回复之间”。[Slime 的 token 与 mask](/home/hongshi/projects/slime/slime/agent/trajectory.py:240) · [Dressage 的分段转换](/home/hongshi/projects/Dressage/dressage/rollout/multi_segment.py:118) |
+| **5. 任务评测与奖励** | Agent 退出后，用什么产物判题？谁执行验证，谁把验证结果算成 reward？同一尝试产生多个训练片段时，分数属于谁？ | 用同一份代码补丁比较 Slime 的 `run_evaluation` 与 Dressage SWE-Gym 的评测和算分入口。到这里能讲清退出码、测试结果和训练奖励各回答什么问题。[Slime 评测](/home/hongshi/projects/slime/examples/coding_agent_rl/swe.py:290) · [Dressage 评测](/home/hongshi/projects/Dressage/dressage/recipes/swegym/evaluator.py:48) · [Dressage 算分](/home/hongshi/projects/Dressage/dressage/recipes/swegym/reward.py:44) |
+
+**后训练框架还要讲清这五章的两端。** 章首先用一张总图交代 rollout 编排：一题可以采样多次，每次尝试、模型会话和训练分组怎样关联。章末选一条具体训练路径，例如 GRPO，跟着同一组样本看 reward 怎样形成 advantage、哪些回复 token 参与策略损失、更新后的权重怎样回到生成侧。这样才能从“能把 Agent 跑起来”走到“明白框架怎样用它产生的数据训练模型”。Trace 放在各章的实际交接处，用同一次尝试的身份关联启动、请求、工具、评测和样本导出。[Slime 奖励处理与批次转换](/home/hongshi/projects/slime/slime/data/batch_builder.py:207) · [优势计算](/home/hongshi/projects/slime/slime/backends/megatron_utils/loss.py:725) · [权重发布](/home/hongshi/projects/slime/train.py:88)
+
+### 三、我会怎样做第一章
+
+**先做一张总图，再试读「一个已有的 Agent 怎样接手这道题」。** 第一处源码选 Slime 的 `BaseHarness.run`。选它，是因为你关心的三个模块恰好在同一个调用点碰面，而且各自是什么一眼就能看出来：
+
+| 调用方交进来的东西 | 它解决哪个问题 |
+|---|---|
+| `sb`、`workdir` | Agent 在哪份环境、哪个目录里工作。 |
+| `session_id` | 这次模型交互应归到哪个会话。 |
+| `adapter_url` | 沙箱里的 CLI 应把模型请求发往哪里。 |
+| `prompt`、`time_budget_sec` | Agent 现在要做什么，可以运行多久。 |
+
+然后只对照一个差异。Slime 的 Claude Code Harness 把 `adapter_url` 写进 CLI 的 `ANTHROPIC_BASE_URL`，启动并等待，交回退出码。Dressage 先把 `state`、`session_id` 和代理地址交给 `register_agent`，再由 `call_agent` 交入题目消息、取得调用结果。**这就是第一章要建立的认识：运行一个可接入训练框架的 Agent，需要把执行环境、任务输入和模型会话接到同一次尝试上；不同框架可以用一次调用，也可以分阶段完成。** [Slime 的 CLI 启动配置](/home/hongshi/projects/slime/slime/agent/harness/claude_code.py:86) · [Dressage 的题目交付](/home/hongshi/projects/Dressage/dressage/rollout/generate/blackbox_dispatch.py:259)
+
+第一章的停止点也很具体：**假设换了沙箱后端，CLI 能启动并读取题目，但第一次模型请求失败，你能分别指出“执行环境已通”的证据，以及接下来应该检查的模型地址和会话配置。** 能做这个判断，就已经掌握了一条可迁移的组件边界。后续每章沿用 Picotron 的做法：跟同一个对象，展开一个机制，用另一份真实实现对照，最后带着结果回到总图。
