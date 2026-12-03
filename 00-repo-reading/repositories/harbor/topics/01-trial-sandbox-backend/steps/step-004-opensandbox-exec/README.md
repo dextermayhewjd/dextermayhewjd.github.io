@@ -113,17 +113,23 @@ harbor run
 
 章首图里，Trial 把 `self.agent_environment` 传给 Agent 的 `run()`。现在打开里面的 `await environment.exec(command=...)`：左侧是发起命令的 Agent，中间是 H03 已经保存沙箱句柄的 Environment。
 
+一次命令按配置走 A 或 B。两条路径都在沙箱内的 `execd` 执行，最后把同一次命令的结果交还 Agent。
+
 ```text
-                         Harbor process                                                                       || Sandbox              | 注释
-Agent                   OpenSandboxEnvironment             OpenSandbox SDK                                    ||     execd            |
-  |                                 |                              |                                          ||       |              |
-  |-- environment.exec(command) --->|                              |                                          ||       |              | 2.1 本例是 Oracle；用 pwd 示意
-  |                                 |-- commands.run(...) -------->|                                          ||       |              | 通过 self._sandbox 发起调用
-  |                                 |                              | url = _get_execd_url("/command")         ||       |              | 2.2 用 H03 已保存的端点拼出请求 URL
-  |                                 |                              |-- POST url -------------------------------------->|              | 命令放在请求体里，发往 execd
-  |                                 |                              |<-- stream events ---------------------------------|              |
-  |                                 |<-- Execution ----------------|                                          ||       |              |
-  |<-- ExecResult ------------------|                              |                                          ||       |              | 2.3 输出和退出码交回 Agent
+Agent           OpenSandboxEnvironment     OpenSandbox SDK          OpenSandbox Server Proxy     execd
+|               |                          |                        |                            |
+|-- exec(pwd) ->|                          |                        |                            |  2.1 Agent 发起一次命令
+|               |-- commands.run(pwd) ---->|                        |                            |  通过 H03 保存的 self._sandbox 发起调用
+|               |                          |  build command URL     |                            |  2.2 用已有执行端点拼出 /command
+|               |                          |                        |                            |
+|               |                          |-- POST /command ----------------------------------->|  A 直连：execd 执行 pwd
+|               |                          |<-- stream events -----------------------------------|  响应流直接返回 SDK
+|               |                          |                        |                            |
+|               |                          |-- POST --------------->|-- forward ---------------->|  B 经代理：execd 执行 pwd
+|               |                          |<-- stream events ------|<-- stream events ----------|  响应流经 Proxy 返回 SDK
+|               |                          |                        |                            |
+|               |<-- Execution ------------|                        |                            |  SDK 整理响应事件
+|<-- ExecResult-|                          |                        |                            |  2.3 Harbor 将输出和退出码交回 Agent
 ```
 
 <details open>
@@ -148,9 +154,18 @@ execution = await self._sandbox.commands.run(
 url = self._get_execd_url(self.RUN_COMMAND_PATH)
 ```
 
-- **发往哪里？** SDK 使用句柄已有的执行端点，加上路径 `/command`，以 HTTP POST 发出请求并读取响应流。[构造地址](https://github.com/opensandbox-group/OpenSandbox/blob/a4f445319d4c60894c031fe15e5f4ff829abc750/sdks/sandbox/python/src/opensandbox/adapters/command_adapter.py#L236) · [读取响应流](https://github.com/opensandbox-group/OpenSandbox/blob/a4f445319d4c60894c031fe15e5f4ff829abc750/sdks/sandbox/python/src/opensandbox/adapters/command_adapter.py#L179)
-- **直连时：** 命令请求发往可达的 execd 应用端点。即便底层 Pod 由 Kubernetes 创建，这次操作也无需建立 Kubernetes 的 `pods/exec` 会话。
-- **启用 Server Proxy 时：** 命令通过代理转发，解析后端地址时是否产生额外的集群查询，在 OpenSandbox O02 回查。
+```text
+           OpenSandbox SDK          Server Proxy             execd
+A 直连     |-- POST /command ------------------------------->|  请求体携带 pwd
+           |<-- stream events -------------------------------|  SDK 读取执行事件
+
+B 经代理   |-- POST --------------->|-- forward ------------>|  代理转发同一条命令
+           |<-- stream events ------|<-- stream events ------|  响应流经代理返回
+```
+
+`/command` 是执行接口的路径，`pwd` 是请求体里的命令。SDK 从这次 POST 的响应流读取执行事件。[构造地址](https://github.com/opensandbox-group/OpenSandbox/blob/a4f445319d4c60894c031fe15e5f4ff829abc750/sdks/sandbox/python/src/opensandbox/adapters/command_adapter.py#L236) · [读取响应流](https://github.com/opensandbox-group/OpenSandbox/blob/a4f445319d4c60894c031fe15e5f4ff829abc750/sdks/sandbox/python/src/opensandbox/adapters/command_adapter.py#L179)
+
+直连时无需建立 Kubernetes 的 `pods/exec` 会话。代理寻找后端地址的路径见 [OpenSandbox 旧 O02 · 端点解析](../../../../../opensandbox/Old%20Policy/topics/01-sandbox-lifecycle/steps/step-002-execd-endpoint/README.md)。
 
 </details>
 
@@ -196,6 +211,6 @@ return ExecResult(
  [5]        |<-- JobResult ------------|                               |                                                           |
 ```
 
-**阅读接续。** 从 H03 的创建请求进入 OpenSandbox O01，再从本章的 `POST /command` 进入 O02 核对执行地址与代理路径；Harbor H05 接着看验证、清理和 TrialResult。
+**阅读接续。** Harbor H05 接着看验证、清理和 TrialResult。需要对照后端时，可以沿 H03 的创建请求读旧 O01，再沿本章的 `POST /command` 读旧 O02。 [OpenSandbox 跨项目案例](../../../../../opensandbox/Old%20Policy/README.md)
 
 本章静态核对 Harbor `500af913` 与 OpenSandbox SDK `a4f445319`，未运行实际沙箱。

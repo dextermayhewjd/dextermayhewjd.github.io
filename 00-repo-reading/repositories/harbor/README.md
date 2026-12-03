@@ -68,22 +68,22 @@ harbor run
 | [H02 · Trial 怎样连接 Agent 与 Environment？](topics/01-trial-sandbox-backend/steps/step-002-agent-environment/README.md) | 选定一份 Trial，怎样准备 Environment，并把同一对象交给 Agent？ | `agent.setup(environment=...)` 收到已启动的环境。 |
 | [H03 · Environment.start() 怎样取得沙箱？](topics/01-trial-sandbox-backend/steps/step-003-opensandbox-start/README.md) | 展开 H02 的启动调用，跟踪 OpenSandbox 适配器的创建请求、就绪检查与句柄保存。 | Harbor 能使用本次沙箱。 |
 | [H04 · 一条 pwd 怎样取回输出？](topics/01-trial-sandbox-backend/steps/step-004-opensandbox-exec/README.md) | 跟踪 `Environment.exec()` 发送的命令、执行端点和返回结果。 | 输出回到 Trial 一侧。 |
-| H05 · Trial 结束后，Job 怎样拿到最终结果？ | 跟踪验证结果、环境释放和 TrialResult，回到 Job 看多份结果怎样汇总。 | 得到这次运行的 JobResult。 |
+| [H05 · Trial 结束后，Job 怎样拿到最终结果？](topics/01-trial-sandbox-backend/steps/step-005-trial-job-result/README.md) | 跟踪验证结果、环境释放和 TrialResult，回到 Job 看多份结果怎样汇总。 | 得到这次运行的 JobResult。 |
 
 <a id="current-reading"></a>
 
-**当前接续：H04 第一版试读。** 沿 H03 章末的 `[+] Environment.exec(...)` 进入，跟踪一次命令的请求与返回。[进入 H04](topics/01-trial-sandbox-backend/steps/step-004-opensandbox-exec/README.md)
+**当前接续 · OpenSandbox Kubernetes 后端 Step 002。** 承接 Step 001 已创建的单副本 BatchSandbox，当前从 Go 控制器的 `Reconcile()` 进入，读到按模板提交 Pod 成功。[Topic 02 全程图](../opensandbox/topics/02-kubernetes-backend/README.md) · [Step 002 · 控制器创建 Pod](../opensandbox/topics/02-kubernetes-backend/steps/step-002-create-pod/README.md)
 
-**跨项目阅读顺序：** Harbor H03（取得句柄）→ H04（通过句柄发送一次命令）→ OpenSandbox O01（服务端创建工作负载）→ O02（解析执行端点）。在 O02 看到 Pod IP、Service DNS 或 Ingress 时，回查 Kubernetes，对照 `pods/exec` 与 `execd` 的请求路径。之后回 Harbor H05 补释放与回收，再进入 O03 核算控制面压力。
+**跨项目对照。** 读完 OpenSandbox 的创建、使用与释放，再用原 O01 对照 H03 的 Kubernetes 工作负载，用原 O02 对照 H04 的执行端点，用原 O03 对照 H05 两份环境的控制面请求。 [Old Policy · 原阅读路线](../opensandbox/Old%20Policy/README.md)
 
 **源码版本。** 本地 checkout 位于 `/home/fredkeira/projects/harbor`。H02 及下面的定位链接依据提交 `500af91374dcc43b59fac54cf90295646617b14d`。后续正式阅读版本待确认，再按该版本核对函数和行号。[CLI 创建 Job](https://github.com/harbor-framework/harbor/blob/500af91374dcc43b59fac54cf90295646617b14d/src/harbor/cli/jobs.py#L2404) · [Job.run](https://github.com/harbor-framework/harbor/blob/500af91374dcc43b59fac54cf90295646617b14d/src/harbor/job.py#L1095)
 
-## 后续交接 · OpenSandbox 服务端
+## 跨项目案例 · OpenSandbox 旧路线
 
 | 后续步骤 | 从 Harbor 接过什么问题 |
 | --- | --- |
-| O01 · 创建 Kubernetes 工作负载 | H03 发出创建请求后，哪个 provider 创建资源、怎样等待就绪？ |
-| O02 · 解析端点并执行命令 | H04 的命令发往哪里？直连和 Server Proxy 各产生哪些请求？ |
-| O03 · 并发 Trial 对控制面的压力 | 汇总 H03–H05 的创建、探测、执行和回收操作，判断哪些到达 kube-apiserver、频率受什么影响。 |
+| [O01 · 创建 Kubernetes 工作负载](../opensandbox/Old%20Policy/topics/01-sandbox-lifecycle/steps/step-001-create-workload/README.md) | H03 发出创建请求后，哪个 provider 创建资源、怎样等待就绪？ |
+| [O02 · 解析端点并执行命令](../opensandbox/Old%20Policy/topics/01-sandbox-lifecycle/steps/step-002-execd-endpoint/README.md) | H04 的命令发往哪里？直连和 Server Proxy 各产生哪些请求？ |
+| [O03 · 并发 Trial 对控制面的压力](../opensandbox/Old%20Policy/topics/01-sandbox-lifecycle/steps/step-003-control-plane-load/README.md) | 汇总 H03–H05 的创建、探测、执行和回收操作，判断哪些到达 kube-apiserver、频率受什么影响。 |
 
 相关资料：[Kubernetes 六个单元](../kubernetes/topics/01-agent-sandbox-pod/scope.md) · [Agent Sandbox 项目入口](../agent-sandbox/README.md) · [Dressage 与 Harbor 的接口记录](../dressage/references/harbor-sandbox-interface-map.md)

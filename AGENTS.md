@@ -26,7 +26,7 @@
 
 ## Harbor 与沙箱后端的阅读接续
 
-- 阅读顺序为 Harbor H03 → H04 → OpenSandbox O01 → O02；到执行端点解析处回查 Kubernetes，再回 Harbor H05，接续 OpenSandbox O03。切换项目或恢复会话时，先查 [Harbor 当前阅读位置](00-repo-reading/repositories/harbor/README.md#current-reading)。具体停在哪个小节只在此入口更新。
+- 独立阅读 OpenSandbox 时从[框架首页](00-repo-reading/repositories/opensandbox/README.md)进入，沿同一份沙箱读创建、使用与释放。跨项目对照沿用 [Old Policy](00-repo-reading/repositories/opensandbox/Old%20Policy/README.md) 的顺序：Harbor H03 → H04 → 旧 O01 → O02，在执行端点处回查 Kubernetes，再回 Harbor H05，接续旧 O03。切换项目或恢复会话时，先查 [Harbor 当前阅读位置](00-repo-reading/repositories/harbor/README.md#current-reading)。具体停在哪个小节只在此入口更新。
 
 ## Project Structure & Module Organization
 
