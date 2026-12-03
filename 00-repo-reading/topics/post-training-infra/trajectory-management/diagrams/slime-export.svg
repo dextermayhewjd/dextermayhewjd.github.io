@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="453" viewBox="0 0 384 453" role="img" aria-labelledby="title desc" font-family="system-ui, 'Noto Sans CJK SC', sans-serif">
+  <title id="title">Slime 的样本导出</title>
+  <desc id="desc">rollout → Adapter，finish_session(sid, base_sample, reward)。TrajectoryManager，get_trajectory(sid, …) 取出会话树。根到叶的每条历史，按实际 token 拼接，设置 loss mask。Sample，每份写入本次任务的 reward。rollout.generate，收到 list[Sample]，交给训练侧</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#486277"/></marker>
+  </defs>
+  <rect x="1" y="1" width="382" height="451" rx="12" fill="#f8fafb" stroke="#c7d3db"/>
+  <text x="18" y="34" font-size="23" fill="#142c40" font-weight="700" text-anchor="start">Slime</text>
+  <text x="18" y="59" font-size="16" fill="#405568" font-weight="400" text-anchor="start">会话树直接导出 Sample</text>
+  <rect x="15" y="77" width="354" height="56" rx="8" fill="#fff" stroke="#c7d3db"/>
+  <text x="27" y="99" font-size="16" fill="#215583" font-weight="700" text-anchor="start">rollout → Adapter</text>
+  <text x="27" y="121" font-size="15" fill="#142c40" font-weight="400" text-anchor="start">finish_session(sid, base_sample, reward)</text>
+  <path d="M192,134 v16" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <rect x="15" y="154" width="354" height="56" rx="8" fill="#eaf2fa" stroke="#c7d3db"/>
+  <text x="27" y="176" font-size="16" fill="#215583" font-weight="700" text-anchor="start">TrajectoryManager</text>
+  <text x="27" y="198" font-size="15" fill="#142c40" font-weight="400" text-anchor="start">get_trajectory(sid, …) 取出会话树</text>
+  <path d="M192,211 v16" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <rect x="15" y="231" width="354" height="56" rx="8" fill="#fff" stroke="#c7d3db"/>
+  <text x="27" y="253" font-size="16" fill="#215583" font-weight="700" text-anchor="start">根到叶的每条历史</text>
+  <text x="27" y="275" font-size="15" fill="#142c40" font-weight="400" text-anchor="start">按实际 token 拼接，设置 loss mask</text>
+  <path d="M192,288 v16" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <rect x="15" y="308" width="354" height="56" rx="8" fill="#fff" stroke="#c7d3db"/>
+  <text x="27" y="330" font-size="16" fill="#215583" font-weight="700" text-anchor="start">Sample</text>
+  <text x="27" y="352" font-size="15" fill="#142c40" font-weight="400" text-anchor="start">每份写入本次任务的 reward</text>
+  <path d="M192,365 v16" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <rect x="15" y="385" width="354" height="56" rx="8" fill="#e7f4eb" stroke="#c7d3db"/>
+  <text x="27" y="407" font-size="16" fill="#17614b" font-weight="700" text-anchor="start">rollout.generate</text>
+  <text x="27" y="429" font-size="15" fill="#142c40" font-weight="400" text-anchor="start">收到 list[Sample]，交给训练侧</text>
+</svg>

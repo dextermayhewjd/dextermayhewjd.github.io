@@ -103,6 +103,12 @@ identifier = "archives"
 [[module.mounts]]
   source = "python-async-concurrency"
   target = "static/python-async-concurrency"
+
+# Keep the chapter's local Markdown image paths valid in its Hugo preview.
+[[module.mounts]]
+  source = "00-repo-reading/topics/post-training-infra/trajectory-management/diagrams"
+  target = "static/projects/source-reading/post-training-infra/trajectory-management/diagrams"
+
 [[cascade]]
 layout = "reading-topics"
 [cascade._target]

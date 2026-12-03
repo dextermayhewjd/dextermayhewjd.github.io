@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="450" viewBox="0 0 384 450" role="img" aria-labelledby="title desc" font-family="system-ui, 'Noto Sans CJK SC', sans-serif">
+  <title id="title">第二次请求保留原历史</title>
+  <desc id="desc">在前缀完整且 token 对齐时，两边都保留第一轮生成现场，第二轮增加工具观察和新回复，导出一份样本。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#486277"/></marker>
+  </defs>
+  <rect x="1" y="1" width="382" height="448" rx="12" fill="#f8fafb" stroke="#c7d3db"/>
+  <text x="18" y="34" font-size="21" fill="#142c40" font-weight="700" text-anchor="start">第二次请求保留原历史</text>
+  <text x="18" y="65" font-size="15" fill="#405568" font-weight="400" text-anchor="start">第一轮留下的 token</text>
+  <rect x="18" y="78" width="67" height="33" rx="8" fill="#eaf2fa" stroke="none"/>
+  <text x="51.5" y="100" font-size="16" fill="#215583" font-weight="650" text-anchor="middle">P</text>
+  <rect x="89" y="78" width="80" height="33" rx="8" fill="#e7f4eb" stroke="none"/>
+  <text x="129" y="100" font-size="16" fill="#17614b" font-weight="650" text-anchor="middle">call</text>
+  <text x="18" y="141" font-size="15" fill="#405568" font-weight="400" text-anchor="start">第二轮发给 SGLang 的输入</text>
+  <rect x="18" y="154" width="67" height="33" rx="8" fill="#eaf2fa" stroke="none"/>
+  <text x="51.5" y="176" font-size="16" fill="#215583" font-weight="650" text-anchor="middle">P</text>
+  <rect x="89" y="154" width="80" height="33" rx="8" fill="#e7f4eb" stroke="none"/>
+  <text x="129" y="176" font-size="16" fill="#17614b" font-weight="650" text-anchor="middle">call</text>
+  <rect x="173" y="154" width="58" height="33" rx="8" fill="#eaf2fa" stroke="none"/>
+  <text x="202" y="176" font-size="16" fill="#215583" font-weight="650" text-anchor="middle">4</text>
+  <path d="M31,194 v16" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <text x="48" y="209" font-size="16" fill="#142c40" font-weight="600" text-anchor="start">旧回复可作为第二轮前缀</text>
+  <text x="18" y="244" font-size="16" fill="#215583" font-weight="700" text-anchor="start">Slime</text>
+  <text x="18" y="268" font-size="15" fill="#142c40" font-weight="400" text-anchor="start">复用可确认的 token 前缀，沿原叶子续接</text>
+  <text x="18" y="305" font-size="16" fill="#215583" font-weight="700" text-anchor="start">Dressage</text>
+  <text x="18" y="329" font-size="15" fill="#142c40" font-weight="400" text-anchor="start">append 到原 lineage，追加上下文增量</text>
+  <rect x="15" y="350" width="354" height="69" rx="8" fill="#e7f4eb" stroke="none"/>
+  <text x="28" y="378" font-size="19" fill="#17614b" font-weight="700" text-anchor="start">1 份 Sample</text>
+  <text x="28" y="406" font-size="16" fill="#142c40" font-weight="400" text-anchor="start">P  →  call  →  4  →  done</text>
+</svg>

@@ -18,6 +18,49 @@ test -f "$output_dir/courses/mit-1806/01-systems/index.html"
 
 # Repo-reading projects reuse each Step README with the shared project sidebar.
 grep -Fq '/projects/picotron/' "$output_dir/projects/source-reading/index.html"
+infra_path="/projects/source-reading/post-training-infra/"
+trajectory_path="${infra_path}trajectory-management/"
+grep -Fq "$infra_path" "$output_dir/projects/source-reading/index.html"
+grep -Fq "$trajectory_path" "$output_dir${infra_path}index.html"
+trajectory_page="$output_dir${trajectory_path}index.html"
+grep -Fq 'Trajectory Management' "$trajectory_page"
+for anchor in slime-overview dressage-overview record-first-turn match-second-request context-compaction trajectory-export; do
+  grep -Eq "id=(\"$anchor\"|$anchor)([[:space:]>])" "$trajectory_page"
+done
+python3 - "$trajectory_page" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+page = Path(sys.argv[1]).read_text()
+outline = re.search(r"<pre\b[^>]*>(.*?)</pre>", page, re.S)[1]
+article = re.search(r'<h2\b[^>]*>1\. 全程总览.*?</article>', page, re.S)[0]
+groups = re.findall(r'<h2\b[^>]*>([^<]+)(?:<a\b[^>]*>[^<]*</a>)?</h2>\s*'
+                    r'<details\b[^>]*>\s*<summary>展开 / 收起本组内容</summary>', article)
+assert groups == ["1. 全程总览", "2. 局部放大"] and all(title in outline for title in groups)
+chapters = re.findall(r'<h3\b[^>]*>([^<]+)(?:<a\b[^>]*>[^<]*</a>)?</h3>\s*'
+                      r'<details\b[^>]*>\s*<summary>展开 / 收起本章内容</summary>', article)
+assert [title.split()[0] for title in chapters] == ["1.1", "1.2", "2.1", "2.2", "2.3"]
+assert all(title in outline for title in chapters), "Outline and section titles differ"
+assert all("open" in attrs.split() for attrs in re.findall(r"<details\b([^>]*)>", article)), "Every section and diagram should start open"
+boundaries = ("record-first-turn", "match-second-request", "context-compaction", "trajectory-export", "shared-prefix")
+for start, end in zip(boundaries, boundaries[1:]):
+    section = re.search(rf'<a id="?{start}"?>(.*?)<a id="?{end}"?>', page, re.S)
+    assert section, f"Missing trajectory section {start}"
+    diagrams = re.findall(r"<pre\b[^>]*>(.*?)</pre>", section[1], re.S)
+    assert len(diagrams) == 2, f"{start} needs separate Slime and Dressage swimlanes"
+    assert "TrajectoryManager" in diagrams[0] and "Dressage Proxy" in diagrams[1], f"{start} has the wrong swimlane order"
+    if start == "record-first-turn":
+        assert "AnthropicAdapter" in diagrams[0] and "RolloutLLMProxy" in diagrams[1]
+PY
+for diagram in slime-request dressage-request prefix-continued prefix-compacted slime-export dressage-export; do
+  test -s "$output_dir${trajectory_path}diagrams/$diagram.svg"
+  if grep -Fq "diagrams/$diagram.svg" "$trajectory_page"; then
+    echo "Candidate diagram embedded in the swimlane chapter: $diagram" >&2
+    exit 1
+  fi
+done
+grep -Fq "$trajectory_path" "$output_dir/projects/agent-trajectory-management/index.html"
 shopt -s nullglob
 for project in picotron kubernetes harbor; do
   project_dir="$output_dir/projects/$project"

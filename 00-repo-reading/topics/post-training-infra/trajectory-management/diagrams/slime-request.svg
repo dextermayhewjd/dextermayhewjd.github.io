@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="429" viewBox="0 0 384 429" role="img" aria-labelledby="title desc" font-family="system-ui, 'Noto Sans CJK SC', sans-serif">
+  <title id="title">Slime 单轮请求与回包</title>
+  <desc id="desc">Harness 将消息发给 Adapter。SGLang 返回生成结果，Adapter 写出回复，随后登记 TurnRecord。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#486277"/></marker>
+  </defs>
+  <rect x="1" y="1" width="382" height="427" rx="12" fill="#f8fafb" stroke="#c7d3db"/>
+  <text x="18" y="34" font-size="23" fill="#142c40" font-weight="700" text-anchor="start">Slime</text>
+  <text x="18" y="60" font-size="16" fill="#405568" font-weight="400" text-anchor="start">回复写出后登记这一轮</text>
+  <rect x="11" y="79" width="86" height="30" rx="8" fill="#eaf2fa" stroke="none"/>
+  <text x="54" y="100" font-size="15" fill="#215583" font-weight="650" text-anchor="middle">Harness</text>
+  <path d="M54,110 V357" fill="none" stroke="#c7d3db" stroke-width="1.7" stroke-dasharray="4 5"/>
+  <rect x="149" y="79" width="86" height="30" rx="8" fill="#eaf2fa" stroke="none"/>
+  <text x="192" y="100" font-size="15" fill="#215583" font-weight="650" text-anchor="middle">Adapter</text>
+  <path d="M192,110 V357" fill="none" stroke="#c7d3db" stroke-width="1.7" stroke-dasharray="4 5"/>
+  <rect x="291" y="79" width="86" height="30" rx="8" fill="#eaf2fa" stroke="none"/>
+  <text x="334" y="100" font-size="15" fill="#215583" font-weight="650" text-anchor="middle">SGLang</text>
+  <path d="M334,110 V357" fill="none" stroke="#c7d3db" stroke-width="1.7" stroke-dasharray="4 5"/>
+  <text x="123" y="136" font-size="14" fill="#142c40" font-weight="500" text-anchor="middle">messages</text>
+  <path d="M54,142 H192" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <text x="258" y="167" font-size="14" fill="#215583" font-weight="600" text-anchor="middle">_session_prompt_ids</text>
+  <path d="M192,174 H309 v10 H194" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <text x="263" y="215" font-size="14" fill="#142c40" font-weight="500" text-anchor="middle">/generate · input_ids</text>
+  <path d="M192,221 H334" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <text x="263" y="252" font-size="14" fill="#142c40" font-weight="500" text-anchor="middle">tokens + logprob</text>
+  <path d="M334,258 H192" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <text x="123" y="289" font-size="14" fill="#142c40" font-weight="500" text-anchor="middle">assistant reply</text>
+  <path d="M192,295 H54" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <text x="245" y="325" font-size="14" fill="#17614b" font-weight="700" text-anchor="middle">record_turn</text>
+  <path d="M192,331 H287 v11 H194" fill="none" stroke="#486277" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <rect x="17" y="365" width="350" height="49" rx="8" fill="#e7f4eb" stroke="none"/>
+  <text x="29" y="395" font-size="16" fill="#17614b" font-weight="620" text-anchor="start">写入 TrajectoryManager 的会话消息树</text>
+</svg>
