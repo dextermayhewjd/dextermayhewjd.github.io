@@ -64,3 +64,16 @@ Stage 0 执行完成并生成验收报告：**26,517/26,517 PR、6,636/6,636 Iss
 - **盲测交叉验证**：`verl` 的自动 Top 45（压缩比 133:1）无人工干预即自动捞出了此前人工整理的几乎全部核心里程碑 PR（`#7971`、`#8395`、`#8287`、`#6974`、`#5041`、`#5401`、`#4211`、`#5051`、`#6804`、`#5031`、`#6779`、`#3984`、`#6710`、`#7181` 等）；`relax` 自动捞出了 No.1/No.3/No.7/No.11 等核心 RFC 演进主线与 RFC #71 竞标对照组。
 - **跨仓扩散时滞规律**：[跨框架扩散时滞矩阵](comparison/05_diffusion_matrix.md) 与 [共性收敛 vs 分叉报告](comparison/05_convergence_vs_divergence.md) 清晰刻画了 20 个核心机制的 Originator 与吸收顺序（如增量权重同步 1st→4th 扩散仅 64 天、OPD 仅 67 天、FP8/QAT 与 LoRA RL 仅 91 天、MoE R2/R3 156 天，而 Tinker API 仍处 4/9 分叉前夜）。
 - **二轮自审净化与 Git 归档**：已将上述两项小瑕疵（`sync: gitlab/main` 镜像同步、`remove copyright headers`、Ascend/NPU 专项适配）写入 [noise_rules.json](funnel_config/noise_rules.json) 并完整重跑 Stage 1–5 验证；同时在仓库根 `.gitignore` 忽略本地可重生的超大原始/中间 JSONL（保留全套通用引擎脚本、配置、`DESIGN.md`、`flow.md`、全部审计/精读 Markdown 与 `04_shortlist.jsonl` 入库推送）。
+
+## 2026-12-04 · 专题深挖 Delta Weight Sync、跨框架复用边界与「八大核心暗礁」地图
+
+漏斗跑通并推送（commit `694bd541`）后，你沿着漏斗产出的热点进一步追问了一组直击工程本质的问题：
+1. **Delta Weight Sync 在 9 个框架里到底哪里处理过？它究竟是什么？**
+   助手直接检索本地全量原始数据并核验一手 PR/RFC 正文（`slime #1806`、`verl #6974`、`nemo-rl #2444`、`relax #410` 等），确认 **8/9 框架** 已在 2026 年 5–11 月集中布局（6 仓已合入主干，2 仓 RFC/OPEN 冲刺，仅 `roll` 暂无），并拆清了其核心物理机制（RL 小学习率下 BF16 97%–99% 比特未变 → 1%–3% 无损稀疏原地覆写）。
+2. **个人硬件（本地 2×3090 + 学校 1×A100）能否测试与复现？在 Relax 上具体怎么做？**
+   确认完全可行：本地 2×3090 可跑通 BF16 同机训推闭环与小 MoE 异构切分；将学校 A100（训）与本地 2×3090（推，TP=2）跨公网串联，恰是验证跨机房低带宽 Delta 30× 加速的天然实验床。梳理了 Relax 上 3 模块解耦最小复现路线与三轮验收指标。
+3. **为什么不同框架不能直接复用？为什么原理简单但工业落地问题如此之大？其他领域是否遇到过类似问题？**
+   归纳了卡死直接复用的 4 道硬耦合墙（控制面生命周期、内部轨迹 Schema、水平 vs 垂直后端策略、康威定律业务假设），并把 Delta Weight Sync 的 5 层工程复杂度拆解为「3 类可抄老系统原型（搜广推 Monolith 稀疏同步、数据库 WAL/Raft Snapshot、视频 I/P 帧与 rsync）」+「2 类 GPU 大模型独有新坑（异构多维张量重映射、CUDA 异步流与在线热切换）」。
+4. **沉淀产出**：
+   - [Delta Weight Sync 跨 9 框架实证调研与复现蓝图](comparison/delta-weight-sync-deep-dive.md)
+   - [Post-Training Infra「八大核心暗礁」研读地图](comparison/core-mechanisms-reading-map.md)（除 Delta Weight Sync 外，系统梳理了 TITO、Partial Rollout + Staleness、MoE R2/R3 + TIS/TOP、Sequence Packing × CP × VLM、OPD 多教师蒸馏、FP8/NVFP4 QAT 闭环、不可变 LoRA 会话绑定与安全回收共 8 大同级别机制及适配 2×3090+A100 的学习顺序）
