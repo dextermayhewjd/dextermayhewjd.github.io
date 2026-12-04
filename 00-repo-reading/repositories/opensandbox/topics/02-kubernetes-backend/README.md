@@ -37,6 +37,6 @@ Server 等待就绪与控制器创建 Pod 可以同时进行。节点调度、�
 
 1. **Server 写入了什么，发送前在哪里限速？** 跟住 `create_workload()` 交给 `create_custom_object()` 的对象。[Step 001 · Server 提交 BatchSandbox](steps/step-001-create-batchsandbox/README.md)
 2. **[Step 002 · 谁把模板变成实际的 Pod？](steps/step-002-create-pod/README.md)** 读控制器的 `Reconcile()` 和 `scaleBatchSandbox()`，定位第二笔创建请求和控制器自己的并发设置。[创建 Pod](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/kubernetes/internal/controller/batchsandbox_controller.go#L714-L791)
-3. **同时等待很多份沙箱时，状态如何回到 Server？** 对照控制器的状态写回和 Server 的共享订阅。创建响应交回 SDK 后，接回 Topic 01 的端点查询和 `GET /ping`。[Server 等待工作负载](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/services/k8s/kubernetes_service.py#L392-L548) · [SDK 取得句柄](../01-sandbox-core/steps/step-001-create-sandbox/README.md)
+3. **[Step 003 · 同时等待很多份沙箱时，状态如何回到 Server？](steps/step-003-observe-sandbox-status/README.md)** 对照控制器的状态写回和 Server 的共享订阅。创建响应交回 SDK 后，接回 Topic 01 的端点查询和 `GET /ping`。[Server 等待工作负载](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/services/k8s/kubernetes_service.py#L392-L548) · [SDK 取得句柄](../01-sandbox-core/steps/step-001-create-sandbox/README.md)
 
 冷创建路径读通后，再回到同一个 provider，对照带 `extensions.poolRef` 的请求，看领取已有 Pod 时哪些写入仍然发生。

@@ -192,3 +192,24 @@ Python SDK              OpenSandbox Server            kube-apiserver            
 3. **使用者提交这一次的需求。** 在当前例子里，你调用 `Sandbox.create("alpine")`，OpenSandbox Server 据此提交一份 `replicas: 1` 的 BatchSandbox。集群里已经部署好的同一个 Controller 可以处理许多份这样的申请。
 
 所以你说的“标准 Controller”，更准确地叫 **遵循 Kubernetes 标准协调模式的自定义 Controller**。标准的是观察和协调的方式；业务自己决定的是**观察哪种对象、什么算满足需求、还没满足时做什么**。
+
+### 用户
+
+我们当时了解到，这里多出来了一个 BatchController，用来控制一次性到底产生出多少个所需要的 pods，以及创建对应的 index，然后通过同一个 template 创造不同的 pods。那么下一个部分，我们需要看哪些内容？
+下一个step
+
+### 助手进度
+
+我会对照 Topic 02 的阅读路线和 Step 002 章末，确认下一步从哪个对象接手，以及读到哪个返回值就可以收尾。
+
+### 助手回复
+
+可以进入 **Topic 02 · Step 003：Pod 创建之后，OpenSandbox Server 怎样知道可以向 SDK 返回沙箱 ID？**
+
+先把 Step 002 的结论说准一点：`spec.replicas` 给出期望副本数，BatchSandbox Controller 对照已有 Pod 的序号，**缺哪个序号，就按模板补哪个**。本例缺序号 `0`，因此创建了 `<sandbox_id>-0`。到这里，kube-apiserver 已经接受 Pod，Python SDK 仍在等待创建响应。
+
+下一步顺着章首图里的 **`Pod update → BatchSandbox update → 202 + sandbox_id`** 读三个问题：
+
+1. **谁把 Pod 的变化写回 BatchSandbox？** kubelet 上报 Pod 状态后，Go 控制器观察到更新，汇总这份沙箱的副本状态和 Pod IP，再写回对应的 BatchSandbox。从 `buildRuntimeView()` 和 `persistRuntimeView()` 接着读。[控制器汇总状态](/home/hongshi/projects/OpenSandbox/kubernetes/internal/controller/batchsandbox_status.go:440)
+2. **Server 怎样等到属于这份沙箱的更新？** 回到 Python 的 `_wait_for_sandbox_ready()`，看它怎样按 `sandbox_id` 订阅工作负载变化。这里也回答最初的规模问题：很多创建请求同时等待时，哪些观察可以共享，什么时候才回退到轮询。[Server 订阅工作负载](/home/hongshi/projects/OpenSandbox/server/opensandbox_server/services/k8s/kubernetes_service.py:465)
+3. **看到什么状态就可以答复 SDK？** 本版本的等待函数读到 `Allocated` 或 `Running` 就返回，外层据此构造创建响应。**Step 003 收在 SDK 收到 `202 + sandbox_id`。** 之后 SDK 查询 execd 端点、发送 `GET /ping` 并交回可用句柄，正好接回 Topic 01。[等待结束条件](/home/hongshi/projects/OpenSandbox/server/opensandbox_server/services/k8s/kubernetes_service.py:544) · [构造创建响应](/home/hongshi/projects/OpenSandbox/server/opensandbox_server/services/k8s/kubernetes_service.py:1259)

@@ -72,7 +72,7 @@ harbor run
 
 <a id="current-reading"></a>
 
-**当前接续 · OpenSandbox Kubernetes 后端 Step 002。** 承接 Step 001 已创建的单副本 BatchSandbox，当前从 Go 控制器的 `Reconcile()` 进入，读到按模板提交 Pod 成功。[Topic 02 全程图](../opensandbox/topics/02-kubernetes-backend/README.md) · [Step 002 · 控制器创建 Pod](../opensandbox/topics/02-kubernetes-backend/steps/step-002-create-pod/README.md)
+**当前接续 · OpenSandbox Kubernetes 后端 Step 003。** 接住 Step 002 已创建的单副本 Pod，从控制器写回 BatchSandbox 开始，看 Server 如何取得状态并答复 SDK。[Topic 02 全程图](../opensandbox/topics/02-kubernetes-backend/README.md) · [Step 003 · 从 Pod 状态到创建答复](../opensandbox/topics/02-kubernetes-backend/steps/step-003-observe-sandbox-status/README.md)
 
 **跨项目对照。** 读完 OpenSandbox 的创建、使用与释放，再用原 O01 对照 H03 的 Kubernetes 工作负载，用原 O02 对照 H04 的执行端点，用原 O03 对照 H05 两份环境的控制面请求。 [Old Policy · 原阅读路线](../opensandbox/Old%20Policy/README.md)
 

@@ -55,7 +55,7 @@ Python SDK                        OpenSandbox Server         execd              
 
 ## Topic 02 · OpenSandbox 的 Kubernetes 后端
 
-打开 Topic 01 的创建请求，沿 Server 提交 BatchSandbox、控制器创建 Pod、Server 观察状态三段阅读，分别定位写限速和共享观察。[主题首页与全程图](topics/02-kubernetes-backend/README.md) · [Step 001 · Server 提交 BatchSandbox](topics/02-kubernetes-backend/steps/step-001-create-batchsandbox/README.md) · [Step 002 · 控制器创建 Pod](topics/02-kubernetes-backend/steps/step-002-create-pod/README.md)
+打开 Topic 01 的创建请求，沿 Server 提交 BatchSandbox、控制器创建 Pod、Server 观察状态三段阅读，分别定位写限速和共享观察。[主题首页与全程图](topics/02-kubernetes-backend/README.md) · [Step 001 · Server 提交 BatchSandbox](topics/02-kubernetes-backend/steps/step-001-create-batchsandbox/README.md) · [Step 002 · 控制器创建 Pod](topics/02-kubernetes-backend/steps/step-002-create-pod/README.md) · [Step 003 · Server 等待状态并答复 SDK](topics/02-kubernetes-backend/steps/step-003-observe-sandbox-status/README.md)
 
 ## 读完再接回 Harbor 与 Kubernetes
 

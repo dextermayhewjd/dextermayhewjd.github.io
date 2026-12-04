@@ -115,4 +115,4 @@ spec:
       |                       |                             |-- created Pod --------->|                                | 本章停在这里。Pod 已创建，等待调度。
 ```
 
-两笔写入有不同的发起方。**[2] Server 提交 BatchSandbox，[4] 控制器提交 Pod。** 到这里接回 Kubernetes 原生的调度与节点启动。下一步沿相反方向追状态：节点上报 Pod 状态后，控制器怎样写回 BatchSandbox，等候中的 Server 又怎样取得这次更新？[Kubernetes S03 · 给 Pod 选节点](../../../../../kubernetes/topics/01-agent-sandbox-pod/steps/step-003-kube-scheduler/README.md) · [Topic 02 阅读路线](../../README.md)
+两笔写入有不同的发起方。**[2] Server 提交 BatchSandbox，[4] 控制器提交 Pod。** 到这里接回 Kubernetes 原生的调度与节点启动。下一步沿相反方向追状态：节点上报 Pod 状态后，控制器怎样写回 BatchSandbox，等候中的 Server 又怎样取得这次更新？[Kubernetes S03 · 给 Pod 选节点](../../../../../kubernetes/topics/01-agent-sandbox-pod/steps/step-003-kube-scheduler/README.md) · [Step 003 · 从 Pod 状态到创建答复](../step-003-observe-sandbox-status/README.md)
