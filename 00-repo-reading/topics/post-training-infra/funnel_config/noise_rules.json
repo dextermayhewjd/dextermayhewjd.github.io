@@ -1,0 +1,125 @@
+{
+  "version": "1.0",
+  "description": "Noise path, bot author, and non-core classification rules per repo for Stage 1 feature tagging (zero data deletion).",
+  "bot_author_substrings": [
+    "bot",
+    "dependabot",
+    "renovate",
+    "pre-commit-ci",
+    "github-actions",
+    "mergify",
+    "codecov",
+    "claassistant"
+  ],
+  "docs_prefixes": [
+    "docs/",
+    "docs_roll/",
+    "doc/",
+    "assets/",
+    "images/",
+    "figures/",
+    "static/"
+  ],
+  "docs_extensions": [
+    ".md",
+    ".rst",
+    ".txt",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".svg",
+    ".pdf",
+    ".ipynb"
+  ],
+  "tests_prefixes": [
+    "tests/",
+    "test/",
+    "unittest/",
+    "benchmarks/",
+    "eval/"
+  ],
+  "ci_and_build_prefixes": [
+    ".github/",
+    ".gitlab/",
+    ".circleci/",
+    "docker/",
+    "ci/",
+    ".pre-commit",
+    "pyproject.toml",
+    "setup.py",
+    "setup.cfg",
+    "requirements",
+    "uv.lock",
+    "poetry.lock",
+    "Dockerfile",
+    "Makefile"
+  ],
+  "examples_prefixes": [
+    "examples/",
+    "example/",
+    "scripts/",
+    "configs/",
+    "recipe/",
+    "recipes/"
+  ],
+  "code_extensions": [
+    ".py",
+    ".cu",
+    ".cuh",
+    ".cpp",
+    ".cc",
+    ".h",
+    ".hpp",
+    ".rs",
+    ".go",
+    ".sh"
+  ],
+  "repo_core_roots": {
+    "verl": ["verl/"],
+    "slime": ["slime/"],
+    "miles": ["miles/"],
+    "areal": ["areal/", "realhf/"],
+    "roll": ["roll/", "mcore_adapter/"],
+    "skyrl": ["skyrl/", "skyrl-train/", "skyrl-tx/", "skyrl-agent/", "skyrl-gym/"],
+    "relax": ["relax/"],
+    "nemo-rl": ["nemo_rl/"],
+    "prime-rl": ["src/", "packages/"]
+  },
+  "exclude_labels_noise": [
+    "dependencies",
+    "documentation",
+    "CI:docs",
+    "Ascend"
+  ],
+  "graveyard_title_patterns": [
+    "\\brevert\\b",
+    "\\bdeprecat",
+    "\\bremove\\b.*(?:legacy|old|deprecated|unused|async|worker|trainer)",
+    "\\bdrop\\b.*(?:support|legacy|old)",
+    "\\breplace\\b",
+    "\\bmigrat(?:e|ion)\\b"
+  ],
+  "rfc_title_or_label_patterns": [
+    "\\brfc\\b",
+    "\\bproposal\\b",
+    "design[-_ ]?doc",
+    "hackathon.*rfc",
+    "\\barchitecture\\b"
+  ],
+  "cosmetic_chore_title_patterns": [
+    "\\bruff\\b",
+    "\\blint(?:ing|er)?\\b",
+    "\\bpre[-_ ]?commit\\b",
+    "\\bformat(?:ting)?\\b",
+    "\\bdocstring",
+    "print statements? to logging",
+    "line[-_ ]?length",
+    "\\btypo(?:s)?\\b",
+    "bump.*version|bump.*deps",
+    "\\bchore\\(deps\\)",
+    "^sync:\\s*gitlab/",
+    "remove copyright headers",
+    "\\[npu\\]|\\bascend\\b|\\bklx\\b.*xpu"
+  ]
+}

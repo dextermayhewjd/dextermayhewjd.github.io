@@ -7,3 +7,10 @@ __pycache__/
 
 # Local book reading material is not committed to the public source repository.
 /content/books/12-rules-for-life/chapter-*/
+
+# Reproducible raw crawl & large intermediate PR funnel JSONL artifacts (kept locally)
+00-repo-reading/topics/*/frameworks/*/raw/
+00-repo-reading/topics/*/frameworks/*/filtered/01_features.jsonl
+00-repo-reading/topics/*/frameworks/*/filtered/02_recalled.jsonl
+00-repo-reading/topics/*/frameworks/*/filtered/02_graveyard.jsonl
+00-repo-reading/topics/*/frameworks/*/filtered/03_ranked.jsonl

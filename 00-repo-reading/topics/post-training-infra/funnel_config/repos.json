@@ -1,0 +1,49 @@
+{
+  "frameworks": [
+    {
+      "name": "verl",
+      "repo": "verl-project/verl",
+      "category": "baseline_china_us"
+    },
+    {
+      "name": "slime",
+      "repo": "THUDM/slime",
+      "category": "moe_sglang_china"
+    },
+    {
+      "name": "miles",
+      "repo": "radixark/miles",
+      "category": "moe_sglang_prod_2026"
+    },
+    {
+      "name": "areal",
+      "repo": "areal-project/AReaL",
+      "category": "fully_async"
+    },
+    {
+      "name": "roll",
+      "repo": "alibaba/ROLL",
+      "category": "scale_out_scheduling"
+    },
+    {
+      "name": "skyrl",
+      "repo": "skyrl-project/SkyRL",
+      "category": "agentic_vlm_us"
+    },
+    {
+      "name": "relax",
+      "repo": "redai-studio/Relax",
+      "category": "omni_microservices_xhs"
+    },
+    {
+      "name": "nemo-rl",
+      "repo": "NVIDIA-NeMo/RL",
+      "category": "enterprise_nvidia_us"
+    },
+    {
+      "name": "prime-rl",
+      "repo": "PrimeIntellect-ai/prime-rl",
+      "category": "pytorch_native_async_us"
+    }
+  ]
+}
