@@ -1,0 +1,190 @@
+{
+  "version": "1.0",
+  "description": "Post-Training Infra domain taxonomy and cross-framework concept probes aligned with topics/post-training-infra/domains/ plus multimodal & observability probes.",
+  "domains": {
+    "01-rollout-and-trajectory": {
+      "label": "Rollout 与轨迹样本构建",
+      "patterns": [
+        "\\brollout\\b",
+        "\\btrajectory\\b|\\btrajectories\\b",
+        "\\btito\\b|token[-_ ]in[-_ ]token[-_ ]out|continuous[-_ ]token",
+        "\\bmulti[-_ ]turn\\b|\\bagentic\\b|\\bagent[-_ ]?loop\\b",
+        "\\bprefix[-_ ]?cache\\b|radix[-_ ]?cache|session[-_ ]?(?:affinity|routing|binding)",
+        "sgl[-_ ]?router|rollout[-_ ]?server|server[-_ ]?mode|async[-_ ]?rollout",
+        "\\btool[-_ ]?call|\\bsandbox\\b|\\benvironment\\b|\\benv[-_ ]?worker\\b",
+        "loss[-_ ]?mask|context[-_ ]?(?:compaction|compression|truncat)",
+        "speculative[-_ ]?decod|\\bmtp\\b|draft[-_ ]?model",
+        "\\brepetition\\b|\\bstop[-_ ]?reason\\b"
+      ]
+    },
+    "02-async-scheduling-and-buffer": {
+      "label": "异步调度、缓冲与长尾治理",
+      "patterns": [
+        "\\basync(?:hronous)?\\b|fully[-_ ]?async|one[-_ ]?step[-_ ]?off",
+        "\\bstaleness\\b|off[-_ ]?policy|policy[-_ ]?lag|version[-_ ]?lag",
+        "\\btransfer[-_ ]?queue\\b|\\breplay[-_ ]?buffer\\b|\\bdata[-_ ]?buffer\\b|\\bqueue\\b",
+        "\\bpartial[-_ ]?rollout\\b|\\bapril\\b|\\babort[-_ ]?request\\b|interruptible",
+        "\\bdynamic[-_ ]?(?:sampling|batch|filter)|oversampl|\\bdapo\\b",
+        "\\bstraggler\\b|long[-_ ]?tail|idle[-_ ]?gpu|borrow[-_ ]?gpu|enable[-_ ]?switch",
+        "\\bscheduler\\b|\\bdisaggregat|colocat|dual[-_ ]?service|producer[-_ ]?consumer",
+        "unified[-_ ]?(?:trainer|train)|v1[-_ ]?trainer"
+      ]
+    },
+    "03-training-and-consistency": {
+      "label": "训练打包与训推一致性",
+      "patterns": [
+        "remove[-_ ]?padding|sequence[-_ ]?packing|packed[-_ ]?seq|varlen|ulysses|ring[-_ ]?attn",
+        "routing[-_ ]?replay|\\br3\\b|\\br2\\b|moe[-_ ]?rout|expert[-_ ]?rout",
+        "train[-_ ]?inference[-_ ]?mismatch|rollout[-_ ]?correction|logprob[-_ ]?(?:align|mismatch|diff)",
+        "\\btis\\b|\\bmis\\b|\\btop\\b|importance[-_ ]?sampl|truncated[-_ ]?importance",
+        "\\bopd\\b|on[-_ ]?policy[-_ ]?distill|distillation|multi[-_ ]?teacher",
+        "\\bgrpo\\b|\\bgspo\\b|\\bcispo\\b|\\bsapo\\b|\\bm2po\\b|\\brloo\\b|reinforce\\+\\+|\\bppo\\b",
+        "\\bgenrm\\b|generative[-_ ]?reward|reward[-_ ]?model|\\bverifier\\b|reward[-_ ]?hack",
+        "deterministic|bitwise|numerical[-_ ]?(?:align|stabil|consistency)"
+      ]
+    },
+    "04-weight-sync-and-low-precision": {
+      "label": "权重同步与低精度闭环",
+      "patterns": [
+        "weight[-_ ]?sync|update[-_ ]?weight|sync[-_ ]?weight|refit|param(?:eter)?[-_ ]?(?:sync|broadcast)",
+        "checkpoint[-_ ]?engine|\\bdcs\\b|areal[-_ ]?dte|delta[-_ ]?(?:sharded|transfer|weight|sync)|incremental[-_ ]?weight",
+        "\\bnixl\\b|cuda[-_ ]?ipc|rdma|nccl[-_ ]?(?:broadcast|group|suspend|resume)|\\bmooncake\\b",
+        "\\bmbridge\\b|reshard|bucket(?:ed|ing)?[-_ ]?weight|weight[-_ ]?convert",
+        "\\bfp8\\b|\\bfp4\\b|\\bnvfp4\\b|\\bint4\\b|\\bint8\\b|\\bqat\\b|quantiz",
+        "\\blora\\b|multi[-_ ]?lora|immutable[-_ ]?lora|adapter[-_ ]?(?:sync|publish|reclaim|swap)"
+      ]
+    },
+    "05-engine-and-resource-abstraction": {
+      "label": "执行引擎、资源拓扑与服务化",
+      "patterns": [
+        "model[-_ ]?engine|worker[-_ ]?group|single[-_ ]?controller|hybrid[-_ ]?(?:flow|engine)",
+        "\\bmegatron\\b|\\bfsdp2?\\b|\\btorchtitan\\b|\\bdtensor\\b|\\bdeepspeed\\b",
+        "\\bsglang\\b|\\bvllm\\b|trt[-_ ]?llm|tensorrt[-_ ]?llm|inference[-_ ]?engine",
+        "device[-_ ]?mesh|nd[-_ ]?dispatch|auto[-_ ]?device[-_ ]?mapping|placement[-_ ]?group|resource[-_ ]?pool",
+        "expert[-_ ]?parallel|\\bep\\b|context[-_ ]?parallel|\\bcp\\b|pipeline[-_ ]?parallel|tensor[-_ ]?parallel",
+        "\\btinker\\b|skyrl[-_ ]?tx|training[-_ ]?worker|ray[-_ ]?serve|microservice",
+        "\\bharbor\\b|openenv|uni[-_ ]?agent|\\bmcp\\b|openai[-_ ]?(?:proxy|compatible|api)"
+      ]
+    },
+    "06-multimodal-and-omni": {
+      "label": "多模态与全模态扩展（VLM / Omni）",
+      "patterns": [
+        "\\bvlm\\b|\\bomni\\b|multimodal|multi[-_ ]?modal",
+        "pixel[-_ ]?values|image[-_ ]?grid|vision[-_ ]?(?:encoder|tower)|\\bvit\\b",
+        "qwen[-_ ]?2\\.?5[-_ ]?vl|qwen[-_ ]?3[-_ ]?(?:vl|omni)|audio|video[-_ ]?(?:input|frame|token)",
+        "multi[-_ ]?image|\\bgui\\b|computer[-_ ]?use|screenshot|diffusion"
+      ]
+    },
+    "07-observability-and-resilience": {
+      "label": "千卡稳定性、容错与可观测性",
+      "patterns": [
+        "fault[-_ ]?toleran|elastic|auto[-_ ]?recover|health[-_ ]?(?:check|manager)|failover",
+        "checkpoint[-_ ]?resume|resume[-_ ]?train|oom[-_ ]?(?:snapshot|recover|guard)",
+        "\\bstraggler\\b|profil(?:e|ing|er)|nsys|torch[-_ ]?profiler|timeline|tracing|telemetry|observability",
+        "conformance[-_ ]?test|consistency[-_ ]?test|reproducib"
+      ]
+    }
+  },
+  "concepts": {
+    "server_mode_rollout": {
+      "domain": "01-rollout-and-trajectory",
+      "label": "Server Mode / 独立推理服务化",
+      "patterns": ["server[-_ ]?mode", "rollout[-_ ]?server", "sgl[-_ ]?router", "unified[-_ ]?inference", "ray[-_ ]?serve.*rollout", "async[-_ ]?server"]
+    },
+    "tito_token_continuity": {
+      "domain": "01-rollout-and-trajectory",
+      "label": "TITO / Token 级连续轨迹",
+      "patterns": ["\\btito\\b", "token[-_ ]in[-_ ]token[-_ ]out", "continuous[-_ ]?token", "token[-_ ]?space", "retokeniz"]
+    },
+    "prefix_cache_session_affinity": {
+      "domain": "01-rollout-and-trajectory",
+      "label": "Prefix Cache 与会话亲和路由",
+      "patterns": ["prefix[-_ ]?cach", "radix[-_ ]?cach", "session[-_ ]?(?:affinity|binding|routing|sticky)", "kv[-_ ]?cache[-_ ]?reuse"]
+    },
+    "agent_sandbox_harness": {
+      "domain": "01-rollout-and-trajectory",
+      "label": "外部 Agent Harness / 沙箱 / 工具环境",
+      "patterns": ["\\bharbor\\b", "openenv", "uni[-_ ]?agent", "\\bsandbox\\b", "swe[-_ ]?bench", "\\bmcp\\b", "openai[-_ ]?proxy", "tool[-_ ]?call"]
+    },
+    "speculative_decoding_rollout": {
+      "domain": "01-rollout-and-trajectory",
+      "label": "Rollout 投机解码 / MTP 加速",
+      "patterns": ["speculative[-_ ]?decod", "\\bmtp\\b", "eagle[-_ ]?[23]?", "draft[-_ ]?model"]
+    },
+    "fully_async_and_staleness": {
+      "domain": "02-async-scheduling-and-buffer",
+      "label": "全异步解耦与 Staleness 控流",
+      "patterns": ["\\bstaleness\\b", "fully[-_ ]?async", "max[-_ ]?staleness", "off[-_ ]?policy[-_ ]?(?:lag|control|bound)", "async[-_ ]?rl"]
+    },
+    "partial_rollout_abort": {
+      "domain": "02-async-scheduling-and-buffer",
+      "label": "长尾中断续跑（Partial Rollout / APRIL / Abort）",
+      "patterns": ["partial[-_ ]?rollout", "\\bapril\\b", "abort[-_ ]?request", "interruptible[-_ ]?rollout", "pause[-_ ]?generation"]
+    },
+    "transfer_queue_buffer": {
+      "domain": "02-async-scheduling-and-buffer",
+      "label": "独立异步缓冲队列（TransferQueue / ReplayBuffer）",
+      "patterns": ["transfer[-_ ]?queue", "replay[-_ ]?buffer", "rollout[-_ ]?buffer", "trajectory[-_ ]?buffer"]
+    },
+    "sequence_packing_varlen": {
+      "domain": "03-training-and-consistency",
+      "label": "Remove Padding / 变长序列打包",
+      "patterns": ["remove[-_ ]?padding", "sequence[-_ ]?packing", "packed[-_ ]?seq", "dynamic[-_ ]?batch", "varlen"]
+    },
+    "moe_routing_replay_r2_r3": {
+      "domain": "03-training-and-consistency",
+      "label": "MoE 路由重放（R2 / R3）",
+      "patterns": ["routing[-_ ]?replay", "\\br3\\b.*(?:moe|rout|replay|rollout)", "\\br2\\b.*(?:moe|rout|replay|rollout)", "rollout[-_ ]?routing"]
+    },
+    "train_infer_mismatch_tis_top": {
+      "domain": "03-training-and-consistency",
+      "label": "训推分布对齐（Mismatch / TIS / MIS / TOP）",
+      "patterns": ["train[-_ ]?inference[-_ ]?mismatch", "rollout[-_ ]?correction", "\\btis\\b.*(?:importance|ratio|mismatch|rollout)", "\\btop\\b.*(?:importance|off[-_ ]?policy|mismatch)", "truncated[-_ ]?importance"]
+    },
+    "on_policy_distillation_opd": {
+      "domain": "03-training-and-consistency",
+      "label": "On-Policy Distillation（OPD）",
+      "patterns": ["\\bopd\\b", "on[-_ ]?policy[-_ ]?distill", "teacher[-_ ]?logprob", "direct[-_ ]?distill"]
+    },
+    "delta_incremental_weight_sync": {
+      "domain": "04-weight-sync-and-low-precision",
+      "label": "增量/差分权重同步（Delta / DTE / DCS）",
+      "patterns": ["delta[-_ ]?(?:sharded|transfer|weight|sync)", "incremental[-_ ]?weight", "areal[-_ ]?dte", "\\bdcs\\b.*(?:weight|checkpoint|sync)", "disk[-_ ]?delta"]
+    },
+    "nixl_ipc_p2p_weight_sync": {
+      "domain": "04-weight-sync-and-low-precision",
+      "label": "NIXL / CUDA IPC / P2P 零拷贝权重传输",
+      "patterns": ["\\bnixl\\b", "cuda[-_ ]?ipc", "\\bmooncake\\b", "p2p[-_ ]?weight", "checkpoint[-_ ]?engine", "nccl[-_ ]?(?:suspend|resume)"]
+    },
+    "fp8_fp4_qat_low_precision": {
+      "domain": "04-weight-sync-and-low-precision",
+      "label": "FP8 / NVFP4 / QAT 训推低精度闭环",
+      "patterns": ["\\bfp8\\b", "\\bnvfp4\\b", "\\bfp4\\b", "\\bqat\\b", "int4[-_ ]?qat", "quant[-_ ]?export"]
+    },
+    "lora_online_serving_rl": {
+      "domain": "04-weight-sync-and-low-precision",
+      "label": "LoRA 在线发布 / Multi-LoRA RL",
+      "patterns": ["immutable[-_ ]?lora", "multi[-_ ]?lora", "lora[-_ ]?(?:sync|update|publish|reclaim|rl|adapter)"]
+    },
+    "fsdp2_torchtitan_backend": {
+      "domain": "05-engine-and-resource-abstraction",
+      "label": "FSDP2 / TorchTitan / DTensor 现代 PyTorch 后端",
+      "patterns": ["\\bfsdp2\\b", "\\btorchtitan\\b", "\\bdtensor\\b", "model[-_ ]?engine", "nd[-_ ]?dispatch"]
+    },
+    "tinker_training_service_api": {
+      "domain": "05-engine-and-resource-abstraction",
+      "label": "Tinker API / 训练服务化接口",
+      "patterns": ["\\btinker\\b", "skyrl[-_ ]?tx", "training[-_ ]?service", "dual[-_ ]?service"]
+    },
+    "multimodal_vlm_omni_rl": {
+      "domain": "06-multimodal-and-omni",
+      "label": "VLM / Omni 全模态 RL 训练闭环",
+      "patterns": ["\\bvlm\\b", "\\bomni\\b", "multimodal|multi[-_ ]?modal", "pixel[-_ ]?values", "qwen[-_ ]?[23].*(?:vl|omni)", "vision[-_ ]?encoder"]
+    },
+    "straggler_fault_tolerance": {
+      "domain": "07-observability-and-resilience",
+      "label": "Straggler 诊断与弹性容错恢复",
+      "patterns": ["\\bstraggler\\b", "fault[-_ ]?toleran", "elastic[-_ ]?(?:scal|capacity)", "health[-_ ]?manager", "failure[-_ ]?timeline", "oom[-_ ]?snapshot"]
+    }
+  }
+}

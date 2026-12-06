@@ -1,0 +1,105 @@
+{
+  "snapshot_date": "2026-12-04",
+  "crawled_at": "2026-12-04 17:39:00",
+  "raw_storage_note": "Full Stage 0 raw crawl JSONL files (prs.jsonl, issues.jsonl, commits.jsonl, issue_pr_links.json, state.json, unmerged_files_cache.jsonl) live locally under snapshots/2026-12-04/raw/<fw>/ and are excluded via .gitignore.",
+  "head_sha_note": "Initial 2026-12-04 crawl did not export default-branch HEAD SHAs; future crawls will record exact commit SHAs.",
+  "totals": {
+    "repos": 9,
+    "prs": 26517,
+    "issues": 6636,
+    "commits": 17565,
+    "file_path_coverage": "100.0%"
+  },
+  "frameworks": [
+    {
+      "name": "verl",
+      "repo": "verl-project/verl",
+      "category": "baseline_china_us",
+      "head_sha": null,
+      "prs": 5985,
+      "issues": 2892,
+      "commits": 3315,
+      "pr_date_range": "2024-10-31 ~ 2026-12-04"
+    },
+    {
+      "name": "slime",
+      "repo": "THUDM/slime",
+      "category": "moe_sglang_china",
+      "head_sha": null,
+      "prs": 2031,
+      "issues": 538,
+      "commits": 1676,
+      "pr_date_range": "2025-06-19 ~ 2026-12-03"
+    },
+    {
+      "name": "miles",
+      "repo": "radixark/miles",
+      "category": "moe_sglang_prod_2026",
+      "head_sha": null,
+      "prs": 4783,
+      "issues": 264,
+      "commits": 3518,
+      "pr_date_range": "2025-10-09 ~ 2026-12-04"
+    },
+    {
+      "name": "areal",
+      "repo": "areal-project/AReaL",
+      "category": "fully_async",
+      "head_sha": null,
+      "prs": 1583,
+      "issues": 462,
+      "commits": 1227,
+      "pr_date_range": "2025-02-25 ~ 2026-12-04"
+    },
+    {
+      "name": "roll",
+      "repo": "alibaba/ROLL",
+      "category": "scale_out_scheduling",
+      "head_sha": null,
+      "prs": 284,
+      "issues": 243,
+      "commits": 507,
+      "pr_date_range": "2025-05-30 ~ 2026-12-04"
+    },
+    {
+      "name": "skyrl",
+      "repo": "skyrl-project/SkyRL",
+      "category": "agentic_vlm_us",
+      "head_sha": null,
+      "prs": 2364,
+      "issues": 468,
+      "commits": 1531,
+      "pr_date_range": "2025-05-10 ~ 2026-12-04"
+    },
+    {
+      "name": "relax",
+      "repo": "redai-studio/Relax",
+      "category": "omni_microservices_xhs",
+      "head_sha": null,
+      "prs": 698,
+      "issues": 182,
+      "commits": 684,
+      "pr_date_range": "2026-04-14 ~ 2026-12-04"
+    },
+    {
+      "name": "nemo-rl",
+      "repo": "NVIDIA-NeMo/RL",
+      "category": "enterprise_nvidia_us",
+      "head_sha": null,
+      "prs": 4269,
+      "issues": 1204,
+      "commits": 2022,
+      "pr_date_range": "2025-03-18 ~ 2026-12-04"
+    },
+    {
+      "name": "prime-rl",
+      "repo": "PrimeIntellect-ai/prime-rl",
+      "category": "pytorch_native_async_us",
+      "head_sha": null,
+      "prs": 4520,
+      "issues": 383,
+      "commits": 3085,
+      "pr_date_range": "2025-02-19 ~ 2026-12-04"
+    }
+  ]
+}

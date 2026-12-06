@@ -1,0 +1,79 @@
+{
+  "version": "1.0",
+  "description": "Declarative thresholds and weights for Stage 2 (Recall), Stage 3 (White-Box Rank), and Stage 4 (Re-ranking).",
+  "stage2_recall": {
+    "exclude_noise_flags": ["is_bot", "is_docs_only", "is_ci_only", "is_deps_only", "is_cosmetic_chore"],
+    "min_core_files_for_non_rfc": 1,
+    "R1_rfc_and_competition": {
+      "enabled": true,
+      "min_competition_prs": 2,
+      "include_closed": true
+    },
+    "R2_survival_foundation": {
+      "enabled": true,
+      "min_new_core_files": 1,
+      "min_survival_ratio": 0.6,
+      "min_downstream_touches_pct": 0.80
+    },
+    "R3_structural_fanout": {
+      "enabled": true,
+      "min_cross_module_fanout": 3,
+      "min_core_files": 4
+    },
+    "R4_core_consensus": {
+      "enabled": true,
+      "engagement_top_pct": 0.90,
+      "min_in_degree_citations": 2
+    },
+    "R5_domain_probe": {
+      "enabled": true,
+      "min_matched_concepts": 1,
+      "min_core_files": 2,
+      "min_log_churn": 4.0
+    },
+    "R6_cross_repo_pioneer": {
+      "enabled": true,
+      "earliest_k_per_concept_per_repo": 3
+    },
+    "graveyard_channel": {
+      "min_deletions_for_removal": 150,
+      "min_core_files": 1
+    }
+  },
+  "stage3_ranking": {
+    "factor_floor": 0.15,
+    "weights": {
+      "impact": 0.30,
+      "survival": 0.25,
+      "consensus": 0.20,
+      "diffusion": 0.25
+    },
+    "low_review_repo_override": {
+      "review_coverage_threshold": 0.25,
+      "weights": {
+        "impact": 0.35,
+        "survival": 0.30,
+        "consensus": 0.10,
+        "diffusion": 0.25
+      }
+    },
+    "cold_start": {
+      "recent_days": 90,
+      "survival_floor_for_recent": 0.55,
+      "boost_multiplier_max": 1.15
+    }
+  },
+  "stage4_reranking": {
+    "shortlist_target_per_repo": {
+      "default": 45,
+      "small_repo_threshold_prs": 800,
+      "small_repo_target": 35
+    },
+    "domain_min_quota": 3,
+    "time_buckets": 3,
+    "time_bucket_min_quota": 6,
+    "cold_start_reserved_slots": 8,
+    "max_per_concept_cluster": 4,
+    "include_closed_rfc_competitions_section": true
+  }
+}
