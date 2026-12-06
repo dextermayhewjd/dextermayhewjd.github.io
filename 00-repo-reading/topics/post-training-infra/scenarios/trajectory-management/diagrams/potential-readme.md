@@ -7,8 +7,8 @@
 两轮都走下面的路径。第一轮的 `assistant reply` 是 `call`，第二轮是 `done`。从上往下看，留意模型结果回到中间层之后的**最后两个动作**。
 
 <div class="trajectory-diagrams">
-<img src="diagrams/slime-request.svg" alt="Slime 单轮时序。Harness 发给 Adapter，Adapter 请求 SGLang。拿到生成结果后先写出 Harness 回复，再调用 record_turn 写入会话消息树。">
-<img src="diagrams/dressage-request.svg" alt="Dressage 单轮时序。Harness 发给 Proxy，Proxy 请求 SGLang。拿到生成结果后先调用 record_step 写入会话，再把模型回复交给 Harness。">
+<img src="slime-request.svg" alt="Slime 单轮时序。Harness 发给 Adapter，Adapter 请求 SGLang。拿到生成结果后先写出 Harness 回复，再调用 record_turn 写入会话消息树。">
+<img src="dressage-request.svg" alt="Dressage 单轮时序。Harness 发给 Proxy，Proxy 请求 SGLang。拿到生成结果后先调用 record_step 写入会话，再把模型回复交给 Harness。">
 </div>
 
 推理前，Adapter 组装输入，Proxy 选择历史路径，两者都向 SGLang 发 `/generate`。推理后，才能把本轮输入和实际生成的 token、采样 logprob 一起登记。Slime 写回复时检测到断连会跳过登记。Dressage 图取普通 JSON 回复路径。[Slime 的写回复与登记][slime-wire] · [Dressage 发起生成][dressage-send] · [Dressage 的登记与回包][dressage-wire]
@@ -21,8 +21,8 @@
 保持同一个会话 ID、同一套工具。用 `P` 表示第一轮提示。左图保留旧历史，右图只改一个条件：Harness 已把那段历史换成一条摘要。**看第二轮发给 SGLang 的输入**，再顺着它看样本的边界。
 
 <div class="trajectory-diagrams">
-<img src="diagrams/prefix-continued.svg" alt="正常续接。第一轮留下 P 和 call，第二轮输入为 P、call、工具结果 4。Slime 的消息树续接，Dressage 沿原 lineage 续接。两轮合成一份 Sample。">
-<img src="diagrams/prefix-compacted.svg" alt="整段历史被摘要替换，找不到完整的旧前缀。Slime 挂出新路径，Dressage 创建新 lineage。分别得到 P 到 call、摘要到 done 两份 Sample。">
+<img src="prefix-continued.svg" alt="正常续接。第一轮留下 P 和 call，第二轮输入为 P、call、工具结果 4。Slime 的消息树续接，Dressage 沿原 lineage 续接。两轮合成一份 Sample。">
+<img src="prefix-compacted.svg" alt="整段历史被摘要替换，找不到完整的旧前缀。Slime 挂出新路径，Dressage 创建新 lineage。分别得到 P 到 call、摘要到 done 两份 Sample。">
 </div>
 
 - **Slime** 在发送前检查消息、工具和拼接边界，能确认就复用原始采样 token。导出时再沿消息树逐叶核对实际 token。[发送前的前缀复用][slime-prefix] · [导出时的前缀判断][slime-builder]
@@ -37,8 +37,8 @@
 图中第一行由 rollout 发起。Slime 传入评测得到的 reward。Dressage 先要求 Proxy 发布完整的轨迹段，再读取这些段。
 
 <div class="trajectory-diagrams">
-<img src="diagrams/slime-export.svg" alt="Slime rollout 调用 finish_session。TrajectoryManager 将会话树按叶和 token 前缀导出，给每份 Sample 写入 reward，样本列表返回 rollout。">
-<img src="diagrams/dressage-export.svg" alt="Dressage rollout 调用 finalize_session。Proxy 按分支和边界组段，TrajectoryStore.write_many 发布。rollout 经 Proxy 取走段，按段转换为 Sample，返回样本列表。">
+<img src="slime-export.svg" alt="Slime rollout 调用 finish_session。TrajectoryManager 将会话树按叶和 token 前缀导出，给每份 Sample 写入 reward，样本列表返回 rollout。">
+<img src="dressage-export.svg" alt="Dressage rollout 调用 finalize_session。Proxy 按分支和边界组段，TrajectoryStore.write_many 发布。rollout 经 Proxy 取走段，按段转换为 Sample，返回样本列表。">
 </div>
 
 **Store 里此刻有什么？**
@@ -96,7 +96,7 @@ Slime 将这次评测的 reward 写到每份导出样本。Dressage 的段共享
 
 </details>
 
-源码版本为 Slime `18868a79`、Dressage `3e3142fe`。文中的样本数和 mask 用例使用测试 tokenizer 和预设的模型结果。继续沿调用阅读，可回到 [Slime 的会话收尾](../../../repositories/slime/topics/01-coding-agent-rl/steps/step-004-trajectory-to-samples/README.md) 或 [Dressage 的轨迹段转 Sample](../../../repositories/dressage/topics/01-native-agent-rollout/steps/step-008-segments-to-samples/README.md)。
+源码版本为 Slime `18868a79`、Dressage `3e3142fe`。文中的样本数和 mask 用例使用测试 tokenizer 和预设的模型结果。继续沿调用阅读，可回到 [Slime 的会话收尾](../../../../../repositories/slime/topics/01-coding-agent-rl/steps/step-004-trajectory-to-samples/README.md) 或 [Dressage 的轨迹段转 Sample](../../../../../repositories/dressage/topics/01-native-agent-rollout/steps/step-008-segments-to-samples/README.md)。
 
 [slime-tree]: https://github.com/THUDM/slime/tree/18868a79b0b083a093798a94ed0f8cb4f71b9c14
 [dressage-tree]: https://github.com/Accio-Lab/Dressage/tree/3e3142fe8ea07e4504c3b20a936a4c201a3de44c

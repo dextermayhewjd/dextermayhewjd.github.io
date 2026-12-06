@@ -1,5 +1,7 @@
 # 后训练框架的轨迹管理 · 从模型请求到训练样本
 
+[专题导航](README.md) · [Slime 实现](reports/slime.md) · [Dressage 实现](reports/dressage.md)
+
 ```text
 ├─ 1. 全程总览
 │  ├─ 1.1 Slime · 两次请求和样本交付
@@ -35,7 +37,7 @@
 <details class="trajectory-section" open>
 <summary>展开 / 收起本章内容</summary>
 
-Claude CLI 的 `ANTHROPIC_BASE_URL` 指向 rollout 侧的 `AnthropicAdapter`。在 **B** 的两行里，同一份 `call` 被挂进 Manager 的树，也被 Adapter 留作下一轮的前缀。[本地 Step 009](../../../repositories/slime/topics/01-coding-agent-rl/steps/step-009-adapter-request-entry/README.md) · [CLI 环境][slime-cli] · [Adapter 启动][slime-endpoint]
+Claude CLI 的 `ANTHROPIC_BASE_URL` 指向 rollout 侧的 `AnthropicAdapter`。在 **B** 的两行里，同一份 `call` 被挂进 Manager 的树，也被 Adapter 留作下一轮的前缀。[本地 Step 009](../../../../repositories/slime/topics/01-coding-agent-rl/steps/step-009-adapter-request-entry/README.md) · [CLI 环境][slime-cli] · [Adapter 启动][slime-endpoint]
 
 ```text
    Claude CLI       AnthropicAdapter        SGLang Router    TrajectoryManager      rollout  | 注释
@@ -71,7 +73,7 @@ D       │                   ◀····················· fini
 <details class="trajectory-section" open>
 <summary>展开 / 收起本章内容</summary>
 
-Dressage 把 CLI 的 `ANTHROPIC_BASE_URL` 设为容器内的回环地址，第一跳交给 `RolloutLLMProxy`。沿 **B、C、D** 看箭头终点，前两处读写外部 Proxy 管理的活动会话，收尾才把段交给 `TrajectoryStore`。图中 SGLang 合并表示 Router 和推理 worker。Dressage 配有指定的 `worker_url` 时可以向该 worker 发送生成请求。[本地 Step 006](../../../repositories/dressage/topics/01-native-agent-rollout/steps/step-006-agent-execution/01-scope.md#model-request-route) · [CLI 回环地址][dressage-cli] · [SGLang HTTP 客户端][dressage-http]
+Dressage 把 CLI 的 `ANTHROPIC_BASE_URL` 设为容器内的回环地址，第一跳交给 `RolloutLLMProxy`。沿 **B、C、D** 看箭头终点，前两处读写外部 Proxy 管理的活动会话，收尾才把段交给 `TrajectoryStore`。图中 SGLang 合并表示 Router 和推理 worker。Dressage 配有指定的 `worker_url` 时可以向该 worker 发送生成请求。[本地 Step 006](../../../../repositories/dressage/topics/01-native-agent-rollout/steps/step-006-agent-execution/01-scope.md#model-request-route) · [CLI 回环地址][dressage-cli] · [SGLang HTTP 客户端][dressage-http]
 
 ```text
    Claude CLI     RolloutLLMProxy   Dressage Proxy     SGLang    SessionManager  TrajectoryStore  rollout  | 注释
@@ -423,7 +425,7 @@ Slime 给每份导出样本写入这次任务的 reward。Dressage 的段共享 
 <details open>
 <summary>源码版本与测试用例</summary>
 
-源码版本为[Slime `18868a79`][slime-tree]、[Dressage `3e3142fe`][dressage-tree]。样本数和 mask 来自使用测试 tokenizer 和预设模型回复的原仓用例。[Slime 的会话收尾](../../../repositories/slime/topics/01-coding-agent-rl/steps/step-004-trajectory-to-samples/README.md) · [Dressage 的段转 Sample](../../../repositories/dressage/topics/01-native-agent-rollout/steps/step-008-segments-to-samples/README.md)
+源码版本为[Slime `18868a79`][slime-tree]、[Dressage `3e3142fe`][dressage-tree]。样本数和 mask 来自使用测试 tokenizer 和预设模型回复的原仓用例。[Slime 的会话收尾](../../../../repositories/slime/topics/01-coding-agent-rl/steps/step-004-trajectory-to-samples/README.md) · [Dressage 的段转 Sample](../../../../repositories/dressage/topics/01-native-agent-rollout/steps/step-008-segments-to-samples/README.md)
 
 </details>
 

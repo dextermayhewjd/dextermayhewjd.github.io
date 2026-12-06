@@ -29,7 +29,7 @@
 
 关于全量爬取方式，双方核定了三轨零遗漏方案：GitHub GraphQL 全量拉取 PR（含 Open/Merged/Closed）与 Issue/RFC，本地 blobless bare clone 零配额导出默认分支 Commits 并回填已合入 PR 的文件路径，再通过独立 REST 与批量 GraphQL 补齐全部未合入 PR 的文件路径。
 
-Stage 0 执行完成并生成验收报告：**26,517/26,517 PR、6,636/6,636 Issue、17,565 Commit、9 仓文件路径覆盖率 100.0%**，原始数据共 ~181 MB。[Stage 0 全量验收报告](comparison/crawl_summary.md)
+Stage 0 执行完成并生成验收报告：**26,517/26,517 PR、6,636/6,636 Issue、17,565 Commit、9 仓文件路径覆盖率 100.0%**，原始数据共 ~181 MB。[Stage 0 全量验收报告](snapshots/2026-12-04/crawl_summary.md)
 
 ## 2026-12-04 · 提出类「搜广推」漏斗建模与三层解耦架构
 
@@ -60,9 +60,9 @@ Stage 0 执行完成并生成验收报告：**26,517/26,517 PR、6,636/6,636 Iss
 3. 将概念匹配拆分为 `primary_concepts`（仅标题/标签/核心路径，用于精准计算首创与扩散）与 `matched_concepts`（含正文前 1,500 字，用于宽召回）。
 
 随后编写并一次性跑通通用引擎 [stage2_recall.py](../../tools/pr-evolution-funnel/stage2_recall.py) → [stage3_rank.py](../../tools/pr-evolution-funnel/stage3_rank.py) → [stage4_rerank.py](../../tools/pr-evolution-funnel/stage4_rerank.py) → [stage5_cross_repo.py](../../tools/pr-evolution-funnel/stage5_cross_repo.py)（Stage 2–5 合计仅耗 **2.5 秒**，后续调参可秒级重跑）：
-- **全局漏斗转化**：26,517 PR → 18,568 核心非噪音 → 8,077 多路召回（30.5%）→ **385 条主线精读清单（68.9:1）** + **766 条架构墓地样本**。[全局漏斗审计总表](comparison/05_global_funnel_audit.md)
+- **全局漏斗转化**：26,517 PR → 18,568 核心非噪音 → 8,077 多路召回（30.5%）→ **385 条主线精读清单（68.9:1）** + **766 条架构墓地样本**。[全局漏斗审计总表](snapshots/2026-12-04/runs/v1-baseline/comparison/05_global_funnel_audit.md)
 - **盲测交叉验证**：`verl` 的自动 Top 45（压缩比 133:1）无人工干预即自动捞出了此前人工整理的几乎全部核心里程碑 PR（`#7971`、`#8395`、`#8287`、`#6974`、`#5041`、`#5401`、`#4211`、`#5051`、`#6804`、`#5031`、`#6779`、`#3984`、`#6710`、`#7181` 等）；`relax` 自动捞出了 No.1/No.3/No.7/No.11 等核心 RFC 演进主线与 RFC #71 竞标对照组。
-- **跨仓扩散时滞规律**：[跨框架扩散时滞矩阵](comparison/05_diffusion_matrix.md) 与 [共性收敛 vs 分叉报告](comparison/05_convergence_vs_divergence.md) 清晰刻画了 20 个核心机制的 Originator 与吸收顺序（如增量权重同步 1st→4th 扩散仅 64 天、OPD 仅 67 天、FP8/QAT 与 LoRA RL 仅 91 天、MoE R2/R3 156 天，而 Tinker API 仍处 4/9 分叉前夜）。
+- **跨仓扩散时滞规律**：[跨框架扩散时滞矩阵](snapshots/2026-12-04/runs/v1-baseline/comparison/05_diffusion_matrix.md) 与 [共性收敛 vs 分叉报告](snapshots/2026-12-04/runs/v1-baseline/comparison/05_convergence_vs_divergence.md) 清晰刻画了 20 个核心机制的 Originator 与吸收顺序（如增量权重同步 1st→4th 扩散仅 64 天、OPD 仅 67 天、FP8/QAT 与 LoRA RL 仅 91 天、MoE R2/R3 156 天，而 Tinker API 仍处 4/9 分叉前夜）。
 - **二轮自审净化与 Git 归档**：已将上述两项小瑕疵（`sync: gitlab/main` 镜像同步、`remove copyright headers`、Ascend/NPU 专项适配）写入 [noise_rules.json](funnel_config/noise_rules.json) 并完整重跑 Stage 1–5 验证；同时在仓库根 `.gitignore` 忽略本地可重生的超大原始/中间 JSONL（保留全套通用引擎脚本、配置、`DESIGN.md`、`flow.md`、全部审计/精读 Markdown 与 `04_shortlist.jsonl` 入库推送）。
 
 ## 2026-12-04 · 专题深挖 Delta Weight Sync、跨框架复用边界与「八大核心暗礁」地图
@@ -75,5 +75,24 @@ Stage 0 执行完成并生成验收报告：**26,517/26,517 PR、6,636/6,636 Iss
 3. **为什么不同框架不能直接复用？为什么原理简单但工业落地问题如此之大？其他领域是否遇到过类似问题？**
    归纳了卡死直接复用的 4 道硬耦合墙（控制面生命周期、内部轨迹 Schema、水平 vs 垂直后端策略、康威定律业务假设），并把 Delta Weight Sync 的 5 层工程复杂度拆解为「3 类可抄老系统原型（搜广推 Monolith 稀疏同步、数据库 WAL/Raft Snapshot、视频 I/P 帧与 rsync）」+「2 类 GPU 大模型独有新坑（异构多维张量重映射、CUDA 异步流与在线热切换）」。
 4. **沉淀产出**：
-   - [Delta Weight Sync 跨 9 框架实证调研与复现蓝图](comparison/delta-weight-sync-deep-dive.md)
-   - [Post-Training Infra「八大核心暗礁」研读地图](comparison/core-mechanisms-reading-map.md)（除 Delta Weight Sync 外，系统梳理了 TITO、Partial Rollout + Staleness、MoE R2/R3 + TIS/TOP、Sequence Packing × CP × VLM、OPD 多教师蒸馏、FP8/NVFP4 QAT 闭环、不可变 LoRA 会话绑定与安全回收共 8 大同级别机制及适配 2×3090+A100 的学习顺序）
+   - [Delta Weight Sync 跨 9 框架实证调研与复现蓝图](mechanisms/delta-weight-sync/README.md)
+   - [Post-Training Infra「八大核心暗礁」研读地图](mechanisms/README.md)（除 Delta Weight Sync 外，系统梳理了 TITO、Partial Rollout + Staleness、MoE R2/R3 + TIS/TOP、Sequence Packing × CP × VLM、OPD 多教师蒸馏、FP8/NVFP4 QAT 闭环、不可变 LoRA 会话绑定与安全回收共 8 大同级别机制及适配 2×3090+A100 的学习顺序）
+
+## 2026-12-04 · 专题目录重组：分离机器横评、定向检索留痕与推荐评测闭环
+
+为解决“单次漏斗词表未覆盖全部热点”“每次定向检索缺少原始记录与跨次统计”以及“推荐算法调参缺少可对比基线”三个问题，双方确认并落地了以下目录重组：
+1. **机制知识库收口**：将 `core-mechanisms-reading-map.md`、`delta-weight-sync-deep-dive.md`（独立建夹 `mechanisms/delta-weight-sync/`）以及外层的 `trajectory-management/` 统一迁入 [mechanisms/](mechanisms/README.md)，并同步更新了 Hugo `readingSource` 与 `00-repo-reading/README.md` 入口；`comparison/` 仅保留 Stage 0/1/5 自动生成的最新横评报表（重跑可安全覆盖）。
+2. **定向检索留痕与统计（[searches/](snapshots/2026-12-04/searches/README.md)）**：确立“用户确认后落盘”规则——在 `searches/raw/` 保留原始检索命令与命中片段，在 `searches/` 下保留每次独立成稿，并在 `searches/README.md` 维护跨次汇总统计表与漏斗盲区清单；已补录本日「跨仓集体机制盘点」与「Mega Kernel / 融合算子调研」两份记录。
+3. **推荐质量评测闭环（[runs/](snapshots/2026-12-04/runs/README.md)）**：建立 `v1-baseline` 快照与短板清单，将后续推荐算法改造（P1 未知热点自动发现、P2 Stage 4 真 MMR 去重、P3 Originator 与低 Review 补偿）与知识沉淀彻底解耦。
+4. **单页总控查表台（已随后并入 [README.md](README.md)）**：最初曾试建 `00-DASHBOARD.md` 与 `evaluations/.../snapshots/` 备份；随后从依赖制约关系重新梳理，直接升级为下方按 `snapshots/<抓取日期>/runs/<版本号>/` 原生版本化架构。
+
+## 2026-12-04 · 按依赖制约关系重构为最终蓝图（`snapshots/<日期>/` + 唯一 `README.md` 导航页）
+
+从「自动产物不可静默覆盖、每份产物可按抓取日期 + 算法版本号 + 配置 + 引擎 Commit 倒推」出发，完成了最终目录蓝图重构：
+1. **根目录压至 6 项**：[README.md](README.md)（唯一 Domain 导航页）、[mechanisms/](mechanisms/README.md)（横向机制精读）、[frameworks/](frameworks/README.md)（纵向单框架深读）、`funnel_config/`（工作区配置模板）、`flow.md`、[snapshots/](snapshots/README.md)（不可变抓取与推荐周期层）；移除重复的 `00-DASHBOARD.md`、顶层 `comparison/`、`evaluations/` 与 `searches/`。
+2. **补齐 4 处可追溯要素**：新增跨周期总账 [snapshots/README.md](snapshots/README.md)、抓取仓库清单 [repos_manifest.json](snapshots/2026-12-04/repos_manifest.json)、含 `engine_git_commit` 与相对上版差异的 [run_meta.md](snapshots/2026-12-04/runs/v1-baseline/run_meta.md)，以及全部 49 份自动生成 Markdown 顶部的版本号/生成时间/一键回跳头。
+3. **后续独立步骤预留**：`tools/pr-evolution-funnel/` 引擎脚本支持原生 `--snapshot-date` + `--run-id` 输出将在下一步单独改造，本轮未改动引擎脚本代码。
+
+## 2026-12-06 · 把两轮 walkthrough 与 #3 TITO 分开
+
+按用户确认执行第二批本地迁移。完整案例、两仓报告和六张 SVG 进入 [scenarios/trajectory-management](scenarios/trajectory-management/README.md)；#3 从清单进入 [TITO 独立精读](mechanisms/tito-token-continuity/README.md)。#1 与 #3 保留已读勾选，本轮回读 #3 的前缀续接，下一项新机制仍是 #14。用户选择只迁本地材料，网页 Markdown 的旧 readingSource 保留。

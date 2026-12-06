@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "description": "Post-Training Infra domain taxonomy and cross-framework concept probes aligned with topics/post-training-infra/domains/ plus multimodal & observability probes.",
   "domains": {
     "01-rollout-and-trajectory": {
@@ -92,6 +92,8 @@
       "patterns": ["server[-_ ]?mode", "rollout[-_ ]?server", "sgl[-_ ]?router", "unified[-_ ]?inference", "ray[-_ ]?serve.*rollout", "async[-_ ]?server"]
     },
     "tito_token_continuity": {
+      "reading_topic": "mechanisms/tito-token-continuity/README.md",
+      "topic_status": "draft",
       "domain": "01-rollout-and-trajectory",
       "label": "TITO / Token 级连续轨迹",
       "patterns": ["\\btito\\b", "token[-_ ]in[-_ ]token[-_ ]out", "continuous[-_ ]?token", "token[-_ ]?space", "retokeniz"]
@@ -102,6 +104,8 @@
       "patterns": ["prefix[-_ ]?cach", "radix[-_ ]?cach", "session[-_ ]?(?:affinity|binding|routing|sticky)", "kv[-_ ]?cache[-_ ]?reuse"]
     },
     "agent_sandbox_harness": {
+      "reading_topic": "mechanisms/agent-sandbox-harness/README.md",
+      "topic_status": "draft",
       "domain": "01-rollout-and-trajectory",
       "label": "外部 Agent Harness / 沙箱 / 工具环境",
       "patterns": ["\\bharbor\\b", "openenv", "uni[-_ ]?agent", "\\bsandbox\\b", "swe[-_ ]?bench", "\\bmcp\\b", "openai[-_ ]?proxy", "tool[-_ ]?call"]
@@ -122,6 +126,7 @@
       "patterns": ["partial[-_ ]?rollout", "\\bapril\\b", "abort[-_ ]?request", "interruptible[-_ ]?rollout", "pause[-_ ]?generation"]
     },
     "transfer_queue_buffer": {
+      "reading_topic": "mechanisms/transfer-queue/README.md",
       "domain": "02-async-scheduling-and-buffer",
       "label": "独立异步缓冲队列（TransferQueue / ReplayBuffer）",
       "patterns": ["transfer[-_ ]?queue", "replay[-_ ]?buffer", "rollout[-_ ]?buffer", "trajectory[-_ ]?buffer"]
@@ -147,6 +152,7 @@
       "patterns": ["\\bopd\\b", "on[-_ ]?policy[-_ ]?distill", "teacher[-_ ]?logprob", "direct[-_ ]?distill"]
     },
     "delta_incremental_weight_sync": {
+      "reading_topic": "mechanisms/delta-weight-sync/README.md",
       "domain": "04-weight-sync-and-low-precision",
       "label": "增量/差分权重同步（Delta / DTE / DCS）",
       "patterns": ["delta[-_ ]?(?:sharded|transfer|weight|sync)", "incremental[-_ ]?weight", "areal[-_ ]?dte", "\\bdcs\\b.*(?:weight|checkpoint|sync)", "disk[-_ ]?delta"]
@@ -164,7 +170,7 @@
     "lora_online_serving_rl": {
       "domain": "04-weight-sync-and-low-precision",
       "label": "LoRA 在线发布 / Multi-LoRA RL",
-      "patterns": ["immutable[-_ ]?lora", "multi[-_ ]?lora", "lora[-_ ]?(?:sync|update|publish|reclaim|rl|adapter)"]
+      "patterns": ["immutable[-_ ]?lora", "multi[-_ ]?lora", "lora[-_ ]?(?:sync|update|publish|reclaim|rl|adapter|feature)", "\\bnative[-_ ]?lora\\b", "immutable[-_ ]?adapter"]
     },
     "fsdp2_torchtitan_backend": {
       "domain": "05-engine-and-resource-abstraction",
@@ -185,6 +191,56 @@
       "domain": "07-observability-and-resilience",
       "label": "Straggler 诊断与弹性容错恢复",
       "patterns": ["\\bstraggler\\b", "fault[-_ ]?toleran", "elastic[-_ ]?(?:scal|capacity)", "health[-_ ]?manager", "failure[-_ ]?timeline", "oom[-_ ]?snapshot"]
+    },
+    "sandbox_orchestration_governance": {
+      "domain": "01-rollout-and-trajectory",
+      "label": "沙箱编排、限流与排障",
+      "patterns": ["sandbox[-_ ]?(?:health|monitor|rpc|pool|backend|cred)", "daytona", "\\be2b\\b", "\\brock\\b.*(?:sandbox|env)", "runta[-_ ]?sandbox", "env[-_ ]?worker[-_ ]?pool", "rate[-_ ]?limit.*(?:trial|harbor|sandbox)", "infrastructure[-_ ]?only[-_ ]?failure"]
+    },
+    "pd_disaggregation_and_routing": {
+      "domain": "01-rollout-and-trajectory",
+      "label": "推理路由演进：PD 分离 / Dynamo / 自适应并发",
+      "patterns": ["prefill[-_ ]?decode|pd[-_ ]?disaggregat", "\\bdynamo\\b", "modelexpress", "adaptive[-_ ]?concurrency", "native[-_ ]?routing|vllm[-_ ]?router"]
+    },
+    "fused_rl_kernels": {
+      "domain": "03-training-and-consistency",
+      "label": "RL 专用融合 Kernel（Logprob / MoE Overlap / NVFP4）",
+      "patterns": ["fused[-_ ]?(?:triton|tilelang|linear|lm[-_ ]?head|log[-_ ]?prob|cross[-_ ]?entropy)", "chunked[-_ ]?linear[-_ ]?ce", "overlap[-_ ]?moe[-_ ]?kernel", "nvfp4[-_ ]?(?:round[-_ ]?trip|grouped[-_ ]?gemm)", "\\bliger[-_ ]?kernel\\b"]
+    },
+    "score_centering_and_sampling_replay": {
+      "domain": "03-training-and-consistency",
+      "label": "Score Centering + 截断采样支撑集重放",
+      "patterns": ["score[-_ ]?centering", "sampling[-_ ]?replay", "bounded[-_ ]?(?:sampling[-_ ]?)?support", "sampler[-_ ]?top[-_ ]?k[-_ ]?capture"]
+    },
+    "shared_prefix_tree_training": {
+      "domain": "03-training-and-consistency",
+      "label": "Shared-Prefix Packing / Tree Training",
+      "patterns": ["shared[-_ ]?prefix[-_ ]?packing", "tree[-_ ]?training", "prefix[-_ ]?tree[-_ ]?(?:pack|train)"]
+    },
+    "offload_and_colocation_scheduling": {
+      "domain": "05-engine-and-resource-abstraction",
+      "label": "CPU / Disk Offload 与训推共享 GPU 协调",
+      "patterns": ["optimizer[-_ ]?offload|cpu[-_ ]?staged.*adam", "colocat(?:ed|ion).*(?:actor|rollout|train)", "shared[-_ ]?gpu[-_ ]?resource", "sleep[-_ ]?wakeup|offload[-_ ]?(?:to[-_ ]?disk|weights|optimizer)"]
+    },
+    "megatron_bridge_unified_adapter": {
+      "domain": "05-engine-and-resource-abstraction",
+      "label": "Megatron-Bridge 统一桥接",
+      "patterns": ["megatron[-_ ]?bridge", "\\bmbridge\\b"]
+    },
+    "automated_eval_and_judge": {
+      "domain": "07-observability-and-resilience",
+      "label": "自动化评估体系（异步 Eval Fleet / Eval CLI / Judge）",
+      "patterns": ["eval[-_ ]?(?:only|cli|fleet|sampling)", "evaluation.*fully[-_ ]?async", "llm[-_ ]?as[-_ ]?judge|model[-_ ]?judged[-_ ]?reward", "grading[-_ ]?protocol", "benchmark[-_ ]?suite"]
+    },
+    "repro_and_observability_trace": {
+      "domain": "07-observability-and-resilience",
+      "label": "实验复现与全链路 Trace / 可观测性",
+      "patterns": ["batch[-_ ]?invariant", "deterministic[-_ ]?(?:trajectory|replay|rollout)", "session[-_ ]?centric[-_ ]?tracing|rollout[-_ ]?trace|weave.*trace", "opentelemetry|\\botel\\b|observability|dashboard.*observer|miles[-_ ]?dashboard"]
+    },
+    "inflight_rollout_recovery": {
+      "domain": "07-observability-and-resilience",
+      "label": "In-Flight Rollout Checkpoint / Rollback & 前缀恢复",
+      "patterns": ["in[-_ ]?flight[-_ ]?rollout", "recover.*(?:prefix|rollout)", "checkpoint[-_ ]?rollback|rewind.*checkpoint", "turn[-_ ]?level[-_ ]?rollout[-_ ]?recovery", "local[-_ ]?recovery.*rollout"]
     }
   }
 }

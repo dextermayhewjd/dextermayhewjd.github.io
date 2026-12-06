@@ -1,0 +1,14 @@
+# Slime · Adapter 的前缀缓存与 Manager 的消息树
+
+[专题导航](../README.md) · [机制正文](../trajectory-management-mechanism.md) · 源码版本 [18868a79b0b0](https://github.com/THUDM/slime/tree/18868a79b0b083a093798a94ed0f8cb4f71b9c14)
+
+场景是同一次 Claude CLI 工具调用。第一轮生成 `call`，工具返回 `4`，第二轮生成 `done`。
+
+| 位置 | 该版本的交接 | 源码与用例 |
+| --- | --- | --- |
+| 第一轮 | Claude CLI 的 base URL 指向 AnthropicAdapter。Adapter 将 /v1/messages 转成模型输入，向 SGLang 发 /generate；返回的 token IDs 与 logprobs 连同请求上下文进入 TurnRecord。 | [claude_code.py · L83-L102](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/harness/claude_code.py#L83-L102) · [common.py · L387-L473](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/adapters/common.py#L387-L473) · [trajectory.py · L40-L54](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/trajectory.py#L40-L54) |
+| 第二轮 | _session_prompt_ids 查本会话前缀，复用生成 call 时的真实 token 并追加工具结果。拿到 done 后，record_turn 才沿消息树寻找挂接点。缓存和树分别负责下一次模型输入与最终可导出的历史。 | [common.py · L93-L136](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/adapters/common.py#L93-L136) · [trajectory.py · L450-L463](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/trajectory.py#L450-L463) · [test_prompt_continuity.py · L207-L257](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/tests/test_agent/test_prompt_continuity.py#L207-L257) |
+| 上下文压缩 | 如果 CLI 换成摘要，旧消息前缀不再匹配。新请求从摘要起算，Manager 可以保留另一条叶路径。读分支用例可比较连续两轮和历史被替换后的导出。 | [test_agent_rollout_cpu.py · L113-L131](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/tests/test_agent/test_agent_rollout_cpu.py#L113-L131) · [test_trajectory_manager_branching.py · L811-L835](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/tests/test_agent/test_trajectory_manager_branching.py#L811-L835) |
+| 收尾 | finish_session 请求 Manager 导出；沿叶路径构造 Sample。正常两轮用例只保留一份连续样本，工具观察位于输入中且 loss_mask 为零；共享生成前缀的训练位置还需去重。 | [common.py · L314-L345](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/adapters/common.py#L314-L345) · [trajectory.py · L311-L345](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/trajectory.py#L311-L345) · [trajectory.py · L554-L575](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/slime/agent/trajectory.py#L554-L575) · [test_trajectory_manager_branching.py · L624-L641](https://github.com/THUDM/slime/blob/18868a79b0b083a093798a94ed0f8cb4f71b9c14/tests/test_agent/test_trajectory_manager_branching.py#L624-L641) |
+
+[打开本仓两轮完整泳道图](../trajectory-management-mechanism.md#slime-overview) · [对照两仓的导出与 mask](../trajectory-management-mechanism.md#trajectory-export)

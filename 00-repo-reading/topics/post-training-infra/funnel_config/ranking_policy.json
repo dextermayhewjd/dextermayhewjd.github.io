@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "description": "Declarative thresholds and weights for Stage 2 (Recall), Stage 3 (White-Box Rank), and Stage 4 (Re-ranking).",
   "stage2_recall": {
     "exclude_noise_flags": ["is_bot", "is_docs_only", "is_ci_only", "is_deps_only", "is_cosmetic_chore"],
@@ -74,6 +74,54 @@
     "time_bucket_min_quota": 6,
     "cold_start_reserved_slots": 8,
     "max_per_concept_cluster": 4,
-    "include_closed_rfc_competitions_section": true
+    "include_closed_rfc_competitions_section": true,
+    "mmr": {
+      "enabled": true,
+      "lambda": 0.78,
+      "max_similarity_hard_cap": 0.55
+    },
+    "soft_cap_groups": [
+      {
+        "name": "model_or_hardware_adaptation",
+        "max_slots": 6,
+        "apply_only_when_unlabeled": true,
+        "title_patterns": [
+          "\\bqwen\\s*[234](?:\\.\\d+)?\\b",
+          "\\bdeepseek[-_ ]?v[34]",
+          "\\bminimax\\b",
+          "\\binkling\\b",
+          "\\bglm[-_ ]?[45]\\b",
+          "\\bkimi\\b",
+          "\\bbailing\\b",
+          "\\bamd\\s+gpu",
+          "\\bnpu\\b",
+          "\\brocm\\b"
+        ]
+      }
+    ]
+  },
+  "stage5_synthesis": {
+    "originator_min_core_files": 2,
+    "originator_min_log_churn": 3.5
+  },
+  "stage5_discovery": {
+    "min_repos": 2,
+    "top_tokens": 35,
+    "top_prs": 30,
+    "extra_stopwords": [
+      "megatron",
+      "fsdp",
+      "sglang",
+      "vllm",
+      "ray",
+      "ppo",
+      "grpo",
+      "sft",
+      "rollout",
+      "trainer",
+      "qwen",
+      "qwen3",
+      "deepseek"
+    ]
   }
 }

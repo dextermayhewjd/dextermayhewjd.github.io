@@ -1,0 +1,14 @@
+# 分区样本存储 · 一组轨迹如何让多个组件读取不同字段？
+
+[专题导航](../README.md) · [机制正文](../transfer-queue-mechanism.md)
+
+沿一行数据分三次看：哪个键标识它，消费方怎样找到它，释放动作发生在何处。四个版本都接入外部 transfer_queue。
+
+| 框架与版本 | 观察这一组数据 | 关键调用 |
+| --- | --- | --- |
+| [verl 报告](../reports/verl.md) · [1d367a4f459a](https://github.com/verl-project/verl/tree/1d367a4f459a43768f76312c0d3430a99ec46b8c) | Agent worker 以 uid/session/index 写轨迹行，另用 prompt UID 写组状态。ReplayBuffer 选组时清 prompt 键，训练后清实际轨迹键。 | [写轨迹](https://github.com/verl-project/verl/blob/1d367a4f459a43768f76312c0d3430a99ec46b8c/verl/trainer/ppo/v1/agent_loop_tq.py#L225) · [选组](https://github.com/verl-project/verl/blob/1d367a4f459a43768f76312c0d3430a99ec46b8c/verl/trainer/ppo/v1/replay_buffer.py#L397) · [完成后清理](https://github.com/verl-project/verl/blob/1d367a4f459a43768f76312c0d3430a99ec46b8c/verl/trainer/ppo/v1/trainer_base.py#L511) |
+| [Relax 报告](../reports/relax.md) · `v0.2.0` · [7ab2134bee3a](https://github.com/redai-studio/Relax/tree/7ab2134bee3a77158c29de82017bd2cd11dd75ac) | Agent producer 将已评分组写入 train 分区。advantage 组件按任务、分区取 meta 和数据，再将 advantage、return 写回同一 meta。 | [发布完整组](https://github.com/redai-studio/Relax/blob/7ab2134bee3a77158c29de82017bd2cd11dd75ac/relax/agentic/pipeline/transfer.py#L52) · [领取 meta](https://github.com/redai-studio/Relax/blob/7ab2134bee3a77158c29de82017bd2cd11dd75ac/relax/components/advantages.py#L92) · [补写训练列](https://github.com/redai-studio/Relax/blob/7ab2134bee3a77158c29de82017bd2cd11dd75ac/relax/components/advantages.py#L114) |
+| [NeMo-RL 报告](../reports/nemo-rl.md) · `v0.8.0` · [5e012b45e820](https://github.com/NVIDIA-NeMo/RL/tree/5e012b45e8206bc293c4882abe5c205e5c6e2d09) | 同步 GRPO 的 rollout actor 用 sample ID 写字段，driver 交 meta 给 policy。适配器支持按键读列，也有按字段就绪状态领取的 claim_meta 接口。 | [生成与首次写入](https://github.com/NVIDIA-NeMo/RL/blob/5e012b45e8206bc293c4882abe5c205e5c6e2d09/nemo_rl/experience/sync_rollout_actor.py#L400) · [按键读取](https://github.com/NVIDIA-NeMo/RL/blob/5e012b45e8206bc293c4882abe5c205e5c6e2d09/nemo_rl/data_plane/adapters/transfer_queue.py#L1297) · [以 meta 训练](https://github.com/NVIDIA-NeMo/RL/blob/5e012b45e8206bc293c4882abe5c205e5c6e2d09/nemo_rl/algorithms/grpo_sync.py#L1072) |
+| [ROLL 报告](../reports/roll.md) · `v0.4.0` · [581046abce14](https://github.com/alibaba/ROLL/tree/581046abce143e643221f8e292895c46a3b20112) | DataProto.to_remote 为远端行建立 row_ids 并写 TensorDict。RowRemoteBatch 可先查本地 cache，再只取缺少的列；drop 另行清理对应行。 | [写远端行](https://github.com/alibaba/ROLL/blob/581046abce143e643221f8e292895c46a3b20112/roll/distributed/scheduler/protocol.py#L1273) · [补取缺失列](https://github.com/alibaba/ROLL/blob/581046abce143e643221f8e292895c46a3b20112/roll/distributed/scheduler/remote_protocol.py#L386) · [释放](https://github.com/alibaba/ROLL/blob/581046abce143e643221f8e292895c46a3b20112/roll/distributed/scheduler/remote_protocol.py#L403) |
+
+同样拿到一份 meta，verl 的组选择、Relax 的补列、NeMo-RL 的训练分发和 ROLL 的按需读取各由不同调用者完成。查行为时先圈出业务调用者，再沿它进入 TQ API。

@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "description": "Noise path, bot author, and non-core classification rules per repo for Stage 1 feature tagging (zero data deletion).",
   "bot_author_substrings": [
     "bot",
@@ -120,6 +120,9 @@
     "\\bchore\\(deps\\)",
     "^sync:\\s*gitlab/",
     "remove copyright headers",
-    "\\[npu\\]|\\bascend\\b|\\bklx\\b.*xpu"
+    "\\[npu\\]|\\bascend\\b|\\bklx\\b.*xpu",
+    "translate comment|copyright\\s+signature",
+    "^code\\s+sync\\b",
+    "^docs\\("
   ]
 }
