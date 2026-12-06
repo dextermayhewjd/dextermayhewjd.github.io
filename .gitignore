@@ -14,3 +14,8 @@ __pycache__/
 00-repo-reading/topics/*/frameworks/*/filtered/02_recalled.jsonl
 00-repo-reading/topics/*/frameworks/*/filtered/02_graveyard.jsonl
 00-repo-reading/topics/*/frameworks/*/filtered/03_ranked.jsonl
+00-repo-reading/topics/*/snapshots/*/raw/
+00-repo-reading/topics/*/snapshots/*/runs/*/frameworks/*/01_features.jsonl
+00-repo-reading/topics/*/snapshots/*/runs/*/frameworks/*/02_recalled.jsonl
+00-repo-reading/topics/*/snapshots/*/runs/*/frameworks/*/02_graveyard.jsonl
+00-repo-reading/topics/*/snapshots/*/runs/*/frameworks/*/03_ranked.jsonl
