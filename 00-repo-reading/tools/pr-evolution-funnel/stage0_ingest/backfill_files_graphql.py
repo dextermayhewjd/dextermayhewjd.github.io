@@ -19,9 +19,9 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import load_repos, parse_topic_args
+from common import RunContext, load_repos, parse_funnel_args
 
-BASE_DIR: Path = Path(".")
+CTX: RunContext | None = None
 GRAPHQL_URL = "https://api.github.com/graphql"
 
 
@@ -140,7 +140,8 @@ def hydrate_repo(token: str, fw: dict, batch_size: int = 25) -> None:
     name = fw["name"]
     repo = fw["repo"]
     owner, repo_name = repo.split("/")
-    raw_dir = BASE_DIR / "frameworks" / name / "raw"
+    assert CTX is not None
+    raw_dir = CTX.raw_dir(name)
     prs = load_jsonl_dedup(raw_dir / "prs.jsonl", "number")
     sha_map, pr_ref_map = build_commit_maps(raw_dir / "commits.jsonl")
     cache_path = raw_dir / "unmerged_files_cache.jsonl"
@@ -216,10 +217,10 @@ def hydrate_repo(token: str, fw: dict, batch_size: int = 25) -> None:
 
 
 def main() -> None:
-    global BASE_DIR
-    BASE_DIR, selected = parse_topic_args("Backfill unmerged PR file paths via batched GraphQL.")
+    global CTX
+    CTX, selected = parse_funnel_args("Backfill unmerged PR file paths via batched GraphQL.", require_run_id=False)
     token = get_token()
-    fws = load_repos(BASE_DIR, selected)
+    fws = load_repos(CTX.topic_dir, selected, ctx=CTX)
     for fw in fws:
         hydrate_repo(token, fw)
 

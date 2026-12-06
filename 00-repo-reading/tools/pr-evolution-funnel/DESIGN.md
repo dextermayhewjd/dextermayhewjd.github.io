@@ -177,11 +177,22 @@
 
 ### Stage 5：跨仓库扩散与共性/特异性综合（Cross-Repo Synthesis）
 - **脚本**：`stage5_cross_repo.py`
-- **输入**：全部框架的 `filtered/01_features.jsonl`、`04_shortlist.jsonl`、`02_graveyard.jsonl`
-- **输出**（`comparison/`）：
-  - `05_diffusion_matrix.md`：关键技术概念 × 9 框架的**首次落地时间轴（Originator → 吸收顺序 → 扩散时滞）**
-  - `05_convergence_vs_divergence.md`：**跨仓强共性收敛清单**（≥4 仓核心落地）、**特异性先行创新清单**（1–2 仓先发、后续扩散趋势）、**跨仓共同墓地清单**（多仓均淘汰的旧模式）
-  - `05_global_funnel_audit.md`：9 仓全局漏斗转化率总表（Stage 0 → 2 → 4）与覆盖度总检。
+- **输入**：全部框架的 `01_features.jsonl`、`02_recalled.jsonl`、`02_graveyard.jsonl`、`04_shortlist.jsonl`
+- **输出**（版本化目录 `snapshots/<date>/runs/<run-id>/comparison/` 与 `run_meta.md`）：
+  - `05_diffusion_matrix.md`：关键技术概念 × 全框架的**首次实质落地时间轴（Originator → 吸收顺序 → 扩散时滞）**（通过 `stage5_synthesis` 门槛滤除早期微小撞词 PR）；
+  - `05_convergence_vs_divergence.md`：**跨仓强共性收敛清单**、**局部先行/分叉探索清单**与**跨仓共同墓地清单**；
+  - `05_global_funnel_audit.md`：全框架全局漏斗转化率总表；
+  - `05_unlabeled_discovery.md`：**无监督词表盲区自动聚类报告**（从所有无预设概念标签的高分 PR 中自动抽取跨仓高频候选词元与全局 Top PR，反哺下一版 `domains.json`）；
+  - `run_meta.md`：自动记录 `run_id`、`generated_at`、`snapshot_date`、`engine_git_commit`、`diff_from_prev_run` 与冻结 `config/` 指针。
+
+---
+
+## 4.5 引擎 v2 完整升级要点（2026-12-04）
+
+1. **不可变版本化快照路径**：所有 Stage 0–5 脚本均原生支持 `--snapshot-date YYYY-MM-DD --run-id <ver>`（不传时保持旧目录向后兼容），自动冻结当次 `config/*.json`、自动提取 `commits.jsonl` 默认分支 `head_sha` 写入 `repos_manifest.json`，并在每份自动生成 Markdown 顶行注入版本号、生成时间、配置链接与一键回跳导航页。
+2. **Stage 3 低 Review 仓共识替代**：当仓库 Review 覆盖率低于阈值时，除权重覆盖外，自动将 `s_consensus` 切换为基于后续引用入度（`in_degree_citations`）与下游修改热度（`downstream_touch_count_total`）的替代共识公式。
+3. **Stage 4 真 MMR 去重与声明式软控槽**：引入基于标题词元 + 核心改动模块加权 Jaccard 的真 MMR 相似度惩罚与硬截断（`stage4_reranking.mmr`），并支持声明式 `soft_cap_groups`（如限制无概念标签的单仓新模型/硬件适配 PR 占槽上限），引擎保持 100% 领域无关。
+4. **Stage 5 实质 Originator 与自动盲区发现**：首创归因优先取满足实质规模/RFC 门槛的最早合入 PR；自动产出 `05_unlabeled_discovery.md` 打破封闭词表盲区。
 
 ---
 

@@ -14,12 +14,37 @@ import collections
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_repos, parse_topic_args
+from common import RunContext, load_repos, parse_funnel_args, provenance_header
+
+GENERIC_TITLE_STOP = {
+    "feat", "fix", "add", "refactor", "support", "for", "and", "the", "with", "into",
+    "from", "make", "move", "use", "using", "update", "chore", "perf", "docs", "doc",
+    "test", "tests", "config", "cfg", "wip", "misc", "core", "api", "new", "via",
+}
+
+
+def title_tokens(title: str) -> set[str]:
+    return {t for t in re.findall(r"[a-z][a-z0-9_-]{2,}", (title or "").lower()) if t not in GENERIC_TITLE_STOP}
+
+
+def jaccard(a: set[str], b: set[str]) -> float:
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def pair_similarity(a: dict, b: dict) -> float:
+    t_sim = jaccard(a["_title_toks"], b["_title_toks"])
+    ma, mb = a["_mod_set"], b["_mod_set"]
+    if not ma and not mb:
+        return t_sim
+    return 0.65 * t_sim + 0.35 * jaccard(ma, mb)
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -57,11 +82,11 @@ def assign_time_bucket(ts: float, min_ts: float, max_ts: float, n_buckets: int =
     return "T3_recent"
 
 
-def rerank_repo(topic_dir: Path, fw: dict, domains_cfg: dict, policy: dict) -> dict:
+def rerank_repo(ctx: RunContext, fw: dict, domains_cfg: dict, policy: dict) -> dict:
     name = fw["name"]
     repo = fw["repo"]
-    raw_dir = topic_dir / "frameworks" / name / "raw"
-    filt_dir = topic_dir / "frameworks" / name / "filtered"
+    raw_dir = ctx.raw_dir(name)
+    filt_dir = ctx.fw_out_dir(name)
 
     ranked = load_jsonl(filt_dir / "03_ranked.jsonl")
     graveyard = load_jsonl(filt_dir / "02_graveyard.jsonl")
@@ -80,6 +105,23 @@ def rerank_repo(topic_dir: Path, fw: dict, domains_cfg: dict, policy: dict) -> d
     cold_slots = cfg["cold_start_reserved_slots"]
     max_per_concept = cfg["max_per_concept_cluster"]
     recent_days = policy["stage3_ranking"]["cold_start"]["recent_days"]
+    mmr_cfg = cfg.get("mmr", {})
+    mmr_enabled = bool(mmr_cfg.get("enabled", False))
+    mmr_lambda = float(mmr_cfg.get("lambda", 0.78))
+    mmr_hard_cap = float(mmr_cfg.get("max_similarity_hard_cap", 0.55))
+
+    compiled_soft_caps = []
+    for scg in cfg.get("soft_cap_groups", []):
+        pats = scg.get("title_patterns") or []
+        if pats:
+            compiled_soft_caps.append(
+                {
+                    "name": scg["name"],
+                    "max_slots": int(scg.get("max_slots", 6)),
+                    "apply_only_when_unlabeled": bool(scg.get("apply_only_when_unlabeled", True)),
+                    "regex": re.compile("|".join(f"(?:{p})" for p in pats), re.IGNORECASE),
+                }
+            )
 
     # Primary evolution pool: MERGED PRs + explicit OPEN RFCs (non-draft)
     main_pool = [
@@ -93,13 +135,31 @@ def rerank_repo(topic_dir: Path, fw: dict, domains_cfg: dict, policy: dict) -> d
     for r in main_pool:
         r["_ts"] = parse_ts(r.get("merged_at") or r.get("created_at"))
         r["time_bucket"] = assign_time_bucket(r["_ts"], min_ts, max_ts)
+        r["_title_toks"] = title_tokens(r.get("title", ""))
+        r["_mod_set"] = set(r.get("touched_core_modules") or [])
+        matched_caps = []
+        has_primary = bool(r.get("primary_concepts"))
+        for scg in compiled_soft_caps:
+            if scg["apply_only_when_unlabeled"] and has_primary:
+                continue
+            if scg["regex"].search(r.get("title", "")):
+                matched_caps.append(scg["name"])
+        r["_soft_caps"] = matched_caps
 
     selected: list[dict] = []
+    selected_raw: list[dict] = []
     selected_nums: set[int] = set()
     concept_usage = collections.Counter()
     issue_usage = collections.Counter()
     domain_usage = collections.Counter()
     bucket_usage = collections.Counter()
+    soft_cap_usage = collections.Counter()
+    soft_cap_limits = {scg["name"]: scg["max_slots"] for scg in compiled_soft_caps}
+
+    def max_sim_to_selected(r: dict) -> float:
+        if not selected_raw:
+            return 0.0
+        return max(pair_similarity(r, s) for s in selected_raw)
 
     def can_add(r: dict, strict_cluster: bool = True) -> bool:
         if r["number"] in selected_nums:
@@ -111,18 +171,27 @@ def rerank_repo(topic_dir: Path, fw: dict, domains_cfg: dict, policy: dict) -> d
             for inum in r.get("linked_issues") or []:
                 if issue_usage[inum] >= 2:
                     return False
+            for sc_name in r.get("_soft_caps") or []:
+                if soft_cap_usage[sc_name] >= soft_cap_limits[sc_name]:
+                    return False
+            if mmr_enabled and max_sim_to_selected(r) >= mmr_hard_cap:
+                return False
         return True
 
     def add_item(r: dict, reason: str) -> None:
-        item = dict(r)
-        item.pop("_ts", None)
+        sim_val = max_sim_to_selected(r)
+        item = {k: v for k, v in r.items() if not k.startswith("_")}
         item["selection_reason"] = reason
+        item["mmr_max_sim"] = round(sim_val, 3)
         selected.append(item)
+        selected_raw.append(r)
         selected_nums.add(r["number"])
         for ck in r.get("primary_concepts") or []:
             concept_usage[ck] += 1
         for inum in r.get("linked_issues") or []:
             issue_usage[inum] += 1
+        for sc_name in r.get("_soft_caps") or []:
+            soft_cap_usage[sc_name] += 1
         doms = r.get("primary_domains") or r.get("matched_domains") or []
         for d in doms:
             domain_usage[d] += 1
@@ -165,13 +234,34 @@ def rerank_repo(topic_dir: Path, fw: dict, domains_cfg: dict, policy: dict) -> d
             if can_add(r, strict_cluster=True):
                 add_item(r, f"phaseC_time_floor:{tb}")
 
-    # Phase D: Fill remaining slots by arch_score (strict cluster first, then relaxed)
-    for strict in (True, False):
+    # Phase D: Fill remaining slots (greedy MMR in strict pass when enabled, then relaxed fill)
+    if mmr_enabled:
+        while len(selected) < target_k:
+            best_cand = None
+            best_mmr = -1e9
+            for r in main_pool:
+                if not can_add(r, strict_cluster=True):
+                    continue
+                sim = max_sim_to_selected(r)
+                val = mmr_lambda * r["arch_score"] - (1.0 - mmr_lambda) * sim
+                if val > best_mmr:
+                    best_mmr = val
+                    best_cand = r
+            if best_cand is None:
+                break
+            add_item(best_cand, "phaseD_mmr_strict")
         for r in main_pool:
             if len(selected) >= target_k:
                 break
-            if can_add(r, strict_cluster=strict):
-                add_item(r, "phaseD_top_arch_score" if strict else "phaseD_relaxed_fill")
+            if can_add(r, strict_cluster=False):
+                add_item(r, "phaseD_relaxed_fill")
+    else:
+        for strict in (True, False):
+            for r in main_pool:
+                if len(selected) >= target_k:
+                    break
+                if can_add(r, strict_cluster=strict):
+                    add_item(r, "phaseD_top_arch_score" if strict else "phaseD_relaxed_fill")
 
     # Sort final shortlist chronologically for readable evolution story (while keeping rank_in_repo)
     selected_by_score = sorted(selected, key=lambda x: -x["arch_score"])
@@ -248,7 +338,9 @@ def rerank_repo(topic_dir: Path, fw: dict, domains_cfg: dict, policy: dict) -> d
         t_clean = g["title"].replace("|", "/")[:75]
         md.append(f"| [#{g['number']}]({g['url']}) | {g['state']} | {dt_s} | -{g['deletions']}/+{g['additions']} | `{rs}` | {t_clean} |")
 
-    (filt_dir / "04_shortlist.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (filt_dir / "04_shortlist.md").write_text(
+        provenance_header(ctx, "framework") + "\n".join(md) + "\n", encoding="utf-8"
+    )
 
     # Audit report: Heatmap + Promoted vs Demoted boundary table
     naive_top_k_nums = {r["number"] for r in main_pool[:target_k]}
@@ -258,7 +350,8 @@ def rerank_repo(topic_dir: Path, fw: dict, domains_cfg: dict, policy: dict) -> d
     audit = [
         f"# Stage 4 多样性重排审计报告：`{name}` (`{repo}`)\n",
         f"- **目标清单数**: {target_k} | **实际入选**: {len(selected_by_score)}",
-        f"- **重排变动度**: 捞上来 **{len(promoted)}** 条，挤下去 **{len(demoted)}** 条\n",
+        f"- **重排变动度**: 捞上来 **{len(promoted)}** 条，挤下去 **{len(demoted)}** 条",
+        f"- **真 MMR 相似度去重**: `enabled={mmr_enabled}`, `lambda={mmr_lambda}`, `hard_cap={mmr_hard_cap}` | **软控槽命中**: `{dict(soft_cap_usage)}`\n",
         "## 1. Domain × 时间切片覆盖热力图\n",
         "| Domain | `T1_early` | `T2_mid` | `T3_recent` | 合计 |",
         "| :--- | --: | --: | --: | --: |",
@@ -282,7 +375,9 @@ def rerank_repo(topic_dir: Path, fw: dict, domains_cfg: dict, policy: dict) -> d
             f"- `#{r['number']}` (原排 #{r['rank_in_repo']}, score={r['arch_score']:.4f}, concepts=`{c_str}`) — {r['title'][:85]}"
         )
 
-    (filt_dir / "04_rerank_audit.md").write_text("\n".join(audit) + "\n", encoding="utf-8")
+    (filt_dir / "04_rerank_audit.md").write_text(
+        provenance_header(ctx, "framework") + "\n".join(audit) + "\n", encoding="utf-8"
+    )
 
     return {
         "name": name,
@@ -297,13 +392,13 @@ def rerank_repo(topic_dir: Path, fw: dict, domains_cfg: dict, policy: dict) -> d
 
 def main() -> None:
     t0 = time.time()
-    topic_dir, selected = parse_topic_args("Stage 4: Diversity re-ranking and shortlist generation.")
-    fws = load_repos(topic_dir, selected)
-    domains_cfg = json.loads((topic_dir / "funnel_config" / "domains.json").read_text(encoding="utf-8"))
-    policy = json.loads((topic_dir / "funnel_config" / "ranking_policy.json").read_text(encoding="utf-8"))
+    ctx, selected = parse_funnel_args("Stage 4: Diversity re-ranking and shortlist generation.", require_run_id=True)
+    fws = load_repos(ctx.topic_dir, selected, ctx=ctx)
+    domains_cfg = ctx.load_config_json("domains.json")
+    policy = ctx.load_config_json("ranking_policy.json")
 
     for fw in fws:
-        s = rerank_repo(topic_dir, fw, domains_cfg, policy)
+        s = rerank_repo(ctx, fw, domains_cfg, policy)
         print(
             f"[stage4] {s['name']:<10} shortlist={s['selected']}/{s['target']} "
             f"promoted={s['promoted']:<2} demoted={s['demoted']:<2} comp_issues={s['competitions']}",

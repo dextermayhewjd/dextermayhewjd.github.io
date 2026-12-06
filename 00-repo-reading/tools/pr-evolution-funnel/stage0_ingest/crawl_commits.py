@@ -18,9 +18,9 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import load_repos, parse_topic_args
+from common import RunContext, load_repos, parse_funnel_args
 
-BASE_DIR: Path = Path(".")
+CTX: RunContext | None = None
 TMP_ROOT: Path = Path(".")
 
 PR_NUM_PATTERNS = [
@@ -56,7 +56,8 @@ def parse_name_status_line(line: str) -> dict | None:
 def crawl_one_repo(fw: dict) -> dict:
     name = fw["name"]
     repo = fw["repo"]
-    out_dir = BASE_DIR / "frameworks" / name / "raw"
+    assert CTX is not None
+    out_dir = CTX.raw_dir(name)
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "commits.jsonl"
     tmp_path = out_dir / "commits.jsonl.tmp"
@@ -179,10 +180,10 @@ def crawl_one_repo(fw: dict) -> dict:
 
 
 def main() -> None:
-    global BASE_DIR, TMP_ROOT
-    BASE_DIR, selected = parse_topic_args("Crawl full git commits for configured repos.")
-    TMP_ROOT = BASE_DIR / "_tmp_repos"
-    fws = load_repos(BASE_DIR, selected)
+    global CTX, TMP_ROOT
+    CTX, selected = parse_funnel_args("Crawl full git commits for configured repos.", require_run_id=False)
+    TMP_ROOT = CTX.snapshot_dir / "_tmp_repos"
+    fws = load_repos(CTX.topic_dir, selected, ctx=CTX)
 
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:

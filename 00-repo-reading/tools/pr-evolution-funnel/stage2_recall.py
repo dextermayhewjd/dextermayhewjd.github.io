@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_repos, parse_topic_args
+from common import RunContext, load_repos, parse_funnel_args, provenance_header
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -43,10 +43,10 @@ def percentile(vals: list[float], p: float) -> float:
     return float(s[idx])
 
 
-def recall_repo(topic_dir: Path, fw: dict, policy: dict) -> dict:
+def recall_repo(ctx: RunContext, fw: dict, policy: dict) -> dict:
     name = fw["name"]
     repo = fw["repo"]
-    filt_dir = topic_dir / "frameworks" / name / "filtered"
+    filt_dir = ctx.fw_out_dir(name)
     feats = load_jsonl(filt_dir / "01_features.jsonl")
     cfg = policy["stage2_recall"]
 
@@ -235,7 +235,9 @@ def recall_repo(topic_dir: Path, fw: dict, policy: dict) -> dict:
             f"| churn={x['additions']}+/{x['deletions']}- | {x['title'][:90]}"
         )
 
-    (filt_dir / "02_recall_audit.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (filt_dir / "02_recall_audit.md").write_text(
+        provenance_header(ctx, "framework") + "\n".join(lines) + "\n", encoding="utf-8"
+    )
 
     return {
         "name": name,
@@ -250,12 +252,12 @@ def recall_repo(topic_dir: Path, fw: dict, policy: dict) -> dict:
 
 def main() -> None:
     t0 = time.time()
-    topic_dir, selected = parse_topic_args("Stage 2: Multi-channel recall and graveyard diversion.")
-    fws = load_repos(topic_dir, selected)
-    policy = json.loads((topic_dir / "funnel_config" / "ranking_policy.json").read_text(encoding="utf-8"))
+    ctx, selected = parse_funnel_args("Stage 2: Multi-channel recall and graveyard diversion.", require_run_id=True)
+    fws = load_repos(ctx.topic_dir, selected, ctx=ctx)
+    policy = ctx.load_config_json("ranking_policy.json")
 
     for fw in fws:
-        s = recall_repo(topic_dir, fw, policy)
+        s = recall_repo(ctx, fw, policy)
         print(
             f"[stage2] {s['name']:<10} recalled={s['recalled']:<4}/{s['total']:<5} "
             f"({100*s['recalled']/max(1,s['total']):4.1f}%) multi={s['multi_ch']:<4} graveyard={s['graveyard']}",

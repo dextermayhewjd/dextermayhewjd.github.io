@@ -24,9 +24,9 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import load_repos, parse_topic_args
+from common import RunContext, load_repos, parse_funnel_args
 
-BASE_DIR: Path = Path(".")
+CTX: RunContext | None = None
 GRAPHQL_URL = "https://api.github.com/graphql"
 
 PR_QUERY = """
@@ -279,7 +279,8 @@ def crawl_repo(token: str, fw: dict) -> dict:
     name = fw["name"]
     repo = fw["repo"]
     owner, repo_name = repo.split("/")
-    raw_dir = BASE_DIR / "frameworks" / name / "raw"
+    assert CTX is not None
+    raw_dir = CTX.raw_dir(name)
     raw_dir.mkdir(parents=True, exist_ok=True)
     state_path = raw_dir / "state.json"
     prs_path = raw_dir / "prs.jsonl"
@@ -394,10 +395,10 @@ def crawl_repo(token: str, fw: dict) -> dict:
 
 
 def main() -> None:
-    global BASE_DIR
-    BASE_DIR, selected = parse_topic_args("Crawl full PR and Issue metadata via GraphQL.")
+    global CTX
+    CTX, selected = parse_funnel_args("Crawl full PR and Issue metadata via GraphQL.", require_run_id=False)
     token = get_token()
-    fws = load_repos(BASE_DIR, selected)
+    fws = load_repos(CTX.topic_dir, selected, ctx=CTX)
 
     # Run 3 repos concurrently to balance speed vs GitHub GraphQL secondary rate limits
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:

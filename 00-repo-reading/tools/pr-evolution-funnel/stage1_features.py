@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_repos, parse_topic_args
+from common import RunContext, load_repos, parse_funnel_args, provenance_header, snapshot_configs
 
 REF_RE = re.compile(r"(?P<prefix>(?:pr|pull|fix(?:es|ed)?|close[sd]?|resolve[sd]?|ref(?:s)?|see)\s+)?(?<![A-Za-z0-9_/])#(?P<num>\d+)\b", re.IGNORECASE)
 
@@ -240,7 +240,7 @@ def compute_cochange_decoupling(modules: list[str], pr_ts: float, lineage: dict)
 
 
 def process_repo(
-    topic_dir: Path,
+    ctx: RunContext,
     fw: dict,
     domains_cfg: dict,
     noise_rules: dict,
@@ -252,8 +252,8 @@ def process_repo(
 ) -> dict:
     name = fw["name"]
     repo = fw["repo"]
-    raw_dir = topic_dir / "frameworks" / name / "raw"
-    filt_dir = topic_dir / "frameworks" / name / "filtered"
+    raw_dir = ctx.raw_dir(name)
+    filt_dir = ctx.fw_out_dir(name)
     filt_dir.mkdir(parents=True, exist_ok=True)
 
     prs = load_jsonl(raw_dir / "prs.jsonl")
@@ -575,7 +575,9 @@ def process_repo(
         "\n### Top 8 · 模块共变打破重构 (`cochange_decoupling_score`)",
         *top_list("cochange_decoupling_score"),
     ]
-    (filt_dir / "01_feature_audit.md").write_text("\n".join(audit_lines) + "\n", encoding="utf-8")
+    (filt_dir / "01_feature_audit.md").write_text(
+        provenance_header(ctx, "framework") + "\n".join(audit_lines) + "\n", encoding="utf-8"
+    )
 
     return {
         "name": name,
@@ -595,10 +597,13 @@ def process_repo(
 
 def main() -> None:
     t0 = time.time()
-    topic_dir, selected = parse_topic_args("Stage 1: Build objective feature store for PR Evolution Funnel.")
-    fws = load_repos(topic_dir, selected)
-    domains_cfg = json.loads((topic_dir / "funnel_config" / "domains.json").read_text(encoding="utf-8"))
-    noise_rules = json.loads((topic_dir / "funnel_config" / "noise_rules.json").read_text(encoding="utf-8"))
+    ctx, selected = parse_funnel_args(
+        "Stage 1: Build objective feature store for PR Evolution Funnel.", require_run_id=True
+    )
+    snapshot_configs(ctx)
+    fws = load_repos(ctx.topic_dir, selected, ctx=ctx)
+    domains_cfg = ctx.load_config_json("domains.json")
+    noise_rules = ctx.load_config_json("noise_rules.json")
 
     compiled_domains = {k: compile_union(v["patterns"]) for k, v in domains_cfg["domains"].items()}
     compiled_concepts = {k: compile_union(v["patterns"]) for k, v in domains_cfg["concepts"].items()}
@@ -609,7 +614,7 @@ def main() -> None:
     summaries = []
     for fw in fws:
         s = process_repo(
-            topic_dir, fw, domains_cfg, noise_rules,
+            ctx, fw, domains_cfg, noise_rules,
             compiled_domains, compiled_concepts, compiled_graveyard, compiled_rfc, compiled_cosmetic,
         )
         summaries.append(s)
@@ -641,7 +646,7 @@ def main() -> None:
         vals = [s["domain_hits"][dk] for s in summaries]
         lines.append(f"| `{dk}` ({dv['label']}) | " + " | ".join(str(v) for v in vals) + f" | **{sum(vals)}** |")
 
-    lines.append("\n## 三、20 个关键概念跨仓精准命中矩阵（`primary_concepts`：标题/标签/核心路径）\n")
+    lines.append(f"\n## 三、{len(domains_cfg['concepts'])} 个关键概念跨仓精准命中矩阵（`primary_concepts`：标题/标签/核心路径）\n")
     lines.append("| 概念 | 归属 Domain | " + " | ".join(f"`{n}`" for n in fw_names) + " | 命中仓数 |")
     lines.append("| :--- | :--- | " + " | ".join("--:" for _ in fw_names) + " | --: |")
     for ck, cv in domains_cfg["concepts"].items():
@@ -653,8 +658,9 @@ def main() -> None:
             + f" | **{hit_repos}/{len(fw_names)}** |"
         )
 
-    out_global = topic_dir / "comparison" / "01_global_feature_audit.md"
-    out_global.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    ctx.comparison_dir.mkdir(parents=True, exist_ok=True)
+    out_global = ctx.comparison_dir / "01_global_feature_audit.md"
+    out_global.write_text(provenance_header(ctx, "comparison") + "\n".join(lines) + "\n", encoding="utf-8")
     print(f"\n[stage1] Wrote {out_global} in {time.time() - t0:.2f}s", flush=True)
 
 

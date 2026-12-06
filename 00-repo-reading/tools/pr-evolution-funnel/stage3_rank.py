@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_repos, parse_topic_args
+from common import RunContext, load_repos, parse_funnel_args, provenance_header
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -67,28 +67,43 @@ def pearson(xs: list[float], ys: list[float]) -> float:
     return round(num / (dx * dy), 3) if dx > 0 and dy > 0 else 0.0
 
 
-def compute_cross_repo_diffusion(topic_dir: Path, all_fws: list[dict]) -> dict:
-    """For each concept, compute adoption breadth across all repos and earliest merged PR date per repo."""
+def compute_cross_repo_diffusion(ctx: RunContext, all_fws: list[dict], policy: dict | None = None) -> dict:
+    """For each concept, compute adoption breadth across all repos and earliest substantive merged PR date per repo."""
     total_repos = max(1, len(all_fws))
-    concept_first_merged: dict[str, dict[str, tuple[str, int]]] = collections.defaultdict(dict)
+    syn_cfg = (policy or {}).get("stage5_synthesis", {})
+    min_core = int(syn_cfg.get("originator_min_core_files", 2))
+    min_churn = float(syn_cfg.get("originator_min_log_churn", 3.5))
+
+    concept_first_sub: dict[str, dict[str, tuple[str, int]]] = collections.defaultdict(dict)
+    concept_first_any: dict[str, dict[str, tuple[str, int]]] = collections.defaultdict(dict)
 
     for fw in all_fws:
         name = fw["name"]
-        feats = load_jsonl(topic_dir / "frameworks" / name / "filtered" / "01_features.jsonl")
+        feats = load_jsonl(ctx.fw_out_dir(name) / "01_features.jsonl")
         for f in feats:
             if f["state"] != "MERGED" or f["core_files_count"] <= 0:
                 continue
             if f.get("is_bot") or f.get("is_cosmetic_chore"):
                 continue
             dt_str = f.get("merged_at") or f.get("created_at") or "9999"
+            is_sub = (
+                (f.get("core_files_count", 0) >= min_core and float(f.get("log_churn") or 0.0) >= min_churn)
+                or bool(f.get("is_rfc_explicit"))
+            )
             for ck in f.get("primary_concepts") or []:
-                prev = concept_first_merged[ck].get(name)
-                if prev is None or dt_str < prev[0]:
-                    concept_first_merged[ck][name] = (dt_str, f["number"])
+                prev_any = concept_first_any[ck].get(name)
+                if prev_any is None or dt_str < prev_any[0]:
+                    concept_first_any[ck][name] = (dt_str, f["number"])
+                if is_sub:
+                    prev_sub = concept_first_sub[ck].get(name)
+                    if prev_sub is None or dt_str < prev_sub[0]:
+                        concept_first_sub[ck][name] = (dt_str, f["number"])
 
     concept_stats = {}
-    for ck, repo_dates in concept_first_merged.items():
-        ordered = sorted(repo_dates.items(), key=lambda x: x[1][0])
+    for ck, any_dates in concept_first_any.items():
+        sub_dates = concept_first_sub.get(ck, {})
+        merged_dates = {rname: sub_dates.get(rname, any_dates[rname]) for rname in any_dates}
+        ordered = sorted(merged_dates.items(), key=lambda x: x[1][0])
         breadth = len(ordered) / total_repos
         rank_by_repo = {rname: idx + 1 for idx, (rname, _) in enumerate(ordered)}
         concept_stats[ck] = {
@@ -99,10 +114,10 @@ def compute_cross_repo_diffusion(topic_dir: Path, all_fws: list[dict]) -> dict:
     return concept_stats
 
 
-def rank_repo(topic_dir: Path, fw: dict, policy: dict, concept_stats: dict) -> dict:
+def rank_repo(ctx: RunContext, fw: dict, policy: dict, concept_stats: dict) -> dict:
     name = fw["name"]
     repo = fw["repo"]
-    filt_dir = topic_dir / "frameworks" / name / "filtered"
+    filt_dir = ctx.fw_out_dir(name)
     all_feats = load_jsonl(filt_dir / "01_features.jsonl")
     recalled = load_jsonl(filt_dir / "02_recalled.jsonl")
     cfg = policy["stage3_ranking"]
@@ -162,16 +177,25 @@ def rank_repo(topic_dir: Path, fw: dict, policy: dict, concept_stats: dict) -> d
             # OPEN / CLOSED PRs have not merged into main yet
             s_survival = 0.50 if pr["state"] == "OPEN" else 0.35
 
-        # 3. Consensus factor
+        # 3. Consensus factor (substitute downstream/citation signals on low-review repos)
         rfc_bonus = 1.0 if (pr["is_rfc_explicit"] or pr["linked_issue_competition_size"] >= 2) else 0.0
         core_author_bonus = 1.0 if pr["author_is_core"] else 0.0
-        s_consensus = (
-            0.35 * p_rev_threads[num]
-            + 0.25 * p_comments[num]
-            + 0.20 * p_in_deg[num]
-            + 0.10 * core_author_bonus
-            + 0.10 * rfc_bonus
-        )
+        if use_low_rev:
+            s_consensus = (
+                0.40 * p_in_deg[num]
+                + 0.25 * p_ds_total[num]
+                + 0.15 * core_author_bonus
+                + 0.15 * rfc_bonus
+                + 0.05 * p_comments[num]
+            )
+        else:
+            s_consensus = (
+                0.35 * p_rev_threads[num]
+                + 0.25 * p_comments[num]
+                + 0.20 * p_in_deg[num]
+                + 0.10 * core_author_bonus
+                + 0.10 * rfc_bonus
+            )
 
         # 4. Cross-framework Diffusion factor
         p_concepts = pr.get("primary_concepts") or []
@@ -235,6 +259,7 @@ def rank_repo(topic_dir: Path, fw: dict, policy: dict, concept_stats: dict) -> d
             "multi_channel_mult": round(ch_mult, 4),
             "weights_used": weights,
             "low_review_override": use_low_rev,
+            "low_review_consensus_substitute": use_low_rev,
         }
         ranked.append(rec)
 
@@ -284,20 +309,22 @@ def rank_repo(topic_dir: Path, fw: dict, policy: dict, concept_stats: dict) -> d
             f"| `{chs}` | {title_clean} |"
         )
 
-    (filt_dir / "03_rank_audit.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (filt_dir / "03_rank_audit.md").write_text(
+        provenance_header(ctx, "framework") + "\n".join(lines) + "\n", encoding="utf-8"
+    )
     return {"name": name, "ranked": len(ranked), "top1": ranked[0]["number"] if ranked else None, "low_rev": use_low_rev}
 
 
 def main() -> None:
     t0 = time.time()
-    topic_dir, selected = parse_topic_args("Stage 3: White-box four-factor ranking.")
-    all_fws = load_repos(topic_dir, None)
-    target_fws = load_repos(topic_dir, selected)
-    policy = json.loads((topic_dir / "funnel_config" / "ranking_policy.json").read_text(encoding="utf-8"))
+    ctx, selected = parse_funnel_args("Stage 3: White-box four-factor ranking.", require_run_id=True)
+    all_fws = load_repos(ctx.topic_dir, None, ctx=ctx)
+    target_fws = load_repos(ctx.topic_dir, selected, ctx=ctx)
+    policy = ctx.load_config_json("ranking_policy.json")
 
-    concept_stats = compute_cross_repo_diffusion(topic_dir, all_fws)
+    concept_stats = compute_cross_repo_diffusion(ctx, all_fws, policy)
     for fw in target_fws:
-        s = rank_repo(topic_dir, fw, policy, concept_stats)
+        s = rank_repo(ctx, fw, policy, concept_stats)
         print(f"[stage3] {s['name']:<10} ranked={s['ranked']:<4} top1=#{s['top1']} low_rev_override={s['low_rev']}", flush=True)
     print(f"\n[stage3] Done in {time.time() - t0:.2f}s", flush=True)
 

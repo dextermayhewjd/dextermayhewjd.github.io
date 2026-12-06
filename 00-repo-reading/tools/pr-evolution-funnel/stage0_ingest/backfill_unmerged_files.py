@@ -23,9 +23,8 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import load_repos, parse_topic_args
+from common import load_repos, parse_funnel_args
 
-BASE_DIR: Path = Path(".")
 REST_BASE = "https://api.github.com"
 
 STOP_EVENT = threading.Event()
@@ -157,10 +156,9 @@ def pr_priority(name: str, pr: dict) -> tuple:
 
 
 def main() -> None:
-    global BASE_DIR
-    BASE_DIR, selected = parse_topic_args("Backfill unmerged PR file paths via REST API.")
+    ctx, selected = parse_funnel_args("Backfill unmerged PR file paths via REST API.", require_run_id=False)
     token = get_token()
-    fws = load_repos(BASE_DIR, selected)
+    fws = load_repos(ctx.topic_dir, selected, ctx=ctx)
 
     # Phase 1: Local git hydration & collect REST tasks
     rest_tasks: list[tuple[tuple, str, str, int]] = []
@@ -169,7 +167,7 @@ def main() -> None:
     for fw in fws:
         name = fw["name"]
         repo = fw["repo"]
-        raw_dir = BASE_DIR / "frameworks" / name / "raw"
+        raw_dir = ctx.raw_dir(name)
         prs = load_jsonl_dedup(raw_dir / "prs.jsonl", "number")
         sha_map, pr_ref_map = build_commit_maps(raw_dir / "commits.jsonl")
         cache_path = raw_dir / "unmerged_files_cache.jsonl"
