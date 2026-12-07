@@ -1,0 +1,1320 @@
+{
+  "concept_id": "delta_incremental_weight_sync",
+  "domain": "04-weight-sync-and-low-precision",
+  "domain_num": "04",
+  "domain_label": "权重同步与低精度闭环",
+  "display_label": "增量/差分权重同步（Delta / DTE / DCS）",
+  "coverage": "5/9",
+  "is_v1_concept": true,
+  "reading_topic": "mechanisms/delta-weight-sync/README.md",
+  "topic_status": null,
+  "diffusion": {
+    "originator": "slime (2026-05-26)",
+    "diffusion_lag": "64d",
+    "first_merged": {
+      "verl": {
+        "number": 6974,
+        "date": "2026-07-16",
+        "url": "https://github.com/verl-project/verl/pull/6974"
+      },
+      "slime": {
+        "number": 1806,
+        "date": "2026-05-26",
+        "url": "https://github.com/THUDM/slime/pull/1806"
+      },
+      "miles": {
+        "number": 1235,
+        "date": "2026-07-09",
+        "url": "https://github.com/radixark/miles/pull/1235"
+      },
+      "areal": {
+        "number": 1623,
+        "date": "2026-08-22",
+        "url": "https://github.com/areal-project/AReaL/pull/1623"
+      },
+      "skyrl": {
+        "number": 1935,
+        "date": "2026-07-29",
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1935"
+      }
+    }
+  },
+  "stats": {
+    "total_hits_01": 58,
+    "total_ranked_03": 47,
+    "total_shortlist_04": 8,
+    "search_citations": 0,
+    "per_framework": {
+      "verl": {
+        "total": 14,
+        "merged": 7,
+        "open": 4,
+        "closed": 3,
+        "shortlist": 3
+      },
+      "slime": {
+        "total": 14,
+        "merged": 12,
+        "open": 2,
+        "closed": 0,
+        "shortlist": 4
+      },
+      "miles": {
+        "total": 21,
+        "merged": 7,
+        "open": 11,
+        "closed": 3,
+        "shortlist": 0
+      },
+      "areal": {
+        "total": 3,
+        "merged": 1,
+        "open": 1,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "skyrl": {
+        "total": 3,
+        "merged": 2,
+        "open": 0,
+        "closed": 1,
+        "shortlist": 1
+      },
+      "relax": {
+        "total": 2,
+        "merged": 1,
+        "open": 0,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "prime-rl": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 0
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6974,
+        "url": "https://github.com/verl-project/verl/pull/6974",
+        "title": "[ckpt,rollout] feat: sharded delta weight sync over NCCL for disaggregated rollout",
+        "state": "MERGED",
+        "date": "2026-07-16",
+        "arch_score": 0.8892,
+        "rank_in_repo": 6,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/experimental",
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8780,
+        "url": "https://github.com/verl-project/verl/pull/8780",
+        "title": "[vllm, rollout] refactor: refit through vLLM reload lifecycle, drop weight-update patches, bump vllm to 0.34.0",
+        "state": "MERGED",
+        "date": "2026-11-26",
+        "arch_score": 0.9083,
+        "rank_in_repo": 4,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync",
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "fp8_fp4_qat_low_precision",
+          "nixl_ipc_p2p_weight_sync",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7181,
+        "url": "https://github.com/verl-project/verl/pull/7181",
+        "title": "[megatron] feat: delta_sharded on Megatron-Bridge param mappings (TP+EP, hybrid-Mamba)",
+        "state": "MERGED",
+        "date": "2026-07-31",
+        "arch_score": 0.7138,
+        "rank_in_repo": 72,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "megatron_bridge_unified_adapter",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7144,
+        "url": "https://github.com/verl-project/verl/pull/7144",
+        "title": "[ckpt, fsdp] feat: sharded delta block placements + backend-owned HF export (engine core + FSDP)",
+        "state": "MERGED",
+        "date": "2026-07-25",
+        "arch_score": 0.637,
+        "rank_in_repo": 189,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7227,
+        "url": "https://github.com/verl-project/verl/pull/7227",
+        "title": "[ckpt, rollout, vllm] feat: add vLLM consumer for delta-sharded weight sync",
+        "state": "MERGED",
+        "date": "2026-08-31",
+        "arch_score": 0.5004,
+        "rank_in_repo": 661,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8718,
+        "url": "https://github.com/verl-project/verl/pull/8718",
+        "title": "[ckpt] feat: add delta sync in npu",
+        "state": "MERGED",
+        "date": "2026-11-18",
+        "arch_score": 0.4753,
+        "rank_in_repo": 783,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7324,
+        "url": "https://github.com/verl-project/verl/pull/7324",
+        "title": "[ckpt, fsdp]  feat: sharded delta weight sync for the TorchTitan engine",
+        "state": "MERGED",
+        "date": "2026-08-21",
+        "arch_score": 0.4327,
+        "rank_in_repo": 1026,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync",
+          "fsdp2_torchtitan_backend"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "fsdp2_torchtitan_backend"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 9004,
+        "url": "https://github.com/verl-project/verl/pull/9004",
+        "title": "[hardware] feat: add delta sync in async RL support vllm",
+        "state": "OPEN",
+        "date": "2026-12-03",
+        "arch_score": 0.7357,
+        "rank_in_repo": 52,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/plugin",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "fully_async_and_staleness",
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "fully_async_and_staleness",
+          "nixl_ipc_p2p_weight_sync",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7676,
+        "url": "https://github.com/verl-project/verl/pull/7676",
+        "title": "[ckpt, megatron, sglang] fix: preserve DSv4 FP8 delta fidelity",
+        "state": "OPEN",
+        "date": "2026-09-02",
+        "arch_score": 0.6238,
+        "rank_in_repo": 220,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync",
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "fp8_fp4_qat_low_precision",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7778,
+        "url": "https://github.com/verl-project/verl/pull/7778",
+        "title": "[ckpt] feat: delta_sharded gather_round_megabytes",
+        "state": "OPEN",
+        "date": "2026-09-07",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1806,
+        "url": "https://github.com/THUDM/slime/pull/1806",
+        "title": "[1/n] Disaggregated rollout: delta weight sync (disk + NCCL transports)",
+        "state": "MERGED",
+        "date": "2026-05-26",
+        "arch_score": 0.5699,
+        "rank_in_repo": 62,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2444,
+        "url": "https://github.com/THUDM/slime/pull/2444",
+        "title": "Support manual Megatron restarts with retained serving",
+        "state": "MERGED",
+        "date": "2026-10-07",
+        "arch_score": 0.8292,
+        "rank_in_repo": 1,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/data",
+          "slime/ray",
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness",
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "fully_async_and_staleness"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2089,
+        "url": "https://github.com/THUDM/slime/pull/2089",
+        "title": "[2/n] Disaggregated rollout: disk-level delta weight sync",
+        "state": "MERGED",
+        "date": "2026-07-02",
+        "arch_score": 0.6787,
+        "rank_in_repo": 21,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2216,
+        "url": "https://github.com/THUDM/slime/pull/2216",
+        "title": "feat: add backend-aware MUSA support",
+        "state": "MERGED",
+        "date": "2026-08-20",
+        "arch_score": 0.6614,
+        "rank_in_repo": 26,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2437,
+        "url": "https://github.com/THUDM/slime/pull/2437",
+        "title": "Support pipeline rl with --flush-cache-interval",
+        "state": "MERGED",
+        "date": "2026-10-02",
+        "arch_score": 0.6054,
+        "rank_in_repo": 42,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2220,
+        "url": "https://github.com/THUDM/slime/pull/2220",
+        "title": "Optimize update weight",
+        "state": "MERGED",
+        "date": "2026-07-19",
+        "arch_score": 0.5964,
+        "rank_in_repo": 48,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2181,
+        "url": "https://github.com/THUDM/slime/pull/2181",
+        "title": "[3/n] Disaggregated rollout: engine-side /pull_weights",
+        "state": "MERGED",
+        "date": "2026-07-07",
+        "arch_score": 0.5716,
+        "rank_in_repo": 59,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2180,
+        "url": "https://github.com/THUDM/slime/pull/2180",
+        "title": "Add --release-train",
+        "state": "MERGED",
+        "date": "2026-07-06",
+        "arch_score": 0.5515,
+        "rank_in_repo": 72,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1991,
+        "url": "https://github.com/THUDM/slime/pull/1991",
+        "title": "[ci] Add e2e test for delta weight update",
+        "state": "MERGED",
+        "date": "2026-05-30",
+        "arch_score": 0.4314,
+        "rank_in_repo": 246,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1946,
+        "url": "https://github.com/THUDM/slime/pull/1946",
+        "title": "Add backward compatibility to delta weight updation",
+        "state": "MERGED",
+        "date": "2026-05-26",
+        "arch_score": 0.4162,
+        "rank_in_repo": 268,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1235,
+        "url": "https://github.com/radixark/miles/pull/1235",
+        "title": "feat: disk-delta weight sync for non-colocated rollout engines",
+        "state": "MERGED",
+        "date": "2026-07-09",
+        "arch_score": 0.6495,
+        "rank_in_repo": 169,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 5091,
+        "url": "https://github.com/radixark/miles/pull/5091",
+        "title": "fix(disk-delta): match canonical checkpoint byte layouts",
+        "state": "MERGED",
+        "date": "2026-12-03",
+        "arch_score": 0.549,
+        "rank_in_repo": 483,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4998,
+        "url": "https://github.com/radixark/miles/pull/4998",
+        "title": "feat(disk-delta): run the sender on non-CUDA devices and reload engines in waves",
+        "state": "MERGED",
+        "date": "2026-11-30",
+        "arch_score": 0.5068,
+        "rank_in_repo": 662,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3425,
+        "url": "https://github.com/radixark/miles/pull/3425",
+        "title": "Reject disk-delta weight sync when resuming from a training checkpoint",
+        "state": "MERGED",
+        "date": "2026-10-14",
+        "arch_score": 0.4616,
+        "rank_in_repo": 918,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2692,
+        "url": "https://github.com/radixark/miles/pull/2692",
+        "title": "fix(disk-delta): reject noncanonical tensor layouts",
+        "state": "MERGED",
+        "date": "2026-08-31",
+        "arch_score": 0.404,
+        "rank_in_repo": 1303,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1643,
+        "url": "https://github.com/radixark/miles/pull/1643",
+        "title": "fix(weight-update): track disk-delta engine freshness",
+        "state": "MERGED",
+        "date": "2026-07-13",
+        "arch_score": 0.3516,
+        "rank_in_repo": 1581,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2500,
+        "url": "https://github.com/radixark/miles/pull/2500",
+        "title": "Synchronize disk-delta baseline reloads across trainer ranks",
+        "state": "MERGED",
+        "date": "2026-09-04",
+        "arch_score": 0.3466,
+        "rank_in_repo": 1603,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3894,
+        "url": "https://github.com/radixark/miles/pull/3894",
+        "title": "Add gpu-delta weight publication and in-place receiver coordination",
+        "state": "OPEN",
+        "date": "2026-10-02",
+        "arch_score": 0.6244,
+        "rank_in_repo": 221,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3735,
+        "url": "https://github.com/radixark/miles/pull/3735",
+        "title": "Compute owner-local NVFP4 routed-expert deltas on GPU",
+        "state": "OPEN",
+        "date": "2026-09-27",
+        "arch_score": 0.5981,
+        "rank_in_repo": 292,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync",
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "fp8_fp4_qat_low_precision"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4823,
+        "url": "https://github.com/radixark/miles/pull/4823",
+        "title": "feat(disk-delta): add sparse-xor encoding, applied in place on the engine",
+        "state": "OPEN",
+        "date": "2026-11-12",
+        "arch_score": 0.5374,
+        "rank_in_repo": 517,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1623,
+        "url": "https://github.com/areal-project/AReaL/pull/1623",
+        "title": "feat(awex): add separation AdamW delta weight transfer",
+        "state": "MERGED",
+        "date": "2026-08-22",
+        "arch_score": 0.5959,
+        "rank_in_repo": 89,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/trainer",
+          "areal/utils",
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1233,
+        "url": "https://github.com/areal-project/AReaL/pull/1233",
+        "title": "feat：Support LoRA incremental weight synchronization on disk for FSDP and SGLang",
+        "state": "OPEN",
+        "date": "2026-04-23",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/engine"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1604,
+        "url": "https://github.com/areal-project/AReaL/pull/1604",
+        "title": "feat(awex): add separation AdamW delta weight transfer",
+        "state": "CLOSED",
+        "date": "2026-08-14",
+        "arch_score": 0.5126,
+        "rank_in_repo": 176,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/trainer",
+          "areal/utils",
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1935,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1935",
+        "title": "[feat] Add Delta Weight Sync Support in SkyRL",
+        "state": "MERGED",
+        "date": "2026-07-29",
+        "arch_score": 0.811,
+        "rank_in_repo": 5,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/benchmarks",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2834,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2834",
+        "title": "[perf][weight sync] Upload payload files in the background and default to 32 publish workers for delta weight sync",
+        "state": "MERGED",
+        "date": "2026-11-30",
+        "arch_score": 0.4613,
+        "rank_in_repo": 414,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1902,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1902",
+        "title": "[feat] delta weight sync",
+        "state": "CLOSED",
+        "date": "2026-07-15",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 485,
+        "url": "https://github.com/redai-studio/Relax/pull/485",
+        "title": "test(dcs): restore expert weight export coverage",
+        "state": "MERGED",
+        "date": "2026-10-25",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 184,
+        "url": "https://github.com/redai-studio/Relax/pull/184",
+        "title": "perf(hybrid): DCS weight sync, num-iters split, multimodal opts",
+        "state": "CLOSED",
+        "date": "2026-07-30",
+        "arch_score": 0.5393,
+        "rank_in_repo": 93,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/components",
+          "relax/distributed",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "on_policy_distillation_opd",
+          "delta_incremental_weight_sync",
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "multimodal_vlm_omni_rl",
+          "on_policy_distillation_opd"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3881,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3881",
+        "title": "feat(weights): add lossless sparse delta synchronization",
+        "state": "OPEN",
+        "date": "2026-10-05",
+        "arch_score": 0.6072,
+        "rank_in_repo": 84,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "nixl_ipc_p2p_weight_sync": {
+      "other_label": "NIXL / CUDA IPC / P2P 零拷贝权重传输",
+      "total_shared": 14,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8780,
+          "url": "https://github.com/verl-project/verl/pull/8780",
+          "state": "MERGED",
+          "title": "[vllm, rollout] refactor: refit through vLLM reload lifecycle, drop weight-update patches, bump vllm to 0.34.0",
+          "arch_score": 0.9083
+        },
+        {
+          "framework": "verl",
+          "number": 6974,
+          "url": "https://github.com/verl-project/verl/pull/6974",
+          "state": "MERGED",
+          "title": "[ckpt,rollout] feat: sharded delta weight sync over NCCL for disaggregated rollout",
+          "arch_score": 0.8892
+        },
+        {
+          "framework": "skyrl",
+          "number": 1935,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/1935",
+          "state": "MERGED",
+          "title": "[feat] Add Delta Weight Sync Support in SkyRL",
+          "arch_score": 0.811
+        },
+        {
+          "framework": "verl",
+          "number": 7181,
+          "url": "https://github.com/verl-project/verl/pull/7181",
+          "state": "MERGED",
+          "title": "[megatron] feat: delta_sharded on Megatron-Bridge param mappings (TP+EP, hybrid-Mamba)",
+          "arch_score": 0.7138
+        }
+      ]
+    },
+    "fp8_fp4_qat_low_precision": {
+      "other_label": "FP8 / NVFP4 / QAT 训推低精度闭环",
+      "total_shared": 5,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8780,
+          "url": "https://github.com/verl-project/verl/pull/8780",
+          "state": "MERGED",
+          "title": "[vllm, rollout] refactor: refit through vLLM reload lifecycle, drop weight-update patches, bump vllm to 0.34.0",
+          "arch_score": 0.9083
+        },
+        {
+          "framework": "verl",
+          "number": 7676,
+          "url": "https://github.com/verl-project/verl/pull/7676",
+          "state": "OPEN",
+          "title": "[ckpt, megatron, sglang] fix: preserve DSv4 FP8 delta fidelity",
+          "arch_score": 0.6238
+        },
+        {
+          "framework": "miles",
+          "number": 3735,
+          "url": "https://github.com/radixark/miles/pull/3735",
+          "state": "OPEN",
+          "title": "Compute owner-local NVFP4 routed-expert deltas on GPU",
+          "arch_score": 0.5981
+        },
+        {
+          "framework": "miles",
+          "number": 1467,
+          "url": "https://github.com/radixark/miles/pull/1467",
+          "state": "CLOSED",
+          "title": "Nvfp4 disagg fixes",
+          "arch_score": 0.5503
+        }
+      ]
+    },
+    "server_mode_rollout": {
+      "other_label": "Server Mode / 独立推理服务化",
+      "total_shared": 5,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8780,
+          "url": "https://github.com/verl-project/verl/pull/8780",
+          "state": "MERGED",
+          "title": "[vllm, rollout] refactor: refit through vLLM reload lifecycle, drop weight-update patches, bump vllm to 0.34.0",
+          "arch_score": 0.9083
+        },
+        {
+          "framework": "verl",
+          "number": 7227,
+          "url": "https://github.com/verl-project/verl/pull/7227",
+          "state": "MERGED",
+          "title": "[ckpt, rollout, vllm] feat: add vLLM consumer for delta-sharded weight sync",
+          "arch_score": 0.5004
+        },
+        {
+          "framework": "verl",
+          "number": 9004,
+          "url": "https://github.com/verl-project/verl/pull/9004",
+          "state": "OPEN",
+          "title": "[hardware] feat: add delta sync in async RL support vllm",
+          "arch_score": 0.7357
+        },
+        {
+          "framework": "verl",
+          "number": 8272,
+          "url": "https://github.com/verl-project/verl/pull/8272",
+          "state": "CLOSED",
+          "title": "[ckpt, rollout, vllm] feat: support delta weight sync on Ascend NPU (HCCL transport)",
+          "arch_score": 0.6711
+        }
+      ]
+    },
+    "fsdp2_torchtitan_backend": {
+      "other_label": "FSDP2 / TorchTitan / DTensor 现代 PyTorch 后端",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 7324,
+          "url": "https://github.com/verl-project/verl/pull/7324",
+          "state": "MERGED",
+          "title": "[ckpt, fsdp]  feat: sharded delta weight sync for the TorchTitan engine",
+          "arch_score": 0.4327
+        },
+        {
+          "framework": "verl",
+          "number": 7080,
+          "url": "https://github.com/verl-project/verl/pull/7080",
+          "state": "CLOSED",
+          "title": "[ckpt,trainer] feat: block-placement sharded delta sync + Automodel FSDP2+EP support",
+          "arch_score": 0.6262
+        }
+      ]
+    },
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "slime",
+          "number": 2444,
+          "url": "https://github.com/THUDM/slime/pull/2444",
+          "state": "MERGED",
+          "title": "Support manual Megatron restarts with retained serving",
+          "arch_score": 0.8292
+        },
+        {
+          "framework": "verl",
+          "number": 9004,
+          "url": "https://github.com/verl-project/verl/pull/9004",
+          "state": "OPEN",
+          "title": "[hardware] feat: add delta sync in async RL support vllm",
+          "arch_score": 0.7357
+        }
+      ]
+    },
+    "megatron_bridge_unified_adapter": {
+      "other_label": "Megatron-Bridge 统一桥接 + QSA / Chunked Loss",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 7181,
+          "url": "https://github.com/verl-project/verl/pull/7181",
+          "state": "MERGED",
+          "title": "[megatron] feat: delta_sharded on Megatron-Bridge param mappings (TP+EP, hybrid-Mamba)",
+          "arch_score": 0.7138
+        }
+      ]
+    }
+  }
+}

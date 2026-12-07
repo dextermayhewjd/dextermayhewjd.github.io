@@ -1,0 +1,1823 @@
+{
+  "concept_id": "lora_online_serving_rl",
+  "domain": "04-weight-sync-and-low-precision",
+  "domain_num": "04",
+  "domain_label": "权重同步与低精度闭环",
+  "display_label": "LoRA 在线发布 / Multi-LoRA RL",
+  "coverage": "7/9",
+  "is_v1_concept": true,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": {
+    "originator": "skyrl (2025-10-05)",
+    "diffusion_lag": "91d",
+    "first_merged": {
+      "verl": {
+        "number": 3523,
+        "date": "2025-10-28",
+        "url": "https://github.com/verl-project/verl/pull/3523"
+      },
+      "miles": {
+        "number": 896,
+        "date": "2026-04-22",
+        "url": "https://github.com/radixark/miles/pull/896"
+      },
+      "areal": {
+        "number": 735,
+        "date": "2026-01-05",
+        "url": "https://github.com/areal-project/AReaL/pull/735"
+      },
+      "skyrl": {
+        "number": 389,
+        "date": "2025-10-05",
+        "url": "https://github.com/skyrl-project/SkyRL/pull/389"
+      },
+      "relax": {
+        "number": 476,
+        "date": "2026-11-16",
+        "url": "https://github.com/redai-studio/Relax/pull/476"
+      },
+      "nemo-rl": {
+        "number": 4234,
+        "date": "2026-09-23",
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4234"
+      },
+      "prime-rl": {
+        "number": 1073,
+        "date": "2025-10-08",
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1073"
+      }
+    }
+  },
+  "stats": {
+    "total_hits_01": 254,
+    "total_ranked_03": 191,
+    "total_shortlist_04": 14,
+    "search_citations": 0,
+    "per_framework": {
+      "verl": {
+        "total": 20,
+        "merged": 7,
+        "open": 6,
+        "closed": 7,
+        "shortlist": 1
+      },
+      "miles": {
+        "total": 158,
+        "merged": 61,
+        "open": 34,
+        "closed": 63,
+        "shortlist": 5
+      },
+      "areal": {
+        "total": 6,
+        "merged": 4,
+        "open": 0,
+        "closed": 2,
+        "shortlist": 1
+      },
+      "roll": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "skyrl": {
+        "total": 46,
+        "merged": 18,
+        "open": 16,
+        "closed": 12,
+        "shortlist": 4
+      },
+      "relax": {
+        "total": 3,
+        "merged": 1,
+        "open": 2,
+        "closed": 0,
+        "shortlist": 2
+      },
+      "nemo-rl": {
+        "total": 2,
+        "merged": 2,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "prime-rl": {
+        "total": 18,
+        "merged": 9,
+        "open": 3,
+        "closed": 6,
+        "shortlist": 1
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 3523,
+        "url": "https://github.com/verl-project/verl/pull/3523",
+        "title": "[trainer, worker] feat: support loading LoRA adapters",
+        "state": "MERGED",
+        "date": "2025-10-28",
+        "arch_score": 0.6575,
+        "rank_in_repo": 148,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4632,
+        "url": "https://github.com/verl-project/verl/pull/4632",
+        "title": "[megatron] feat: LoRA adapter only refit (TensorLoRARequest)",
+        "state": "MERGED",
+        "date": "2026-01-24",
+        "arch_score": 0.7382,
+        "rank_in_repo": 50,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5599,
+        "url": "https://github.com/verl-project/verl/pull/5599",
+        "title": "[megatron] fix: Qwen3.5 LoRA & MTP support (with Megatron-Bridge)",
+        "state": "MERGED",
+        "date": "2026-07-21",
+        "arch_score": 0.6888,
+        "rank_in_repo": 105,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "megatron_bridge_unified_adapter",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7327,
+        "url": "https://github.com/verl-project/verl/pull/7327",
+        "title": "[vllm] fix: resolve .base_layer on the vLLM receiver for non-merged LoRA sync",
+        "state": "MERGED",
+        "date": "2026-08-10",
+        "arch_score": 0.6399,
+        "rank_in_repo": 181,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5769,
+        "url": "https://github.com/verl-project/verl/pull/5769",
+        "title": "[sglang, rollout] fix: wire up LoRA adapter path for engine_workers + sglang sleep",
+        "state": "MERGED",
+        "date": "2026-03-31",
+        "arch_score": 0.517,
+        "rank_in_repo": 579,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4866,
+        "url": "https://github.com/verl-project/verl/pull/4866",
+        "title": "[worker] fix: new engine saves megatron LoRA adapters checkpoints",
+        "state": "MERGED",
+        "date": "2026-01-11",
+        "arch_score": 0.348,
+        "rank_in_repo": 1467,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7453,
+        "url": "https://github.com/verl-project/verl/pull/7453",
+        "title": "[vllm, rollout] fix: vLLM Lora sync index misalignment fix",
+        "state": "MERGED",
+        "date": "2026-08-18",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 1821,
+        "url": "https://github.com/verl-project/verl/pull/1821",
+        "title": "[ckpt] feat: model_merger.py support processing checkpoints with LoRA adapters",
+        "state": "MERGED",
+        "date": "2025-06-10",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8805,
+        "url": "https://github.com/verl-project/verl/pull/8805",
+        "title": "[fsdp, ckpt, worker] feat: phase 1 resident multi-LoRA adapters on one base model",
+        "state": "OPEN",
+        "date": "2026-11-23",
+        "arch_score": 0.7474,
+        "rank_in_repo": 42,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/model_merger",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 1971,
+        "url": "https://github.com/verl-project/verl/pull/1971",
+        "title": "[trainer] feat: Add support for training from existing LoRA Adapter for SFT and RL  ",
+        "state": "OPEN",
+        "date": "2025-06-11",
+        "arch_score": 0.5534,
+        "rank_in_repo": 420,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 896,
+        "url": "https://github.com/radixark/miles/pull/896",
+        "title": "Lora update weight refactory",
+        "state": "MERGED",
+        "date": "2026-04-22",
+        "arch_score": 0.5549,
+        "rank_in_repo": 454,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "miles/backends"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1559,
+        "url": "https://github.com/radixark/miles/pull/1559",
+        "title": "Add GLM-5/5.1/5.2 (744B MoE) LoRA RL support ",
+        "state": "MERGED",
+        "date": "2026-07-07",
+        "arch_score": 0.8462,
+        "rank_in_repo": 8,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4608,
+        "url": "https://github.com/radixark/miles/pull/4608",
+        "title": "Add the backend-agnostic LoRA adapter checkpoint library",
+        "state": "MERGED",
+        "date": "2026-11-06",
+        "arch_score": 0.8266,
+        "rank_in_repo": 14,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3318,
+        "url": "https://github.com/radixark/miles/pull/3318",
+        "title": "Unify LoRA target selection with HF model layouts",
+        "state": "MERGED",
+        "date": "2026-09-23",
+        "arch_score": 0.8097,
+        "rank_in_repo": 19,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/tinker",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4614,
+        "url": "https://github.com/radixark/miles/pull/4614",
+        "title": "Add Bridge LoRA adapter slots and route Bridge `--save-hf` through the PEFT export",
+        "state": "MERGED",
+        "date": "2026-11-06",
+        "arch_score": 0.7766,
+        "rank_in_repo": 34,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2845,
+        "url": "https://github.com/radixark/miles/pull/2845",
+        "title": "[multi-lora v2 6/7] Tinker gateway runtime and entry point",
+        "state": "MERGED",
+        "date": "2026-09-16",
+        "arch_score": 0.7692,
+        "rank_in_repo": 37,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/tinker",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3198,
+        "url": "https://github.com/radixark/miles/pull/3198",
+        "title": "Unify HF snapshot and checkpoint writing",
+        "state": "MERGED",
+        "date": "2026-09-24",
+        "arch_score": 0.8019,
+        "rank_in_repo": 22,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/tinker",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "tinker_training_service_api"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3620,
+        "url": "https://github.com/radixark/miles/pull/3620",
+        "title": "[refactor] (mechanical move) group LoRA and HF utilities into subdirectories",
+        "state": "MERGED",
+        "date": "2026-09-23",
+        "arch_score": 0.7618,
+        "rank_in_repo": 42,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/rollout",
+          "miles/tinker",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2841,
+        "url": "https://github.com/radixark/miles/pull/2841",
+        "title": "[multi-lora v2 2/7] Per-batch loss selection and Tinker losses",
+        "state": "MERGED",
+        "date": "2026-09-16",
+        "arch_score": 0.7606,
+        "rank_in_repo": 43,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3899,
+        "url": "https://github.com/radixark/miles/pull/3899",
+        "title": "Support shared-outer expert LoRA in Tinker",
+        "state": "MERGED",
+        "date": "2026-10-31",
+        "arch_score": 0.7561,
+        "rank_in_repo": 45,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/tinker",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 735,
+        "url": "https://github.com/areal-project/AReaL/pull/735",
+        "title": "Single-controller LoRA RL fine-tuning with vLLM",
+        "state": "MERGED",
+        "date": "2026-01-05",
+        "arch_score": 0.4888,
+        "rank_in_repo": 222,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/experimental"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1123,
+        "url": "https://github.com/areal-project/AReaL/pull/1123",
+        "title": "feat: enable LoRA RL-training in Megatron via megatron-bridge",
+        "state": "MERGED",
+        "date": "2026-04-07",
+        "arch_score": 0.6868,
+        "rank_in_repo": 21,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/models",
+          "areal/trainer"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "megatron_bridge_unified_adapter"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 304,
+        "url": "https://github.com/areal-project/AReaL/pull/304",
+        "title": "Lora Feature",
+        "state": "MERGED",
+        "date": "2025-09-26",
+        "arch_score": 0.5605,
+        "rank_in_repo": 112,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1450,
+        "url": "https://github.com/areal-project/AReaL/pull/1450",
+        "title": "feat: support v2 weight update disk mode for lora RL",
+        "state": "MERGED",
+        "date": "2026-06-30",
+        "arch_score": 0.4475,
+        "rank_in_repo": 301,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/trainer",
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1579,
+        "url": "https://github.com/areal-project/AReaL/pull/1579",
+        "title": "fix: emit PEFT-standard disk LoRA adapter keys so vLLM can load them (incl. #1577)",
+        "state": "MERGED",
+        "date": "2026-08-05",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/engine"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1449,
+        "url": "https://github.com/areal-project/AReaL/pull/1449",
+        "title": "feat(v2): support disk weight update mode for LoRA RL",
+        "state": "CLOSED",
+        "date": "2026-06-30",
+        "arch_score": 0.3741,
+        "rank_in_repo": 493,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/trainer",
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1577,
+        "url": "https://github.com/areal-project/AReaL/pull/1577",
+        "title": "test(sglang): expect a best-effort LoRA adapter load",
+        "state": "CLOSED",
+        "date": "2026-08-04",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      }
+    ],
+    "roll": [
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 338,
+        "url": "https://github.com/alibaba/ROLL/pull/338",
+        "title": "(feat): publish roll v0.2.0.",
+        "state": "MERGED",
+        "date": "2026-02-04",
+        "arch_score": 0.8065,
+        "rank_in_repo": 3,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "mcore_adapter/src",
+          "mcore_adapter/tools",
+          "roll/(root)",
+          "roll/configs",
+          "roll/datasets",
+          "roll/distributed",
+          "roll/models",
+          "roll/pipeline",
+          "roll/platforms",
+          "roll/third_party",
+          "roll/utils"
+        ],
+        "primary_concepts": [
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "multimodal_vlm_omni_rl"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 378,
+        "url": "https://github.com/alibaba/ROLL/pull/378",
+        "title": "[WIP] Enable concurrent Multi-LoRA training and GPU time-sharing for RLix control plane",
+        "state": "OPEN",
+        "date": "2026-03-14",
+        "arch_score": 0.6178,
+        "rank_in_repo": 9,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "mcore_adapter/src",
+          "roll/configs",
+          "roll/distributed",
+          "roll/models",
+          "roll/pipeline",
+          "roll/platforms",
+          "roll/third_party",
+          "roll/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 389,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/389",
+        "title": "[skyrl-tx] Add MultiLoRA support and apply it to the MLP layer",
+        "state": "MERGED",
+        "date": "2025-10-05",
+        "arch_score": 0.5438,
+        "rank_in_repo": 217,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "skyrl-tx/(root)",
+          "skyrl-tx/tx"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2179,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2179",
+        "title": "[megatron] GLM-5.3-Flash (glm5_next) support: KDA + k-pool DSA + mHC MoE, full fine-tuning and LoRA sync to vLLM (merge_lora=false)",
+        "state": "MERGED",
+        "date": "2026-09-28",
+        "arch_score": 0.7562,
+        "rank_in_repo": 13,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1579,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1579",
+        "title": "[feat] Multi-LoRA serving for RemoteInferenceClient",
+        "state": "MERGED",
+        "date": "2026-05-07",
+        "arch_score": 0.701,
+        "rank_in_repo": 35,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-agent/skyrl_agent",
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2305,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2305",
+        "title": "[weight_sync] In-memory LoRA adapter sync for Megatron (lora.sync_mode=memory)",
+        "state": "MERGED",
+        "date": "2026-09-25",
+        "arch_score": 0.6035,
+        "rank_in_repo": 114,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1621,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1621",
+        "title": "[tinker][megatron] Multi-LoRA Megatron + Tinker API RL Training",
+        "state": "MERGED",
+        "date": "2026-05-09",
+        "arch_score": 0.5925,
+        "rank_in_repo": 126,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1617,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1617",
+        "title": "[tinker][megatron] Multi-LoRA Megatron + Tinker API",
+        "state": "MERGED",
+        "date": "2026-05-08",
+        "arch_score": 0.5681,
+        "rank_in_repo": 172,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 852,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/852",
+        "title": "[tx] Fix lora_A not reinitialized after clearing lora adapter and support seeds in LoraConfig",
+        "state": "MERGED",
+        "date": "2026-01-08",
+        "arch_score": 0.5472,
+        "rank_in_repo": 210,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-tx/benchmarks",
+          "skyrl-tx/tx"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 394,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/394",
+        "title": "[skyrl-tx] First draft of batched Multi-LoRA training",
+        "state": "MERGED",
+        "date": "2025-10-06",
+        "arch_score": 0.4971,
+        "rank_in_repo": 324,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-tx/tx"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2069,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2069",
+        "title": "Add PiSSA initialization for Megatron LoRA adapters",
+        "state": "MERGED",
+        "date": "2026-09-02",
+        "arch_score": 0.4886,
+        "rank_in_repo": 340,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 432,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/432",
+        "title": "[tx] Add MultiLoRA MoE layer",
+        "state": "MERGED",
+        "date": "2025-10-09",
+        "arch_score": 0.467,
+        "rank_in_repo": 393,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-tx/tx"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 476,
+        "url": "https://github.com/redai-studio/Relax/pull/476",
+        "title": "【No.7 2/2】feat(lora): publish immutable adapters for resident sessions",
+        "state": "MERGED",
+        "date": "2026-11-16",
+        "arch_score": 0.7315,
+        "rank_in_repo": 17,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/distributed",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 255,
+        "url": "https://github.com/redai-studio/Relax/pull/255",
+        "title": "Feat/task25 mixture of lora",
+        "state": "OPEN",
+        "date": "2026-08-10",
+        "arch_score": 0.5736,
+        "rank_in_repo": 74,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/distributed",
+          "relax/models",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 740,
+        "url": "https://github.com/redai-studio/Relax/pull/740",
+        "title": "fix(agentic): prelaunch the first rollout step",
+        "state": "OPEN",
+        "date": "2026-11-19",
+        "arch_score": 0.666,
+        "rank_in_repo": 39,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 382,
+        "url": "https://github.com/redai-studio/Relax/pull/382",
+        "title": "【No.7】feat(lora): immutable version publication, session binding and safe reclamation",
+        "state": "OPEN",
+        "date": "2026-09-27",
+        "arch_score": 0.5979,
+        "rank_in_repo": 62,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/distributed",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 377,
+        "url": "https://github.com/redai-studio/Relax/pull/377",
+        "title": "【No.7】feat(lora): implement immutable adapter publication and session pinnin",
+        "state": "OPEN",
+        "date": "2026-09-25",
+        "arch_score": 0.5661,
+        "rank_in_repo": 82,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/components",
+          "relax/distributed",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4234,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4234",
+        "title": "fix: expose grouped expert LoRA adapter sharing",
+        "state": "MERGED",
+        "date": "2026-09-23",
+        "arch_score": 0.3408,
+        "rank_in_repo": 1063,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 2173,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2173",
+        "title": "feat: Merge megatron checkpoints with lora adapters and convert to HF format",
+        "state": "MERGED",
+        "date": "2026-04-08",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1073,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1073",
+        "title": "PEFT-compatible LoRA adapter saving",
+        "state": "MERGED",
+        "date": "2025-10-08",
+        "arch_score": 0.4867,
+        "rank_in_repo": 318,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1433,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1433",
+        "title": "[Feat] Multi-lora layer, data packing, optimizer, broadcast and scheduler",
+        "state": "MERGED",
+        "date": "2025-12-29",
+        "arch_score": 0.6487,
+        "rank_in_repo": 46,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3840,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3840",
+        "title": "refactor: MFU as torchtitan computes it; relative packing cost",
+        "state": "MERGED",
+        "date": "2026-10-20",
+        "arch_score": 0.6175,
+        "rank_in_repo": 73,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "fsdp2_torchtitan_backend"
+        ],
+        "all_concepts": [
+          "fsdp2_torchtitan_backend"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3356,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3356",
+        "title": "feat: serve the LoRA adapter under the base model name",
+        "state": "MERGED",
+        "date": "2026-08-23",
+        "arch_score": 0.5783,
+        "rank_in_repo": 120,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3358,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3358",
+        "title": "feat: serve the LoRA adapter under the base model name",
+        "state": "MERGED",
+        "date": "2026-08-23",
+        "arch_score": 0.5351,
+        "rank_in_repo": 193,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2035,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2035",
+        "title": "fix: handle DTensor weights in MultiLoRAGroupedExperts for EP",
+        "state": "MERGED",
+        "date": "2026-03-18",
+        "arch_score": 0.4507,
+        "rank_in_repo": 422,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl",
+          "fsdp2_torchtitan_backend"
+        ],
+        "all_concepts": [
+          "fsdp2_torchtitan_backend",
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1498,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1498",
+        "title": "Claude/fix multi lora comments 3 nbx k",
+        "state": "MERGED",
+        "date": "2025-12-28",
+        "arch_score": 0.3689,
+        "rank_in_repo": 691,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4593,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4593",
+        "title": "fix(inference): remove vLLM's unused LoRA adapter routes",
+        "state": "MERGED",
+        "date": "2026-11-18",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3913,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3913",
+        "title": "fix(inference): let the LoRA adapter take the base model name on vLLM 0.31",
+        "state": "MERGED",
+        "date": "2026-10-07",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1520,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1520",
+        "title": "Add retry logic to load_lora_adapter for NFS delays",
+        "state": "MERGED",
+        "date": "2026-01-01",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "tinker_training_service_api": {
+      "other_label": "Tinker API / 训练服务化接口",
+      "total_shared": 61,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 3318,
+          "url": "https://github.com/radixark/miles/pull/3318",
+          "state": "MERGED",
+          "title": "Unify LoRA target selection with HF model layouts",
+          "arch_score": 0.8097
+        },
+        {
+          "framework": "miles",
+          "number": 3198,
+          "url": "https://github.com/radixark/miles/pull/3198",
+          "state": "MERGED",
+          "title": "Unify HF snapshot and checkpoint writing",
+          "arch_score": 0.8019
+        },
+        {
+          "framework": "miles",
+          "number": 2845,
+          "url": "https://github.com/radixark/miles/pull/2845",
+          "state": "MERGED",
+          "title": "[multi-lora v2 6/7] Tinker gateway runtime and entry point",
+          "arch_score": 0.7692
+        },
+        {
+          "framework": "miles",
+          "number": 2841,
+          "url": "https://github.com/radixark/miles/pull/2841",
+          "state": "MERGED",
+          "title": "[multi-lora v2 2/7] Per-batch loss selection and Tinker losses",
+          "arch_score": 0.7606
+        }
+      ]
+    },
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 18,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 3198,
+          "url": "https://github.com/radixark/miles/pull/3198",
+          "state": "MERGED",
+          "title": "Unify HF snapshot and checkpoint writing",
+          "arch_score": 0.8019
+        },
+        {
+          "framework": "miles",
+          "number": 1717,
+          "url": "https://github.com/radixark/miles/pull/1717",
+          "state": "MERGED",
+          "title": "Rewrite fully-async rollout as FullyAsyncRolloutFn on the class-based rollout API",
+          "arch_score": 0.7015
+        },
+        {
+          "framework": "miles",
+          "number": 1941,
+          "url": "https://github.com/radixark/miles/pull/1941",
+          "state": "MERGED",
+          "title": "Move load_function into miles.utils.function_registry",
+          "arch_score": 0.665
+        },
+        {
+          "framework": "miles",
+          "number": 2814,
+          "url": "https://github.com/radixark/miles/pull/2814",
+          "state": "MERGED",
+          "title": "fix(rollout): drop groups with missing rewards",
+          "arch_score": 0.5073
+        }
+      ]
+    },
+    "fsdp2_torchtitan_backend": {
+      "other_label": "FSDP2 / TorchTitan / DTensor 现代 PyTorch 后端",
+      "total_shared": 8,
+      "top_prs": [
+        {
+          "framework": "prime-rl",
+          "number": 3840,
+          "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3840",
+          "state": "MERGED",
+          "title": "refactor: MFU as torchtitan computes it; relative packing cost",
+          "arch_score": 0.6175
+        },
+        {
+          "framework": "prime-rl",
+          "number": 2035,
+          "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2035",
+          "state": "MERGED",
+          "title": "fix: handle DTensor weights in MultiLoRAGroupedExperts for EP",
+          "arch_score": 0.4507
+        },
+        {
+          "framework": "miles",
+          "number": 4762,
+          "url": "https://github.com/radixark/miles/pull/4762",
+          "state": "OPEN",
+          "title": "[LoRA] torchtitan multi-LoRA actor: the Tinker slot RPCs",
+          "arch_score": 0.6549
+        },
+        {
+          "framework": "skyrl",
+          "number": 2576,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2576",
+          "state": "OPEN",
+          "title": "feat(fsdp): ML4 (Mistral Large 4 NVFP4) LoRA RL on FSDP2",
+          "arch_score": 0.6285
+        }
+      ]
+    },
+    "nixl_ipc_p2p_weight_sync": {
+      "other_label": "NIXL / CUDA IPC / P2P 零拷贝权重传输",
+      "total_shared": 6,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 3620,
+          "url": "https://github.com/radixark/miles/pull/3620",
+          "state": "MERGED",
+          "title": "[refactor] (mechanical move) group LoRA and HF utilities into subdirectories",
+          "arch_score": 0.7618
+        },
+        {
+          "framework": "miles",
+          "number": 4291,
+          "url": "https://github.com/radixark/miles/pull/4291",
+          "state": "MERGED",
+          "title": "Back up only trainable params when the colocated LoRA sync skips the base",
+          "arch_score": 0.5364
+        },
+        {
+          "framework": "skyrl",
+          "number": 2488,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2488",
+          "state": "MERGED",
+          "title": "[fix] Release the packed CUDA IPC buffer after in-memory LoRA syncs",
+          "arch_score": 0.4203
+        },
+        {
+          "framework": "skyrl",
+          "number": 2226,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2226",
+          "state": "CLOSED",
+          "title": "[megatron] GLM-5.3-Flash + in-memory LoRA sync in one tree",
+          "arch_score": 0.5822
+        }
+      ]
+    },
+    "server_mode_rollout": {
+      "other_label": "Server Mode / 独立推理服务化",
+      "total_shared": 5,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 4632,
+          "url": "https://github.com/verl-project/verl/pull/4632",
+          "state": "MERGED",
+          "title": "[megatron] feat: LoRA adapter only refit (TensorLoRARequest)",
+          "arch_score": 0.7382
+        },
+        {
+          "framework": "verl",
+          "number": 8805,
+          "url": "https://github.com/verl-project/verl/pull/8805",
+          "state": "OPEN",
+          "title": "[fsdp, ckpt, worker] feat: phase 1 resident multi-LoRA adapters on one base model",
+          "arch_score": 0.7474
+        },
+        {
+          "framework": "miles",
+          "number": 2488,
+          "url": "https://github.com/radixark/miles/pull/2488",
+          "state": "OPEN",
+          "title": "Qwen 3.8 day-0 lora RL support",
+          "arch_score": 0.6236
+        },
+        {
+          "framework": "verl",
+          "number": 8105,
+          "url": "https://github.com/verl-project/verl/pull/8105",
+          "state": "OPEN",
+          "title": "[rollout, vllm] feat: forward model LoRA adapter hooks during tensor sync",
+          "arch_score": 0.4343
+        }
+      ]
+    },
+    "megatron_bridge_unified_adapter": {
+      "other_label": "Megatron-Bridge 统一桥接 + QSA / Chunked Loss",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 5599,
+          "url": "https://github.com/verl-project/verl/pull/5599",
+          "state": "MERGED",
+          "title": "[megatron] fix: Qwen3.5 LoRA & MTP support (with Megatron-Bridge)",
+          "arch_score": 0.6888
+        },
+        {
+          "framework": "areal",
+          "number": 1123,
+          "url": "https://github.com/areal-project/AReaL/pull/1123",
+          "state": "MERGED",
+          "title": "feat: enable LoRA RL-training in Megatron via megatron-bridge",
+          "arch_score": 0.6868
+        },
+        {
+          "framework": "miles",
+          "number": 4945,
+          "url": "https://github.com/radixark/miles/pull/4945",
+          "state": "OPEN",
+          "title": "[CI only] Test Megatron-Bridge #59 (grouped-expert LoRA init fans) in miles",
+          "arch_score": null
+        }
+      ]
+    }
+  }
+}

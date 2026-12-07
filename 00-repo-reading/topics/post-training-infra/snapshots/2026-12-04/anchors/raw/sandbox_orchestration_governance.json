@@ -1,0 +1,1411 @@
+{
+  "concept_id": "sandbox_orchestration_governance",
+  "domain": "01-rollout-and-trajectory",
+  "domain_num": "01",
+  "domain_label": "Rollout 与轨迹样本构建",
+  "display_label": "沙箱编排、限流与排障（Harbor/E2B/Daytona/ROCK + 健康监控/基建失败丢弃）",
+  "coverage": "8/9",
+  "is_v1_concept": false,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": null,
+  "stats": {
+    "total_hits_01": 53,
+    "total_ranked_03": 15,
+    "total_shortlist_04": 2,
+    "search_citations": 26,
+    "per_framework": {
+      "verl": {
+        "total": 2,
+        "merged": 0,
+        "open": 1,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "slime": {
+        "total": 3,
+        "merged": 1,
+        "open": 2,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "miles": {
+        "total": 29,
+        "merged": 21,
+        "open": 4,
+        "closed": 4,
+        "shortlist": 0
+      },
+      "areal": {
+        "total": 5,
+        "merged": 2,
+        "open": 3,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "roll": {
+        "total": 2,
+        "merged": 1,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "skyrl": {
+        "total": 8,
+        "merged": 5,
+        "open": 2,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "relax": {
+        "total": 0,
+        "merged": 0,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "nemo-rl": {
+        "total": 0,
+        "merged": 0,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "prime-rl": {
+        "total": 4,
+        "merged": 3,
+        "open": 0,
+        "closed": 1,
+        "shortlist": 0
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8657,
+        "url": "https://github.com/verl-project/verl/pull/8657",
+        "title": "[tool, doc, tests] feat: add Runta sandbox tool and agent loop example",
+        "state": "OPEN",
+        "date": "2026-11-11",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5796,
+        "url": "https://github.com/verl-project/verl/pull/5796",
+        "title": "[tool] feat: add Daytona sandbox backend for tool calling",
+        "state": "CLOSED",
+        "date": "2026-03-29",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/tools"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 405,
+        "url": "https://github.com/THUDM/slime/pull/405",
+        "title": "[feat] support fault tolerant for rollout engines",
+        "state": "MERGED",
+        "date": "2025-09-30",
+        "arch_score": 0.6559,
+        "rank_in_repo": 30,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "sandbox_orchestration_governance",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1222,
+        "url": "https://github.com/THUDM/slime/pull/1222",
+        "title": "[Feature] Add CI for fault tolerance",
+        "state": "MERGED",
+        "date": "2026-01-06",
+        "arch_score": 0.5741,
+        "rank_in_repo": 57,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "sandbox_orchestration_governance",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2161,
+        "url": "https://github.com/THUDM/slime/pull/2161",
+        "title": "feat(coding_agent_rl): env-selectable grading protocol + sandbox RPC robustness",
+        "state": "MERGED",
+        "date": "2026-07-02",
+        "arch_score": 0.5736,
+        "rank_in_repo": 58,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/agent"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "automated_eval_and_judge",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1956,
+        "url": "https://github.com/THUDM/slime/pull/1956",
+        "title": "Add slime/agent/ and move sandbox impl inside",
+        "state": "MERGED",
+        "date": "2026-05-27",
+        "arch_score": 0.5462,
+        "rank_in_repo": 76,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/agent"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2534,
+        "url": "https://github.com/THUDM/slime/pull/2534",
+        "title": "feat: add Runta sandbox provider to coding_agent_rl example",
+        "state": "OPEN",
+        "date": "2026-11-11",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2447,
+        "url": "https://github.com/THUDM/slime/pull/2447",
+        "title": "feat(agent): select the rollout sandbox backend by name or import path",
+        "state": "OPEN",
+        "date": "2026-10-07",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/agent"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4264,
+        "url": "https://github.com/radixark/miles/pull/4264",
+        "title": "[5/6] Delete output store objects once nothing can read them",
+        "state": "MERGED",
+        "date": "2026-10-28",
+        "arch_score": 0.834,
+        "rank_in_repo": 11,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness",
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "fully_async_and_staleness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4150,
+        "url": "https://github.com/radixark/miles/pull/4150",
+        "title": "dashboard: lightweight sandbox health monitor",
+        "state": "MERGED",
+        "date": "2026-10-21",
+        "arch_score": 0.7929,
+        "rank_in_repo": 30,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/dashboard",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2805,
+        "url": "https://github.com/radixark/miles/pull/2805",
+        "title": "rollout: shared miles-side layer for agent-function legs (session URL, sandbox credentials)",
+        "state": "MERGED",
+        "date": "2026-09-02",
+        "arch_score": 0.6311,
+        "rank_in_repo": 200,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/rollout"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 260,
+        "url": "https://github.com/radixark/miles/pull/260",
+        "title": "add background health check to miles native router",
+        "state": "MERGED",
+        "date": "2026-01-05",
+        "arch_score": 0.4483,
+        "rank_in_repo": 1007,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/router",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2876,
+        "url": "https://github.com/radixark/miles/pull/2876",
+        "title": "ci(e2e): Harbor trials on real e2b sandboxes through the full rollout path (manual for now)",
+        "state": "MERGED",
+        "date": "2026-09-10",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2806,
+        "url": "https://github.com/radixark/miles/pull/2806",
+        "title": "examples: in-process Harbor agent function",
+        "state": "MERGED",
+        "date": "2026-09-08",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4906,
+        "url": "https://github.com/radixark/miles/pull/4906",
+        "title": "refactor(workers): ask a cluster backend what it can do, not whether it is kubernetes",
+        "state": "OPEN",
+        "date": "2026-11-17",
+        "arch_score": 0.5009,
+        "rank_in_repo": 691,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3617,
+        "url": "https://github.com/radixark/miles/pull/3617",
+        "title": "fix(harbor): discard infrastructure-only failures",
+        "state": "OPEN",
+        "date": "2026-09-23",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "issues",
+        "number": 2804,
+        "url": "https://github.com/radixark/miles/issues/2804",
+        "title": "Agentic rollout: shared miles-side layer and Harbor in-process follow-ups",
+        "state": "OPEN",
+        "date": "2026-08-28",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4756,
+        "url": "https://github.com/radixark/miles/pull/4756",
+        "title": "Ask E2B servers to end a sandbox soon after its trial or episode cap",
+        "state": "MERGED",
+        "date": "2026-11-11",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1231,
+        "url": "https://github.com/areal-project/AReaL/pull/1231",
+        "title": "feat: introduce Daytona cloud sandbox backend",
+        "state": "MERGED",
+        "date": "2026-04-28",
+        "arch_score": 0.6091,
+        "rank_in_repo": 76,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/infra",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1952,
+        "url": "https://github.com/areal-project/AReaL/pull/1952",
+        "title": "fix(deps): keep daytona on 0.x (<1)",
+        "state": "MERGED",
+        "date": "2026-11-27",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1955,
+        "url": "https://github.com/areal-project/AReaL/pull/1955",
+        "title": "feat(infra): add OpenSandbox cloud sandbox backend",
+        "state": "OPEN",
+        "date": "2026-11-17",
+        "arch_score": 0.5838,
+        "rank_in_repo": 95,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/infra",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1924,
+        "url": "https://github.com/areal-project/AReaL/pull/1924",
+        "title": "feat(infra): add boxd cloud sandbox backend",
+        "state": "OPEN",
+        "date": "2026-11-12",
+        "arch_score": 0.5196,
+        "rank_in_repo": 168,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/infra",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1921,
+        "url": "https://github.com/areal-project/AReaL/pull/1921",
+        "title": "feat(infra): add Runta sandbox runner and TIR Python tool",
+        "state": "OPEN",
+        "date": "2026-11-11",
+        "arch_score": 0.4705,
+        "rank_in_repo": 252,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/infra",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      }
+    ],
+    "roll": [
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 384,
+        "url": "https://github.com/alibaba/ROLL/pull/384",
+        "title": "feat: support rock native env and provide demo to run agent rollout and train",
+        "state": "MERGED",
+        "date": "2026-03-17",
+        "arch_score": 0.5947,
+        "rank_in_repo": 10,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "roll/pipeline"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 251,
+        "url": "https://github.com/alibaba/ROLL/pull/251",
+        "title": "(feat): Add sokoban sandbox env example and script demo for ROCK",
+        "state": "MERGED",
+        "date": "2025-11-17",
+        "arch_score": 0.5412,
+        "rank_in_repo": 17,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "roll/pipeline"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 522,
+        "url": "https://github.com/alibaba/ROLL/pull/522",
+        "title": "feat(agentic): add Runta sandbox env and Python code tool",
+        "state": "OPEN",
+        "date": "2026-11-11",
+        "arch_score": 0.5603,
+        "rank_in_repo": 15,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "roll/pipeline",
+          "roll/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 923,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/923",
+        "title": "[train][Harbor][1/N] Upstream Harbor integration",
+        "state": "MERGED",
+        "date": "2026-01-28",
+        "arch_score": 0.7177,
+        "rank_in_repo": 27,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-train/(root)",
+          "skyrl-train/examples",
+          "skyrl-train/skyrl_train"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1074,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1074",
+        "title": "[Harbor] Add rate limit for trials/sec and max concurrency",
+        "state": "MERGED",
+        "date": "2026-02-11",
+        "arch_score": 0.4781,
+        "rank_in_repo": 362,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-train/examples",
+          "skyrl-train/skyrl_train"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1165,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1165",
+        "title": "[Harbor] Move rate limit out of TrialConfig to +generator.rate_limit",
+        "state": "MERGED",
+        "date": "2026-02-17",
+        "arch_score": 0.439,
+        "rank_in_repo": 480,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-train/examples"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2695,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2695",
+        "title": "[harbor] Bump Harbor to v0.14.0; use its Daytona labels instead of LabelledDaytonaEnvironment",
+        "state": "MERGED",
+        "date": "2026-11-10",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1239,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1239",
+        "title": "Add Daytona to acknowledgements in README",
+        "state": "MERGED",
+        "date": "2026-03-01",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1075,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1075",
+        "title": "[trivial] Remove rate limit from harbor config template",
+        "state": "MERGED",
+        "date": "2026-02-11",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-train/examples"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2845,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2845",
+        "title": "[harbor][docs] Document self-hosted Daytona-compatible endpoints via DAYTONA_API_URL",
+        "state": "OPEN",
+        "date": "2026-12-02",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2842,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2842",
+        "title": "[harbor] Forward DAYTONA_API_URL and DAYTONA_TARGET to Ray workers",
+        "state": "OPEN",
+        "date": "2026-12-01",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2602,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2602",
+        "title": "[1/n][integration] Move Daytona labelling and the sandbox quota guard to skyrl/integration/sandbox_helpers",
+        "state": "CLOSED",
+        "date": "2026-11-02",
+        "arch_score": 0.5414,
+        "rank_in_repo": 225,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/integration"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 705,
+        "url": "https://github.com/redai-studio/Relax/pull/705",
+        "title": "feat(recovery): add local recovery for Rollout and ActorFwd",
+        "state": "MERGED",
+        "date": "2026-11-25",
+        "arch_score": 0.8192,
+        "rank_in_repo": 8,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "inflight_rollout_recovery",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 891,
+        "url": "https://github.com/redai-studio/Relax/pull/891",
+        "title": "feat(agentic): support cc harness harbor qwen38",
+        "state": "OPEN",
+        "date": "2026-12-04",
+        "arch_score": 0.8376,
+        "rank_in_repo": 6,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/components",
+          "relax/distributed",
+          "relax/engine",
+          "relax/models",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4500,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4500",
+        "title": "feat(checkpoint): add Gym turn-level rollout recovery",
+        "state": "MERGED",
+        "date": "2026-11-02",
+        "arch_score": 0.8581,
+        "rank_in_repo": 6,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/environments",
+          "nemo_rl/experience",
+          "nemo_rl/telemetry",
+          "nemo_rl/utils"
+        ],
+        "primary_concepts": [
+          "transfer_queue_buffer"
+        ],
+        "all_concepts": [
+          "inflight_rollout_recovery",
+          "sandbox_orchestration_governance",
+          "transfer_queue_buffer"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4375,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4375",
+        "title": "feat: move the env server from verifiers into prime_rl.env",
+        "state": "MERGED",
+        "date": "2026-11-03",
+        "arch_score": 0.7082,
+        "rank_in_repo": 18,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3767,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3767",
+        "title": "chore: remove Kubernetes deployment path (Helm chart, trainer metrics server)",
+        "state": "MERGED",
+        "date": "2026-10-04",
+        "arch_score": 0.4939,
+        "rank_in_repo": 290,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4381,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4381",
+        "title": "refactor: rename env servers to env worker pools",
+        "state": "MERGED",
+        "date": "2026-11-07",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4916,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4916",
+        "title": "feat(inference): add mooncake-master entrypoint and Kubernetes Mooncake client setup (ENG-9128)",
+        "state": "OPEN",
+        "date": "2026-12-02",
+        "arch_score": 0.7248,
+        "rank_in_repo": 13,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#三"
+        ]
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4883,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4883",
+        "title": "fix(orchestrator): reap earlier attempts' sandbox pools concurrently and in the background",
+        "state": "MERGED",
+        "date": "2026-12-02",
+        "arch_score": 0.4261,
+        "rank_in_repo": 503,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4898,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4898",
+        "title": "feat(env): resolve env worker pools for external orchestrators (ENG-9146)",
+        "state": "MERGED",
+        "date": "2026-12-02",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3574,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3574",
+        "title": "exp: sandbox runtime benchmark (prime, modal, e2b)",
+        "state": "CLOSED",
+        "date": "2026-09-17",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "agent_sandbox_harness": {
+      "other_label": "外部 Agent Harness / 沙箱 / 工具环境",
+      "total_shared": 48,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 4264,
+          "url": "https://github.com/radixark/miles/pull/4264",
+          "state": "MERGED",
+          "title": "[5/6] Delete output store objects once nothing can read them",
+          "arch_score": 0.834
+        },
+        {
+          "framework": "miles",
+          "number": 4150,
+          "url": "https://github.com/radixark/miles/pull/4150",
+          "state": "MERGED",
+          "title": "dashboard: lightweight sandbox health monitor",
+          "arch_score": 0.7929
+        },
+        {
+          "framework": "skyrl",
+          "number": 923,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/923",
+          "state": "MERGED",
+          "title": "[train][Harbor][1/N] Upstream Harbor integration",
+          "arch_score": 0.7177
+        },
+        {
+          "framework": "miles",
+          "number": 2805,
+          "url": "https://github.com/radixark/miles/pull/2805",
+          "state": "MERGED",
+          "title": "rollout: shared miles-side layer for agent-function legs (session URL, sandbox credentials)",
+          "arch_score": 0.6311
+        }
+      ]
+    },
+    "straggler_fault_tolerance": {
+      "other_label": "Straggler 诊断与弹性容错恢复",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "slime",
+          "number": 405,
+          "url": "https://github.com/THUDM/slime/pull/405",
+          "state": "MERGED",
+          "title": "[feat] support fault tolerant for rollout engines",
+          "arch_score": 0.6559
+        },
+        {
+          "framework": "slime",
+          "number": 1222,
+          "url": "https://github.com/THUDM/slime/pull/1222",
+          "state": "MERGED",
+          "title": "[Feature] Add CI for fault tolerance",
+          "arch_score": 0.5741
+        }
+      ]
+    },
+    "automated_eval_and_judge": {
+      "other_label": "自动化评估体系（异步 Eval Fleet / Eval CLI / Verifier & Judge）",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "prime-rl",
+          "number": 4375,
+          "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4375",
+          "state": "MERGED",
+          "title": "feat: move the env server from verifiers into prime_rl.env",
+          "arch_score": 0.7082
+        },
+        {
+          "framework": "slime",
+          "number": 2161,
+          "url": "https://github.com/THUDM/slime/pull/2161",
+          "state": "MERGED",
+          "title": "feat(coding_agent_rl): env-selectable grading protocol + sandbox RPC robustness",
+          "arch_score": 0.5736
+        }
+      ]
+    },
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 4264,
+          "url": "https://github.com/radixark/miles/pull/4264",
+          "state": "MERGED",
+          "title": "[5/6] Delete output store objects once nothing can read them",
+          "arch_score": 0.834
+        },
+        {
+          "framework": "miles",
+          "number": 2360,
+          "url": "https://github.com/radixark/miles/pull/2360",
+          "state": "MERGED",
+          "title": "examples: select fully-async with --fully-async in the GLM-5.2 Daytona recipe",
+          "arch_score": null
+        }
+      ]
+    },
+    "inflight_rollout_recovery": {
+      "other_label": "In-Flight Rollout Checkpoint / Rollback & 前缀恢复",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "nemo-rl",
+          "number": 4500,
+          "url": "https://github.com/NVIDIA-NeMo/RL/pull/4500",
+          "state": "MERGED",
+          "title": "feat(checkpoint): add Gym turn-level rollout recovery",
+          "arch_score": 0.8581
+        },
+        {
+          "framework": "relax",
+          "number": 705,
+          "url": "https://github.com/redai-studio/Relax/pull/705",
+          "state": "MERGED",
+          "title": "feat(recovery): add local recovery for Rollout and ActorFwd",
+          "arch_score": 0.8192
+        }
+      ]
+    },
+    "transfer_queue_buffer": {
+      "other_label": "独立异步缓冲队列（TransferQueue / ReplayBuffer）",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "nemo-rl",
+          "number": 4500,
+          "url": "https://github.com/NVIDIA-NeMo/RL/pull/4500",
+          "state": "MERGED",
+          "title": "feat(checkpoint): add Gym turn-level rollout recovery",
+          "arch_score": 0.8581
+        }
+      ]
+    }
+  }
+}

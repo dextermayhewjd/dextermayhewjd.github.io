@@ -1,0 +1,1578 @@
+{
+  "concept_id": "repro_and_observability_trace",
+  "domain": "07-observability-and-resilience",
+  "domain_num": "07",
+  "domain_label": "千卡稳定性、容错与可观测性",
+  "display_label": "实验复现与全链路 Trace / 可观测性（Replay / Batch-Invariant / OTel / Dashboard）",
+  "coverage": "8/9",
+  "is_v1_concept": false,
+  "reading_topic": "mechanisms/repro-and-observability-trace/README.md",
+  "topic_status": "draft",
+  "diffusion": null,
+  "stats": {
+    "total_hits_01": 46,
+    "total_ranked_03": 22,
+    "total_shortlist_04": 8,
+    "search_citations": 23,
+    "per_framework": {
+      "verl": {
+        "total": 13,
+        "merged": 7,
+        "open": 4,
+        "closed": 2,
+        "shortlist": 1
+      },
+      "slime": {
+        "total": 5,
+        "merged": 3,
+        "open": 2,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "miles": {
+        "total": 9,
+        "merged": 6,
+        "open": 1,
+        "closed": 2,
+        "shortlist": 3
+      },
+      "areal": {
+        "total": 4,
+        "merged": 1,
+        "open": 1,
+        "closed": 2,
+        "shortlist": 1
+      },
+      "roll": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "skyrl": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "relax": {
+        "total": 8,
+        "merged": 4,
+        "open": 2,
+        "closed": 2,
+        "shortlist": 2
+      },
+      "nemo-rl": {
+        "total": 5,
+        "merged": 1,
+        "open": 2,
+        "closed": 2,
+        "shortlist": 0
+      },
+      "prime-rl": {
+        "total": 0,
+        "merged": 0,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 2345,
+        "url": "https://github.com/verl-project/verl/pull/2345",
+        "title": "[misc] feat: trace rollout generation and tool calls using weave",
+        "state": "MERGED",
+        "date": "2025-07-08",
+        "arch_score": 0.7812,
+        "rank_in_repo": 25,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/tools",
+          "verl/trainer",
+          "verl/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8026,
+        "url": "https://github.com/verl-project/verl/pull/8026",
+        "title": "[fsdp, trainer, cfg, doc, tests] feat: batch-invariant actor forward and sampler log-prob formula",
+        "state": "MERGED",
+        "date": "2026-11-11",
+        "arch_score": 0.7229,
+        "rank_in_repo": 60,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5986,
+        "url": "https://github.com/verl-project/verl/pull/5986",
+        "title": "[perf] feat: simplify precision_debugger config behavior and docs",
+        "state": "MERGED",
+        "date": "2026-04-14",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 2440,
+        "url": "https://github.com/verl-project/verl/pull/2440",
+        "title": "[rollout] feat: support mlflow in rollout trace",
+        "state": "MERGED",
+        "date": "2025-07-14",
+        "arch_score": 0.5667,
+        "rank_in_repo": 373,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer",
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8521,
+        "url": "https://github.com/verl-project/verl/pull/8521",
+        "title": "[ci] fix: apply deterministic rollout settings to multimodal agent tests",
+        "state": "MERGED",
+        "date": "2026-11-09",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "multimodal_vlm_omni_rl",
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7808,
+        "url": "https://github.com/verl-project/verl/pull/7808",
+        "title": "[vllm] test: cover batch-invariant switch on Ascend",
+        "state": "MERGED",
+        "date": "2026-09-10",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6423,
+        "url": "https://github.com/verl-project/verl/pull/6423",
+        "title": "[rollout] feat: add Trackio rollout trace logging",
+        "state": "MERGED",
+        "date": "2026-05-25",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6048,
+        "url": "https://github.com/verl-project/verl/pull/6048",
+        "title": "[rollout] chore: single turn agent loop also enable rollout trace as tool loop",
+        "state": "MERGED",
+        "date": "2026-04-20",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 1762,
+        "url": "https://github.com/verl-project/verl/pull/1762",
+        "title": "[refactor] update func generator implementation to improve its observability",
+        "state": "MERGED",
+        "date": "2025-05-30",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/single_controller"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8158,
+        "url": "https://github.com/verl-project/verl/pull/8158",
+        "title": "verl supprot rollout trace",
+        "state": "OPEN",
+        "date": "2026-10-09",
+        "arch_score": 0.4737,
+        "rank_in_repo": 791,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "repro_and_observability_trace",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2298,
+        "url": "https://github.com/THUDM/slime/pull/2298",
+        "title": "[NFC] Add observability subfolder",
+        "state": "MERGED",
+        "date": "2026-08-21",
+        "arch_score": 0.5655,
+        "rank_in_repo": 64,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/observability",
+          "slime/ray",
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2472,
+        "url": "https://github.com/THUDM/slime/pull/2472",
+        "title": "Add Qwen3-30B FP8-experts deterministic stack (DeepGEMM, residual checkpoint, sampling seeds)",
+        "state": "OPEN",
+        "date": "2026-10-15",
+        "arch_score": 0.6933,
+        "rank_in_repo": 18,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/data",
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "fp8_fp4_qat_low_precision",
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1776,
+        "url": "https://github.com/THUDM/slime/pull/1776",
+        "title": "Add rollout trace timeline viewer",
+        "state": "MERGED",
+        "date": "2026-03-28",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/ray",
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 361,
+        "url": "https://github.com/THUDM/slime/pull/361",
+        "title": "[FEAT] Deterministic rollout",
+        "state": "MERGED",
+        "date": "2025-09-23",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/rollout"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2333,
+        "url": "https://github.com/THUDM/slime/pull/2333",
+        "title": "fix(observability): support W&B 0.28.2 run IDs",
+        "state": "OPEN",
+        "date": "2026-08-26",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/observability"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1935,
+        "url": "https://github.com/THUDM/slime/pull/1935",
+        "title": "Add Trackio rollout trace logging",
+        "state": "OPEN",
+        "date": "2026-05-21",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4550,
+        "url": "https://github.com/radixark/miles/pull/4550",
+        "title": "[1/3] Add a plugin interface that lets packages watch a training run",
+        "state": "MERGED",
+        "date": "2026-11-19",
+        "arch_score": 0.924,
+        "rank_in_repo": 1,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4571,
+        "url": "https://github.com/radixark/miles/pull/4571",
+        "title": "[2/3] Move the built-in dashboard onto the observer interface",
+        "state": "MERGED",
+        "date": "2026-11-19",
+        "arch_score": 0.8964,
+        "rank_in_repo": 3,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/dashboard",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1654,
+        "url": "https://github.com/radixark/miles/pull/1654",
+        "title": "feat: miles dashboard",
+        "state": "MERGED",
+        "date": "2026-07-23",
+        "arch_score": 0.7653,
+        "rank_in_repo": 40,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/dashboard",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3354,
+        "url": "https://github.com/radixark/miles/pull/3354",
+        "title": "[Sampling Replay] Bounded sampling-support replay",
+        "state": "MERGED",
+        "date": "2026-09-23",
+        "arch_score": 0.7197,
+        "rank_in_repo": 70,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace",
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1405,
+        "url": "https://github.com/radixark/miles/pull/1405",
+        "title": "Trace witness ids through the model via injected witness parameters",
+        "state": "MERGED",
+        "date": "2026-07-10",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1030,
+        "url": "https://github.com/radixark/miles/pull/1030",
+        "title": "feat: rollout-data replay and all-gather CP for megatron runner",
+        "state": "OPEN",
+        "date": "2026-04-21",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2030,
+        "url": "https://github.com/radixark/miles/pull/2030",
+        "title": "[async] async data buffer: unified filters and better observability",
+        "state": "MERGED",
+        "date": "2026-08-08",
+        "arch_score": 0.7087,
+        "rank_in_repo": 80,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4184,
+        "url": "https://github.com/radixark/miles/pull/4184",
+        "title": "Disable the overlap scheduler in the shared deterministic rollout recipe",
+        "state": "MERGED",
+        "date": "2026-10-19",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2300,
+        "url": "https://github.com/radixark/miles/pull/2300",
+        "title": "scripts: enable the Miles dashboard in the quick-start launcher",
+        "state": "MERGED",
+        "date": "2026-08-10",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1932,
+        "url": "https://github.com/radixark/miles/pull/1932",
+        "title": "docs: the miles dashboard design and usage",
+        "state": "MERGED",
+        "date": "2026-07-29",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 539,
+        "url": "https://github.com/areal-project/AReaL/pull/539",
+        "title": "feat: introduces session-centric tracing APIs",
+        "state": "MERGED",
+        "date": "2025-11-10",
+        "arch_score": 0.5951,
+        "rank_in_repo": 90,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/core",
+          "areal/engine",
+          "areal/experimental",
+          "areal/utils",
+          "areal/workflow"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 591,
+        "url": "https://github.com/areal-project/AReaL/pull/591",
+        "title": "chore: automates session tracing context",
+        "state": "MERGED",
+        "date": "2025-11-18",
+        "arch_score": 0.3733,
+        "rank_in_repo": 497,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/utils",
+          "areal/workflow"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1360,
+        "url": "https://github.com/areal-project/AReaL/pull/1360",
+        "title": "Add rollout trace logging with `trackio`",
+        "state": "OPEN",
+        "date": "2026-05-21",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1607,
+        "url": "https://github.com/areal-project/AReaL/pull/1607",
+        "title": "fix: complete deterministic rollout sampling determinism concurrent rollout",
+        "state": "CLOSED",
+        "date": "2026-08-14",
+        "arch_score": 0.5583,
+        "rank_in_repo": 114,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/utils",
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "repro_and_observability_trace",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1593,
+        "url": "https://github.com/areal-project/AReaL/pull/1593",
+        "title": "fix: stabilize deterministic rollout sampling",
+        "state": "CLOSED",
+        "date": "2026-08-11",
+        "arch_score": 0.4477,
+        "rank_in_repo": 299,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/experimental",
+          "areal/infra",
+          "areal/utils",
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "repro_and_observability_trace",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "roll": [
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 450,
+        "url": "https://github.com/alibaba/ROLL/pull/450",
+        "title": "Add Trackio rollout trace logging",
+        "state": "OPEN",
+        "date": "2026-05-22",
+        "arch_score": 0.4051,
+        "rank_in_repo": 49,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "roll/configs",
+          "roll/pipeline",
+          "roll/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2237,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2237",
+        "title": "feat(sample-support): capture the sampler's bounded support and trace it across turns",
+        "state": "MERGED",
+        "date": "2026-09-22",
+        "arch_score": 0.623,
+        "rank_in_repo": 93,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace",
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1636,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1636",
+        "title": "[feat] Add prometheus logging to new inference, add vllm metrics to wandb ",
+        "state": "MERGED",
+        "date": "2026-05-12",
+        "arch_score": 0.7133,
+        "rank_in_repo": 30,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1697,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1697",
+        "title": "Add Trackio rollout trace logging",
+        "state": "OPEN",
+        "date": "2026-05-22",
+        "arch_score": 0.3955,
+        "rank_in_repo": 662,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 761,
+        "url": "https://github.com/redai-studio/Relax/pull/761",
+        "title": "feat(replay): add router and multimodal replay manager",
+        "state": "MERGED",
+        "date": "2026-11-23",
+        "arch_score": 0.9695,
+        "rank_in_repo": 1,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/(root)",
+          "relax/agentic",
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/entrypoints",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "multimodal_vlm_omni_rl",
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 555,
+        "url": "https://github.com/redai-studio/Relax/pull/555",
+        "title": "feat(agentic): add trajectory and training observability",
+        "state": "MERGED",
+        "date": "2026-11-09",
+        "arch_score": 0.6579,
+        "rank_in_repo": 42,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/distributed",
+          "relax/engine",
+          "relax/entrypoints",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 279,
+        "url": "https://github.com/redai-studio/Relax/pull/279",
+        "title": "feat(replay): add deterministic trajectory replay",
+        "state": "MERGED",
+        "date": "2026-08-26",
+        "arch_score": 0.5455,
+        "rank_in_repo": 90,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/tools",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 484,
+        "url": "https://github.com/redai-studio/Relax/pull/484",
+        "title": "【No.12 2/3】feat(fault-events): observe local recovery and export OTel logs",
+        "state": "MERGED",
+        "date": "2026-11-04",
+        "arch_score": 0.5925,
+        "rank_in_repo": 66,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/core",
+          "relax/entrypoints",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 556,
+        "url": "https://github.com/redai-studio/Relax/pull/556",
+        "title": "【No.12 3/3】feat(fault-events): verify global recovery and reuse OTel logs",
+        "state": "MERGED",
+        "date": "2026-11-11",
+        "arch_score": 0.4417,
+        "rank_in_repo": 183,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/components",
+          "relax/core",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 896,
+        "url": "https://github.com/redai-studio/Relax/pull/896",
+        "title": "Draft: feat(tracing): add otel tracing across the RL training lifecycle",
+        "state": "OPEN",
+        "date": "2026-12-04",
+        "arch_score": 0.4586,
+        "rank_in_repo": 172,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/entrypoints",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 642,
+        "url": "https://github.com/redai-studio/Relax/pull/642",
+        "title": "feat: add Qwen3.5 native Megatron OTel smoke baseline",
+        "state": "OPEN",
+        "date": "2026-11-11",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 526,
+        "url": "https://github.com/redai-studio/Relax/pull/526",
+        "title": "feat: sync hybrid DCS and Agentic observability",
+        "state": "CLOSED",
+        "date": "2026-11-01",
+        "arch_score": 0.5834,
+        "rank_in_repo": 69,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/components",
+          "relax/distributed",
+          "relax/engine",
+          "relax/entrypoints",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 385,
+        "url": "https://github.com/redai-studio/Relax/pull/385",
+        "title": "【No.12】 feat(observability): add failure event timeline and query interface",
+        "state": "CLOSED",
+        "date": "2026-09-28",
+        "arch_score": 0.3048,
+        "rank_in_repo": 280,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/core",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5410,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5410",
+        "title": "feat(telemetry): tee the FLOP tracker's output to OTel",
+        "state": "MERGED",
+        "date": "2026-11-30",
+        "arch_score": 0.5146,
+        "rank_in_repo": 410,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models",
+          "nemo_rl/telemetry"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 1534,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1534",
+        "title": "feat: per-worker active/idle timeline + IFB size logging",
+        "state": "MERGED",
+        "date": "2025-11-25",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3848,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3848",
+        "title": "feat(megatron): enable batch-invariant logprob parity",
+        "state": "OPEN",
+        "date": "2026-08-26",
+        "arch_score": 0.3589,
+        "rank_in_repo": 1008,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5020,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5020",
+        "title": "feat(observability): stage timing logs for per-node venv prep and worker group creation",
+        "state": "OPEN",
+        "date": "2026-11-02",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/distributed",
+          "nemo_rl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3268,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3268",
+        "title": "feat(telemetry): instrument NeMo-RL with OpenTelemetry via nemo-lens",
+        "state": "CLOSED",
+        "date": "2026-07-17",
+        "arch_score": 0.4376,
+        "rank_in_repo": 683,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models",
+          "nemo_rl/telemetry",
+          "nemo_rl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4830,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4830",
+        "title": "build: pin Megatron-LM with the batch-invariant MoE live-rows fix",
+        "state": "CLOSED",
+        "date": "2026-10-21",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4466,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4466",
+        "title": "feat: live draft swaps and sampling replay under speculative decoding",
+        "state": "MERGED",
+        "date": "2026-11-12",
+        "arch_score": 0.7338,
+        "rank_in_repo": 10,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "repro_and_observability_trace",
+          "score_centering_and_sampling_replay",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#二"
+        ]
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 4,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 1636,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/1636",
+          "state": "MERGED",
+          "title": "[feat] Add prometheus logging to new inference, add vllm metrics to wandb ",
+          "arch_score": 0.7133
+        },
+        {
+          "framework": "miles",
+          "number": 2030,
+          "url": "https://github.com/radixark/miles/pull/2030",
+          "state": "MERGED",
+          "title": "[async] async data buffer: unified filters and better observability",
+          "arch_score": 0.7087
+        },
+        {
+          "framework": "skyrl",
+          "number": 1697,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/1697",
+          "state": "OPEN",
+          "title": "Add Trackio rollout trace logging",
+          "arch_score": 0.3955
+        },
+        {
+          "framework": "verl",
+          "number": 5213,
+          "url": "https://github.com/verl-project/verl/pull/5213",
+          "state": "CLOSED",
+          "title": "[misc] chore: Migrate print statements to logging for better observability",
+          "arch_score": null
+        }
+      ]
+    },
+    "agent_sandbox_harness": {
+      "other_label": "外部 Agent Harness / 沙箱 / 工具环境",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 4550,
+          "url": "https://github.com/radixark/miles/pull/4550",
+          "state": "MERGED",
+          "title": "[1/3] Add a plugin interface that lets packages watch a training run",
+          "arch_score": 0.924
+        },
+        {
+          "framework": "miles",
+          "number": 4571,
+          "url": "https://github.com/radixark/miles/pull/4571",
+          "state": "MERGED",
+          "title": "[2/3] Move the built-in dashboard onto the observer interface",
+          "arch_score": 0.8964
+        },
+        {
+          "framework": "verl",
+          "number": 2345,
+          "url": "https://github.com/verl-project/verl/pull/2345",
+          "state": "MERGED",
+          "title": "[misc] feat: trace rollout generation and tool calls using weave",
+          "arch_score": 0.7812
+        }
+      ]
+    },
+    "server_mode_rollout": {
+      "other_label": "Server Mode / 独立推理服务化",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "areal",
+          "number": 1607,
+          "url": "https://github.com/areal-project/AReaL/pull/1607",
+          "state": "CLOSED",
+          "title": "fix: complete deterministic rollout sampling determinism concurrent rollout",
+          "arch_score": 0.5583
+        },
+        {
+          "framework": "verl",
+          "number": 8158,
+          "url": "https://github.com/verl-project/verl/pull/8158",
+          "state": "OPEN",
+          "title": "verl supprot rollout trace",
+          "arch_score": 0.4737
+        },
+        {
+          "framework": "areal",
+          "number": 1593,
+          "url": "https://github.com/areal-project/AReaL/pull/1593",
+          "state": "CLOSED",
+          "title": "fix: stabilize deterministic rollout sampling",
+          "arch_score": 0.4477
+        }
+      ]
+    },
+    "score_centering_and_sampling_replay": {
+      "other_label": "Score Centering + Bounded Sampling-Support Replay",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "prime-rl",
+          "number": 4466,
+          "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4466",
+          "state": "MERGED",
+          "title": "feat: live draft swaps and sampling replay under speculative decoding",
+          "arch_score": 0.7338
+        },
+        {
+          "framework": "miles",
+          "number": 3354,
+          "url": "https://github.com/radixark/miles/pull/3354",
+          "state": "MERGED",
+          "title": "[Sampling Replay] Bounded sampling-support replay",
+          "arch_score": 0.7197
+        },
+        {
+          "framework": "skyrl",
+          "number": 2237,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2237",
+          "state": "MERGED",
+          "title": "feat(sample-support): capture the sampler's bounded support and trace it across turns",
+          "arch_score": 0.623
+        }
+      ]
+    },
+    "multimodal_vlm_omni_rl": {
+      "other_label": "VLM / Omni 全模态 RL 训练闭环",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "relax",
+          "number": 761,
+          "url": "https://github.com/redai-studio/Relax/pull/761",
+          "state": "MERGED",
+          "title": "feat(replay): add router and multimodal replay manager",
+          "arch_score": 0.9695
+        },
+        {
+          "framework": "verl",
+          "number": 8521,
+          "url": "https://github.com/verl-project/verl/pull/8521",
+          "state": "MERGED",
+          "title": "[ci] fix: apply deterministic rollout settings to multimodal agent tests",
+          "arch_score": null
+        }
+      ]
+    },
+    "nixl_ipc_p2p_weight_sync": {
+      "other_label": "NIXL / CUDA IPC / P2P 零拷贝权重传输",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "prime-rl",
+          "number": 4466,
+          "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4466",
+          "state": "MERGED",
+          "title": "feat: live draft swaps and sampling replay under speculative decoding",
+          "arch_score": 0.7338
+        },
+        {
+          "framework": "verl",
+          "number": 5213,
+          "url": "https://github.com/verl-project/verl/pull/5213",
+          "state": "CLOSED",
+          "title": "[misc] chore: Migrate print statements to logging for better observability",
+          "arch_score": null
+        }
+      ]
+    }
+  }
+}

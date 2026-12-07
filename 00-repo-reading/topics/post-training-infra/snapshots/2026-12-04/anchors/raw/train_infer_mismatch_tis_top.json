@@ -1,0 +1,913 @@
+{
+  "concept_id": "train_infer_mismatch_tis_top",
+  "domain": "03-training-and-consistency",
+  "domain_num": "03",
+  "domain_label": "训练打包与训推一致性",
+  "display_label": "训推分布对齐（Mismatch / TIS / MIS / TOP）",
+  "coverage": "5/9",
+  "is_v1_concept": true,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": {
+    "originator": "skyrl (2025-08-15)",
+    "diffusion_lag": "95d",
+    "first_merged": {
+      "verl": {
+        "number": 2953,
+        "date": "2025-08-26",
+        "url": "https://github.com/verl-project/verl/pull/2953"
+      },
+      "slime": {
+        "number": 690,
+        "date": "2025-11-18",
+        "url": "https://github.com/THUDM/slime/pull/690"
+      },
+      "areal": {
+        "number": 930,
+        "date": "2026-03-03",
+        "url": "https://github.com/areal-project/AReaL/pull/930"
+      },
+      "skyrl": {
+        "number": 145,
+        "date": "2025-08-15",
+        "url": "https://github.com/skyrl-project/SkyRL/pull/145"
+      },
+      "nemo-rl": {
+        "number": 1348,
+        "date": "2025-10-21",
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1348"
+      }
+    }
+  },
+  "stats": {
+    "total_hits_01": 34,
+    "total_ranked_03": 26,
+    "total_shortlist_04": 6,
+    "search_citations": 0,
+    "per_framework": {
+      "verl": {
+        "total": 19,
+        "merged": 8,
+        "open": 5,
+        "closed": 6,
+        "shortlist": 4
+      },
+      "slime": {
+        "total": 3,
+        "merged": 2,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "miles": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "areal": {
+        "total": 3,
+        "merged": 2,
+        "open": 0,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "skyrl": {
+        "total": 2,
+        "merged": 2,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "relax": {
+        "total": 0,
+        "merged": 0,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "nemo-rl": {
+        "total": 5,
+        "merged": 4,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "prime-rl": {
+        "total": 1,
+        "merged": 0,
+        "open": 0,
+        "closed": 1,
+        "shortlist": 0
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 2953,
+        "url": "https://github.com/verl-project/verl/pull/2953",
+        "title": "[BREAKING][vllm, fsdp] feat: add Rollout-Training Mismatch Fix -- Truncated importance sampling",
+        "state": "MERGED",
+        "date": "2025-08-26",
+        "arch_score": 0.6296,
+        "rank_in_repo": 206,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8010,
+        "url": "https://github.com/verl-project/verl/pull/8010",
+        "title": "[rollout, vllm, algo, fsdp, trainer, doc] feat: score centering for bypass-mode REINFORCE",
+        "state": "MERGED",
+        "date": "2026-10-01",
+        "arch_score": 0.7838,
+        "rank_in_repo": 24,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "server_mode_rollout",
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 3984,
+        "url": "https://github.com/verl-project/verl/pull/3984",
+        "title": "[BREAKING][algo] feat: Rollout Correction for General Off-Policy Problems",
+        "state": "MERGED",
+        "date": "2025-11-07",
+        "arch_score": 0.7322,
+        "rank_in_repo": 54,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8961,
+        "url": "https://github.com/verl-project/verl/pull/8961",
+        "title": "[algo, trainer, rollout, cfg, doc] feat: add learner-recomputed truncation support alignment for rollout correction",
+        "state": "OPEN",
+        "date": "2026-12-02",
+        "arch_score": 0.7699,
+        "rank_in_repo": 29,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "server_mode_rollout",
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8983,
+        "url": "https://github.com/verl-project/verl/pull/8983",
+        "title": "[BREAKING][algo, fsdp, megatron, cfg, doc] feat: score centering for the bypass PPO-clip loss",
+        "state": "OPEN",
+        "date": "2026-12-03",
+        "arch_score": 0.6956,
+        "rank_in_repo": 93,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4544,
+        "url": "https://github.com/verl-project/verl/pull/4544",
+        "title": "[algo, doc] feat: trust region sequence masking - (1) k3 KL avg and (2) veto for max criterion",
+        "state": "MERGED",
+        "date": "2026-01-14",
+        "arch_score": 0.6421,
+        "rank_in_repo": 177,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness",
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4070,
+        "url": "https://github.com/verl-project/verl/pull/4070",
+        "title": "[doc,algo] feat: Rollout Correction - Fix Metrics, Add Documentation, and Add Batch Normalization",
+        "state": "MERGED",
+        "date": "2025-11-12",
+        "arch_score": 0.572,
+        "rank_in_repo": 354,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4511,
+        "url": "https://github.com/verl-project/verl/pull/4511",
+        "title": "[algo,doc] refactor: rollout correction",
+        "state": "MERGED",
+        "date": "2025-12-15",
+        "arch_score": 0.5086,
+        "rank_in_repo": 619,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5380,
+        "url": "https://github.com/verl-project/verl/pull/5380",
+        "title": "[doc] feat: update documentation for The Optimal Token Baseline and Rollout Correction",
+        "state": "MERGED",
+        "date": "2026-02-24",
+        "arch_score": 0.4215,
+        "rank_in_repo": 1092,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5722,
+        "url": "https://github.com/verl-project/verl/pull/5722",
+        "title": "[algo] feat: Implement IcePop in rollout correction",
+        "state": "MERGED",
+        "date": "2026-03-24",
+        "arch_score": 0.3889,
+        "rank_in_repo": 1264,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 690,
+        "url": "https://github.com/THUDM/slime/pull/690",
+        "title": "More TIS features; skip recompute; mismatch metrics without TIS",
+        "state": "MERGED",
+        "date": "2025-11-18",
+        "arch_score": 0.5649,
+        "rank_in_repo": 65,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 948,
+        "url": "https://github.com/THUDM/slime/pull/948",
+        "title": "Tiny add initial GB200, TIS, fp8 rollout, fp8 train draft to demo scripts",
+        "state": "MERGED",
+        "date": "2025-11-26",
+        "arch_score": 0.4052,
+        "rank_in_repo": 283,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top",
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "fp8_fp4_qat_low_precision",
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1483,
+        "url": "https://github.com/THUDM/slime/pull/1483",
+        "title": "[Fix] Allow default TIS function usage when get_mismatch_metrics is set",
+        "state": "OPEN",
+        "date": "2026-01-23",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3322,
+        "url": "https://github.com/radixark/miles/pull/3322",
+        "title": "fix(metrics): allow mismatch measurements without TIS configuration",
+        "state": "OPEN",
+        "date": "2026-09-19",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 930,
+        "url": "https://github.com/areal-project/AReaL/pull/930",
+        "title": "feat: Fully Support MIS/TIS to stablizing rollout-training mismatch",
+        "state": "MERGED",
+        "date": "2026-03-03",
+        "arch_score": 0.6013,
+        "rank_in_repo": 85,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1843,
+        "url": "https://github.com/areal-project/AReaL/pull/1843",
+        "title": "feat(trainer): support two-stage rollout correction on Ascend",
+        "state": "MERGED",
+        "date": "2026-10-29",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1084,
+        "url": "https://github.com/areal-project/AReaL/pull/1084",
+        "title": "feat: Add Geometric-RS + Token-TIS/MIS modes for improved rollout correction",
+        "state": "CLOSED",
+        "date": "2026-03-24",
+        "arch_score": 0.3552,
+        "rank_in_repo": 536,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 145,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/145",
+        "title": "[FlashRL 1/N] Add support for truncated importance sampling",
+        "state": "MERGED",
+        "date": "2025-08-15",
+        "arch_score": 0.6775,
+        "rank_in_repo": 44,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "skyrl-train/examples",
+          "skyrl-train/skyrl_train"
+        ],
+        "primary_concepts": [
+          "transfer_queue_buffer",
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top",
+          "transfer_queue_buffer"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 579,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/579",
+        "title": "[AsyncRL][3/N] Support fully async training for any generator",
+        "state": "MERGED",
+        "date": "2025-11-25",
+        "arch_score": 0.6747,
+        "rank_in_repo": 47,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-train/examples",
+          "skyrl-train/skyrl_train"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 570,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/570",
+        "title": "[skyrl-train][Examples] Support truncated importance sampling for `StepWiseGenerator`",
+        "state": "MERGED",
+        "date": "2025-10-31",
+        "arch_score": 0.5219,
+        "rank_in_repo": 270,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-train/examples",
+          "skyrl-train/skyrl_train"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 440,
+        "url": "https://github.com/redai-studio/Relax/pull/440",
+        "title": "feat(algorithms): add score centering policy loss",
+        "state": "MERGED",
+        "date": "2026-10-18",
+        "arch_score": 0.6267,
+        "rank_in_repo": 51,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/algorithms",
+          "relax/backends",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 1348,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1348",
+        "title": "feat: support truncated importance sampling",
+        "state": "MERGED",
+        "date": "2025-10-21",
+        "arch_score": 0.3961,
+        "rank_in_repo": 873,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "nemo_rl/algorithms"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 1899,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1899",
+        "title": "feat: ProRLv2 - add seq-mask-tis truncated importance sampling type",
+        "state": "MERGED",
+        "date": "2026-02-16",
+        "arch_score": 0.3563,
+        "rank_in_repo": 1018,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 1400,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1400",
+        "title": "cp: `feat: support truncated importance sampling (1348)` into `r0.4.0`",
+        "state": "MERGED",
+        "date": "2025-10-21",
+        "arch_score": 0.3519,
+        "rank_in_repo": 1026,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5213,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5213",
+        "title": "fix: validate KL and truncated importance sampling types at config load",
+        "state": "MERGED",
+        "date": "2026-11-17",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5428,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5428",
+        "title": "fix(loss): gate truncated importance sampling on its type, not its ratio",
+        "state": "OPEN",
+        "date": "2026-11-24",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1300,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1300",
+        "title": "feat: truncated importance sampling",
+        "state": "CLOSED",
+        "date": "2025-11-17",
+        "arch_score": 0.3251,
+        "rank_in_repo": 803,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "score_centering_and_sampling_replay": {
+      "other_label": "Score Centering + Bounded Sampling-Support Replay",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8010,
+          "url": "https://github.com/verl-project/verl/pull/8010",
+          "state": "MERGED",
+          "title": "[rollout, vllm, algo, fsdp, trainer, doc] feat: score centering for bypass-mode REINFORCE",
+          "arch_score": 0.7838
+        },
+        {
+          "framework": "relax",
+          "number": 440,
+          "url": "https://github.com/redai-studio/Relax/pull/440",
+          "state": "MERGED",
+          "title": "feat(algorithms): add score centering policy loss",
+          "arch_score": 0.6267
+        },
+        {
+          "framework": "verl",
+          "number": 8983,
+          "url": "https://github.com/verl-project/verl/pull/8983",
+          "state": "OPEN",
+          "title": "[BREAKING][algo, fsdp, megatron, cfg, doc] feat: score centering for the bypass PPO-clip loss",
+          "arch_score": 0.6956
+        }
+      ]
+    },
+    "server_mode_rollout": {
+      "other_label": "Server Mode / 独立推理服务化",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8010,
+          "url": "https://github.com/verl-project/verl/pull/8010",
+          "state": "MERGED",
+          "title": "[rollout, vllm, algo, fsdp, trainer, doc] feat: score centering for bypass-mode REINFORCE",
+          "arch_score": 0.7838
+        },
+        {
+          "framework": "verl",
+          "number": 8961,
+          "url": "https://github.com/verl-project/verl/pull/8961",
+          "state": "OPEN",
+          "title": "[algo, trainer, rollout, cfg, doc] feat: add learner-recomputed truncation support alignment for rollout correction",
+          "arch_score": 0.7699
+        }
+      ]
+    },
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 579,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/579",
+          "state": "MERGED",
+          "title": "[AsyncRL][3/N] Support fully async training for any generator",
+          "arch_score": 0.6747
+        },
+        {
+          "framework": "verl",
+          "number": 4544,
+          "url": "https://github.com/verl-project/verl/pull/4544",
+          "state": "MERGED",
+          "title": "[algo, doc] feat: trust region sequence masking - (1) k3 KL avg and (2) veto for max criterion",
+          "arch_score": 0.6421
+        }
+      ]
+    },
+    "fp8_fp4_qat_low_precision": {
+      "other_label": "FP8 / NVFP4 / QAT 训推低精度闭环",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "slime",
+          "number": 948,
+          "url": "https://github.com/THUDM/slime/pull/948",
+          "state": "MERGED",
+          "title": "Tiny add initial GB200, TIS, fp8 rollout, fp8 train draft to demo scripts",
+          "arch_score": 0.4052
+        }
+      ]
+    },
+    "transfer_queue_buffer": {
+      "other_label": "独立异步缓冲队列（TransferQueue / ReplayBuffer）",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 145,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/145",
+          "state": "MERGED",
+          "title": "[FlashRL 1/N] Add support for truncated importance sampling",
+          "arch_score": 0.6775
+        }
+      ]
+    }
+  }
+}

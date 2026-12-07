@@ -1,0 +1,1342 @@
+{
+  "concept_id": "fused_rl_kernels",
+  "domain": "03-training-and-consistency",
+  "domain_num": "03",
+  "domain_label": "训练打包与训推一致性",
+  "display_label": "RL 专用融合 Kernel（Fused Logprob / MoE Overlap / NVFP4）",
+  "coverage": "5✅+1🚧",
+  "is_v1_concept": false,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": null,
+  "stats": {
+    "total_hits_01": 81,
+    "total_ranked_03": 46,
+    "total_shortlist_04": 6,
+    "search_citations": 13,
+    "per_framework": {
+      "verl": {
+        "total": 31,
+        "merged": 16,
+        "open": 7,
+        "closed": 8,
+        "shortlist": 2
+      },
+      "slime": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "miles": {
+        "total": 6,
+        "merged": 2,
+        "open": 2,
+        "closed": 2,
+        "shortlist": 1
+      },
+      "skyrl": {
+        "total": 22,
+        "merged": 10,
+        "open": 6,
+        "closed": 6,
+        "shortlist": 1
+      },
+      "relax": {
+        "total": 1,
+        "merged": 1,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "nemo-rl": {
+        "total": 5,
+        "merged": 2,
+        "open": 1,
+        "closed": 2,
+        "shortlist": 1
+      },
+      "prime-rl": {
+        "total": 15,
+        "merged": 12,
+        "open": 0,
+        "closed": 3,
+        "shortlist": 1
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8654,
+        "url": "https://github.com/verl-project/verl/pull/8654",
+        "title": "[perf, fsdp, megatron, veomni] feat: add TileLang fused linear cross entropy",
+        "state": "MERGED",
+        "date": "2026-11-13",
+        "arch_score": 0.837,
+        "rank_in_repo": 11,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/models",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "fused_rl_kernels",
+          "multimodal_vlm_omni_rl"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8096,
+        "url": "https://github.com/verl-project/verl/pull/8096",
+        "title": "[fsdp, model] fix: run fused LM heads through FSDP2 hooks",
+        "state": "MERGED",
+        "date": "2026-12-02",
+        "arch_score": 0.8005,
+        "rank_in_repo": 20,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/models",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "fsdp2_torchtitan_backend",
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "fsdp2_torchtitan_backend",
+          "fused_rl_kernels",
+          "multimodal_vlm_omni_rl"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7945,
+        "url": "https://github.com/verl-project/verl/pull/7945",
+        "title": "[megatron] feat: add Liger TP fused cross entropy backend",
+        "state": "MERGED",
+        "date": "2026-10-15",
+        "arch_score": 0.5414,
+        "rank_in_repo": 464,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/models",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 9009,
+        "url": "https://github.com/verl-project/verl/pull/9009",
+        "title": "[fsdp, megatron, veomni, training_utils] feat: support lm_head bias, logit scaling, and softcap in fused linear_cross_entropy",
+        "state": "MERGED",
+        "date": "2026-12-04",
+        "arch_score": 0.4667,
+        "rank_in_repo": 833,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/workers"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8851,
+        "url": "https://github.com/verl-project/verl/pull/8851",
+        "title": "[perf, training_utils] feat: support top-k queries in Triton fused linear cross entropy",
+        "state": "MERGED",
+        "date": "2026-11-26",
+        "arch_score": 0.4298,
+        "rank_in_repo": 1046,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/models",
+          "verl/trainer",
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6933,
+        "url": "https://github.com/verl-project/verl/pull/6933",
+        "title": "[megatron] feat: migrate fused logprob/entropy from GPTModel.forward monkey-patch to Megatron output_processor hook",
+        "state": "MERGED",
+        "date": "2026-08-08",
+        "arch_score": 0.3629,
+        "rank_in_repo": 1400,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 133,
+        "url": "https://github.com/verl-project/verl/pull/133",
+        "title": "[Liger-kernel] Add an option to use `_apply_liger_kernel_to_instance()` to load model",
+        "state": "MERGED",
+        "date": "2025-01-30",
+        "arch_score": 0.3503,
+        "rank_in_repo": 1457,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/workers"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6244,
+        "url": "https://github.com/verl-project/verl/pull/6244",
+        "title": "[perf, hardware] feat: NPU supports Liger-Kernel",
+        "state": "MERGED",
+        "date": "2026-05-20",
+        "arch_score": 0.331,
+        "rank_in_repo": 1547,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/workers"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7461,
+        "url": "https://github.com/verl-project/verl/pull/7461",
+        "title": "[training_utils, env, doc] feat: use Liger fused linear PPO kernel",
+        "state": "MERGED",
+        "date": "2026-08-25",
+        "arch_score": 0.2998,
+        "rank_in_repo": 1642,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8888,
+        "url": "https://github.com/verl-project/verl/pull/8888",
+        "title": "[perf, hardware, training_utils] feat: optimize CUDA/Ascend fused linear cross entropy with Triton and TileLang",
+        "state": "MERGED",
+        "date": "2026-11-30",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2383,
+        "url": "https://github.com/THUDM/slime/pull/2383",
+        "title": "feat: add fused Triton log-probability backend for Megatron",
+        "state": "OPEN",
+        "date": "2026-09-14",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3741,
+        "url": "https://github.com/radixark/miles/pull/3741",
+        "title": "perf(loss): fused Triton log-prob + entropy op (--log-probs-backend fused)",
+        "state": "MERGED",
+        "date": "2026-10-13",
+        "arch_score": 0.7359,
+        "rank_in_repo": 59,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/kernels",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3607,
+        "url": "https://github.com/radixark/miles/pull/3607",
+        "title": "[3/8] refactor(kernels): unify the DSA kernels of GLM-5 and DeepSeek-V4 / V4.1",
+        "state": "MERGED",
+        "date": "2026-10-08",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/kernels",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3606,
+        "url": "https://github.com/radixark/miles/pull/3606",
+        "title": "[2/8] refactor(kernels): move attention kernels to miles/kernels/attention",
+        "state": "MERGED",
+        "date": "2026-10-08",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/kernels"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4026,
+        "url": "https://github.com/radixark/miles/pull/4026",
+        "title": "DSA: deterministic generated top-k selection (`--miles-dsa-topk-backend cake`) and a fused indexer scoring + top-k operator",
+        "state": "OPEN",
+        "date": "2026-10-12",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/kernels",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3597,
+        "url": "https://github.com/radixark/miles/pull/3597",
+        "title": "cake_gdn: deterministic chunked GDN training kernels (--linear-attention-backend cake) for the head-sharded Qwen GDN layer",
+        "state": "OPEN",
+        "date": "2026-09-22",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/kernels",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4645,
+        "url": "https://github.com/radixark/miles/pull/4645",
+        "title": "feat(loss): --log-probs-backend fused_lm_head, log-probs without materializing the logits",
+        "state": "MERGED",
+        "date": "2026-11-16",
+        "arch_score": 0.5945,
+        "rank_in_repo": 308,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3999,
+        "url": "https://github.com/radixark/miles/pull/3999",
+        "title": "Fused log-prob op: normalize over a sampling support; replay on the fused backend",
+        "state": "OPEN",
+        "date": "2026-10-09",
+        "arch_score": 0.5335,
+        "rank_in_repo": 532,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/kernels",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3998,
+        "url": "https://github.com/radixark/miles/pull/3998",
+        "title": "Fused log-prob op: K targets per row; score centering trains on it",
+        "state": "OPEN",
+        "date": "2026-10-09",
+        "arch_score": 0.4661,
+        "rank_in_repo": 887,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/kernels"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels",
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3996,
+        "url": "https://github.com/radixark/miles/pull/3996",
+        "title": "fix(loss): fused log-prob fixes from #3741's review",
+        "state": "CLOSED",
+        "date": "2026-10-09",
+        "arch_score": 0.4449,
+        "rank_in_repo": 1026,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/kernels",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4042,
+        "url": "https://github.com/radixark/miles/pull/4042",
+        "title": "fix(loss): fused log-prob follow-ups from the #3741 review",
+        "state": "CLOSED",
+        "date": "2026-10-13",
+        "arch_score": 0.4167,
+        "rank_in_repo": 1213,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/kernels",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2685,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2685",
+        "title": "[megatron] Fused sm_100 NVFP4 round-trip kernels for expert_nvfp4",
+        "state": "MERGED",
+        "date": "2026-11-20",
+        "arch_score": 0.743,
+        "rank_in_repo": 17,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "fp8_fp4_qat_low_precision",
+          "fused_rl_kernels"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 691,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/691",
+        "title": "[tx] accumulate_grads optimisation by fusing with forward backward kernel",
+        "state": "MERGED",
+        "date": "2025-12-04",
+        "arch_score": 0.4251,
+        "rank_in_repo": 536,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-tx/benchmarks",
+          "skyrl-tx/tx"
+        ],
+        "primary_concepts": [
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "fused_rl_kernels",
+          "tinker_training_service_api"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2758,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2758",
+        "title": "[megatron] Train MTP heads with a hard-label draft loss under CP, PP and the fused LM head (MTP stack 1/6)",
+        "state": "MERGED",
+        "date": "2026-12-01",
+        "arch_score": 0.7079,
+        "rank_in_repo": 31,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "fused_rl_kernels",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1841,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1841",
+        "title": "[megatron] fused linear cross-entropy for 23x memory savings at 262k context",
+        "state": "MERGED",
+        "date": "2026-06-29",
+        "arch_score": 0.5533,
+        "rank_in_repo": 200,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/benchmarks",
+          "skyrl/train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2375,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2375",
+        "title": "feat(megatron): add block-sparse fused LM-head forward",
+        "state": "MERGED",
+        "date": "2026-11-04",
+        "arch_score": 0.5484,
+        "rank_in_repo": 208,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/benchmarks",
+          "skyrl/train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1765,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1765",
+        "title": "[megatron] Triton backend for fused LM-head log-prob",
+        "state": "MERGED",
+        "date": "2026-07-07",
+        "arch_score": 0.5205,
+        "rank_in_repo": 276,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/benchmarks",
+          "skyrl/train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2373,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2373",
+        "title": "perf(megatron): autotune fused LM-head Triton kernels",
+        "state": "MERGED",
+        "date": "2026-10-31",
+        "arch_score": 0.434,
+        "rank_in_repo": 509,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/benchmarks"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2388,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2388",
+        "title": "[megatron] GLM-5.3-Flash DSA: run the fused TileLang SparseMLA kernel",
+        "state": "MERGED",
+        "date": "2026-10-02",
+        "arch_score": 0.383,
+        "rank_in_repo": 700,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2598,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2598",
+        "title": "perf(megatron): skip the frozen LM-head weight gradient in fused logprob backward",
+        "state": "MERGED",
+        "date": "2026-11-02",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2522,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2522",
+        "title": "[fix][megatron] Call mark_not_offload in the fused LM head path",
+        "state": "MERGED",
+        "date": "2026-10-27",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 643,
+        "url": "https://github.com/redai-studio/Relax/pull/643",
+        "title": "feat(megatron): support Hopper fused linear CE",
+        "state": "MERGED",
+        "date": "2026-11-13",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5514,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5514",
+        "title": "fix(single-controller): wire fused linear logprobs into the SC loss",
+        "state": "MERGED",
+        "date": "2026-12-03",
+        "arch_score": 0.3239,
+        "rank_in_repo": 1105,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 2036,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2036",
+        "title": "feat: Add chunked linear ce loss function from hidden states",
+        "state": "MERGED",
+        "date": "2026-03-19",
+        "arch_score": 0.5954,
+        "rank_in_repo": 193,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels",
+          "megatron_bridge_unified_adapter"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5481,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5481",
+        "title": "fix(megatron): apply the sampling temperature inside the fused linear…",
+        "state": "OPEN",
+        "date": "2026-11-30",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/distributed",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5329,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5329",
+        "title": "feat(automodel): fused linear selected-token logprobs for GRPO",
+        "state": "CLOSED",
+        "date": "2026-11-20",
+        "arch_score": 0.443,
+        "rank_in_repo": 664,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 1073,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1073",
+        "title": "feat: Configure the use liger-kernel from Automodel apis",
+        "state": "CLOSED",
+        "date": "2025-09-05",
+        "arch_score": 0.434,
+        "rank_in_repo": 696,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models",
+          "nemo_rl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3651,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3651",
+        "title": "Mario/overlap moe kernel integration",
+        "state": "MERGED",
+        "date": "2026-10-20",
+        "arch_score": 0.7084,
+        "rank_in_repo": 17,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3120,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3120",
+        "title": "feat(kernels): add SM100 NVFP4 grouped GEMM",
+        "state": "CLOSED",
+        "date": "2026-07-23",
+        "arch_score": 0.5486,
+        "rank_in_repo": 168,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "packages/prime-rl-kernels",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "fp8_fp4_qat_low_precision",
+          "fused_rl_kernels"
+        ],
+        "in_searches": [
+          "2026-12-04-mega-kernel-and-fused-ops.md"
+        ]
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1525,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1525",
+        "title": "Fused LM Head implementation",
+        "state": "MERGED",
+        "date": "2026-01-05",
+        "arch_score": 0.5209,
+        "rank_in_repo": 231,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1958,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1958",
+        "title": "feat: fused linear cross-entropy loss for SFT",
+        "state": "MERGED",
+        "date": "2026-03-09",
+        "arch_score": 0.3656,
+        "rank_in_repo": 704,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 858,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/858",
+        "title": "add support for Liger Kernel",
+        "state": "MERGED",
+        "date": "2025-08-31",
+        "arch_score": 0.3564,
+        "rank_in_repo": 731,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4182,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4182",
+        "title": "chore: remove fused LM head chunk size overrides",
+        "state": "MERGED",
+        "date": "2026-10-20",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3011,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3011",
+        "title": "fix(trainer): skip unneeded gradients in fused LM-head backward",
+        "state": "MERGED",
+        "date": "2026-07-14",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2890,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2890",
+        "title": "refactor: remove \"auto\" option from fused_lm_head_token_chunk_size",
+        "state": "MERGED",
+        "date": "2026-06-27",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1987,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1987",
+        "title": "feature: switch fused lm head to sequence chunking",
+        "state": "MERGED",
+        "date": "2026-03-10",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1904,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1904",
+        "title": "disable fused lm head chunking by default",
+        "state": "MERGED",
+        "date": "2026-02-27",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "fused_rl_kernels"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "speculative_decoding_rollout": {
+      "other_label": "Rollout 投机解码 / MTP 加速",
+      "total_shared": 6,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 2758,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2758",
+          "state": "MERGED",
+          "title": "[megatron] Train MTP heads with a hard-label draft loss under CP, PP and the fused LM head (MTP stack 1/6)",
+          "arch_score": 0.7079
+        },
+        {
+          "framework": "skyrl",
+          "number": 2787,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2787",
+          "state": "CLOSED",
+          "title": "[review copy 1/6] [megatron] Train MTP heads with a hard-label draft loss under CP, PP and the fused LM head",
+          "arch_score": 0.5328
+        },
+        {
+          "framework": "verl",
+          "number": 7826,
+          "url": "https://github.com/verl-project/verl/pull/7826",
+          "state": "OPEN",
+          "title": "[megatron] fix: keep fused log-prob kernels available with MTP on bshd",
+          "arch_score": 0.498
+        },
+        {
+          "framework": "skyrl",
+          "number": 2763,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2763",
+          "state": "CLOSED",
+          "title": "[megatron] Backport HybridModel's output_processor hook so the fused LM head runs with MTP (MTP stack 6/6)",
+          "arch_score": 0.4959
+        }
+      ]
+    },
+    "fp8_fp4_qat_low_precision": {
+      "other_label": "FP8 / NVFP4 / QAT 训推低精度闭环",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 2685,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2685",
+          "state": "MERGED",
+          "title": "[megatron] Fused sm_100 NVFP4 round-trip kernels for expert_nvfp4",
+          "arch_score": 0.743
+        },
+        {
+          "framework": "prime-rl",
+          "number": 3120,
+          "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3120",
+          "state": "CLOSED",
+          "title": "feat(kernels): add SM100 NVFP4 grouped GEMM",
+          "arch_score": 0.5486
+        },
+        {
+          "framework": "verl",
+          "number": 8331,
+          "url": "https://github.com/verl-project/verl/pull/8331",
+          "state": "CLOSED",
+          "title": "[perf, rollout] feat: fused Triton fast path for FP8_BLOCK weight export in the compressed-tensors quantizer",
+          "arch_score": 0.3723
+        }
+      ]
+    },
+    "multimodal_vlm_omni_rl": {
+      "other_label": "VLM / Omni 全模态 RL 训练闭环",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8654,
+          "url": "https://github.com/verl-project/verl/pull/8654",
+          "state": "MERGED",
+          "title": "[perf, fsdp, megatron, veomni] feat: add TileLang fused linear cross entropy",
+          "arch_score": 0.837
+        },
+        {
+          "framework": "verl",
+          "number": 8096,
+          "url": "https://github.com/verl-project/verl/pull/8096",
+          "state": "MERGED",
+          "title": "[fsdp, model] fix: run fused LM heads through FSDP2 hooks",
+          "arch_score": 0.8005
+        }
+      ]
+    },
+    "fsdp2_torchtitan_backend": {
+      "other_label": "FSDP2 / TorchTitan / DTensor 现代 PyTorch 后端",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8096,
+          "url": "https://github.com/verl-project/verl/pull/8096",
+          "state": "MERGED",
+          "title": "[fsdp, model] fix: run fused LM heads through FSDP2 hooks",
+          "arch_score": 0.8005
+        }
+      ]
+    },
+    "score_centering_and_sampling_replay": {
+      "other_label": "Score Centering + Bounded Sampling-Support Replay",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 3998,
+          "url": "https://github.com/radixark/miles/pull/3998",
+          "state": "OPEN",
+          "title": "Fused log-prob op: K targets per row; score centering trains on it",
+          "arch_score": 0.4661
+        }
+      ]
+    },
+    "tinker_training_service_api": {
+      "other_label": "Tinker API / 训练服务化接口",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 691,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/691",
+          "state": "MERGED",
+          "title": "[tx] accumulate_grads optimisation by fusing with forward backward kernel",
+          "arch_score": 0.4251
+        }
+      ]
+    }
+  }
+}

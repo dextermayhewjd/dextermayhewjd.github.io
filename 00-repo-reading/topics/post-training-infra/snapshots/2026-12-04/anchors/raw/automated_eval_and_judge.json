@@ -1,0 +1,934 @@
+{
+  "concept_id": "automated_eval_and_judge",
+  "domain": "07-observability-and-resilience",
+  "domain_num": "07",
+  "domain_label": "千卡稳定性、容错与可观测性",
+  "display_label": "自动化评估体系（异步 Eval Fleet / Eval CLI / Verifier & Judge）",
+  "coverage": "6✅+1🚧",
+  "is_v1_concept": false,
+  "reading_topic": "mechanisms/automated-eval-and-judge/README.md",
+  "topic_status": "draft",
+  "diffusion": null,
+  "stats": {
+    "total_hits_01": 26,
+    "total_ranked_03": 11,
+    "total_shortlist_04": 4,
+    "search_citations": 12,
+    "per_framework": {
+      "verl": {
+        "total": 1,
+        "merged": 0,
+        "open": 0,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "slime": {
+        "total": 4,
+        "merged": 2,
+        "open": 1,
+        "closed": 1,
+        "shortlist": 1
+      },
+      "miles": {
+        "total": 8,
+        "merged": 6,
+        "open": 1,
+        "closed": 1,
+        "shortlist": 1
+      },
+      "roll": {
+        "total": 1,
+        "merged": 1,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "skyrl": {
+        "total": 6,
+        "merged": 4,
+        "open": 1,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "relax": {
+        "total": 0,
+        "merged": 0,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "nemo-rl": {
+        "total": 0,
+        "merged": 0,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "prime-rl": {
+        "total": 6,
+        "merged": 4,
+        "open": 0,
+        "closed": 2,
+        "shortlist": 1
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4922,
+        "url": "https://github.com/verl-project/verl/pull/4922",
+        "title": "cc add: llm as judge score",
+        "state": "CLOSED",
+        "date": "2026-01-14",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2161,
+        "url": "https://github.com/THUDM/slime/pull/2161",
+        "title": "feat(coding_agent_rl): env-selectable grading protocol + sandbox RPC robustness",
+        "state": "MERGED",
+        "date": "2026-07-02",
+        "arch_score": 0.5736,
+        "rank_in_repo": 58,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/agent"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "automated_eval_and_judge",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2296,
+        "url": "https://github.com/THUDM/slime/pull/2296",
+        "title": "fix(train): skip optimizer and scheduler for eval-only",
+        "state": "MERGED",
+        "date": "2026-08-21",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2428,
+        "url": "https://github.com/THUDM/slime/pull/2428",
+        "title": "Support evaluation in fully-async rollout and harden trajectory continuation",
+        "state": "OPEN",
+        "date": "2026-09-29",
+        "arch_score": 0.6193,
+        "rank_in_repo": 38,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/observability",
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "automated_eval_and_judge",
+          "fully_async_and_staleness"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2109,
+        "url": "https://github.com/THUDM/slime/pull/2109",
+        "title": "fix(train): support eval-only mode (--num-rollout 0)",
+        "state": "CLOSED",
+        "date": "2026-06-20",
+        "arch_score": 0.2566,
+        "rank_in_repo": 420,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1740,
+        "url": "https://github.com/radixark/miles/pull/1740",
+        "title": "feat (async): support evaluation for fully-async training (dedicated fleet / pause-the-world / external service)",
+        "state": "MERGED",
+        "date": "2026-08-04",
+        "arch_score": 0.8452,
+        "rank_in_repo": 9,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "automated_eval_and_judge",
+          "fully_async_and_staleness",
+          "server_mode_rollout"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2497,
+        "url": "https://github.com/radixark/miles/pull/2497",
+        "title": "Temporarily remove vanilla fault tolerance for the eval fleet",
+        "state": "MERGED",
+        "date": "2026-09-04",
+        "arch_score": 0.4994,
+        "rank_in_repo": 698,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "automated_eval_and_judge",
+          "server_mode_rollout",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2614,
+        "url": "https://github.com/radixark/miles/pull/2614",
+        "title": "Cut the eval fleet along the process seam",
+        "state": "MERGED",
+        "date": "2026-09-26",
+        "arch_score": 0.3984,
+        "rank_in_repo": 1341,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3566,
+        "url": "https://github.com/radixark/miles/pull/3566",
+        "title": "Describe the eval fleet by its observed engine GPU counts",
+        "state": "MERGED",
+        "date": "2026-10-24",
+        "arch_score": 0.3845,
+        "rank_in_repo": 1438,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray",
+          "miles/rollout"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3024,
+        "url": "https://github.com/radixark/miles/pull/3024",
+        "title": "Resolve the eval fleet's inference controller handle once",
+        "state": "MERGED",
+        "date": "2026-09-26",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 75,
+        "url": "https://github.com/radixark/miles/pull/75",
+        "title": "Support zero rollout rounds for eval-only",
+        "state": "MERGED",
+        "date": "2025-10-24",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2685,
+        "url": "https://github.com/radixark/miles/pull/2685",
+        "title": "fix(train): skip optimizer and scheduler for eval-only",
+        "state": "OPEN",
+        "date": "2026-08-21",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1494,
+        "url": "https://github.com/radixark/miles/pull/1494",
+        "title": "fix(train): support eval-only mode (--num-rollout 0)",
+        "state": "CLOSED",
+        "date": "2026-06-27",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      }
+    ],
+    "roll": [
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 364,
+        "url": "https://github.com/alibaba/ROLL/pull/364",
+        "title": "feat: Add Reward Model Cluster for LLM-as-Judge in RLVR Pipeline  ",
+        "state": "MERGED",
+        "date": "2026-03-10",
+        "arch_score": 0.4162,
+        "rank_in_repo": 41,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "roll/pipeline",
+          "roll/third_party"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 171,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/171",
+        "title": "[Feature] Eval Only Entry Point",
+        "state": "MERGED",
+        "date": "2025-09-11",
+        "arch_score": 0.4103,
+        "rank_in_repo": 605,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-train/examples",
+          "skyrl-train/skyrl_train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2174,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2174",
+        "title": "[eval] Consolidate Eval Functions for Step-Wise and Non-Step Wise",
+        "state": "MERGED",
+        "date": "2026-09-24",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2466,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2466",
+        "title": "[examples][dapo] AIME-2025 eval set and an AIME eval-only example script",
+        "state": "MERGED",
+        "date": "2026-10-12",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1929,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1929",
+        "title": "[fix] Log evaluation metrics with the same step in `FullyAsyncRayPPOTrainer`",
+        "state": "MERGED",
+        "date": "2026-07-19",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "automated_eval_and_judge",
+          "fully_async_and_staleness"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1318,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1318",
+        "title": "[docs] Add explicit `eval_sampling_params.max_generate_length` ",
+        "state": "MERGED",
+        "date": "2026-03-11",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1871,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1871",
+        "title": "[example] add Fireworks Eval Only",
+        "state": "OPEN",
+        "date": "2026-07-07",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1866,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1866",
+        "title": "[feat] Fireworks AI Backend for EvalOnlyEntrypoint",
+        "state": "CLOSED",
+        "date": "2026-07-06",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 258,
+        "url": "https://github.com/redai-studio/Relax/pull/258",
+        "title": "【Task.31】feat(rm): add reward modeling and preference evaluation",
+        "state": "MERGED",
+        "date": "2026-10-04",
+        "arch_score": 0.4972,
+        "rank_in_repo": 135,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/components",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 633,
+        "url": "https://github.com/redai-studio/Relax/pull/633",
+        "title": "feat(retool): add end-to-end native SFT, GRPO and K8 evaluation",
+        "state": "MERGED",
+        "date": "2026-11-12",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/distributed",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "issues",
+        "number": 5482,
+        "url": "https://github.com/NVIDIA-NeMo/RL/issues/5482",
+        "title": "Async GRPO: generation, a model-judged reward and training on separate GPUs wait for one another for most of a step",
+        "state": "OPEN",
+        "date": "2026-11-30",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4375,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4375",
+        "title": "feat: move the env server from verifiers into prime_rl.env",
+        "state": "MERGED",
+        "date": "2026-11-03",
+        "arch_score": 0.7082,
+        "rank_in_repo": 18,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge",
+          "sandbox_orchestration_governance"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4210,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4210",
+        "title": "feat(inference): allow independent eval sampling alongside replay",
+        "state": "MERGED",
+        "date": "2026-10-22",
+        "arch_score": 0.6244,
+        "rank_in_repo": 62,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3471,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3471",
+        "title": "feat: consolidate eval cli",
+        "state": "MERGED",
+        "date": "2026-09-16",
+        "arch_score": 0.6147,
+        "rank_in_repo": 76,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 724,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/724",
+        "title": "Improve benchmark suite",
+        "state": "MERGED",
+        "date": "2025-08-15",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": [
+          "2026-12-04-eval-repro-sandbox.md#一"
+        ]
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2247,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2247",
+        "title": "feat: separate eval client type from training",
+        "state": "MERGED",
+        "date": "2026-04-10",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3609,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3609",
+        "title": "feat: configure SFT eval sampling and router timeout with GLM-5.3 renderer",
+        "state": "CLOSED",
+        "date": "2026-09-19",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2244,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2244",
+        "title": "feat: separate eval client type from training",
+        "state": "CLOSED",
+        "date": "2026-04-09",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 1740,
+          "url": "https://github.com/radixark/miles/pull/1740",
+          "state": "MERGED",
+          "title": "feat (async): support evaluation for fully-async training (dedicated fleet / pause-the-world / external service)",
+          "arch_score": 0.8452
+        },
+        {
+          "framework": "skyrl",
+          "number": 1929,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/1929",
+          "state": "MERGED",
+          "title": "[fix] Log evaluation metrics with the same step in `FullyAsyncRayPPOTrainer`",
+          "arch_score": null
+        },
+        {
+          "framework": "slime",
+          "number": 2428,
+          "url": "https://github.com/THUDM/slime/pull/2428",
+          "state": "OPEN",
+          "title": "Support evaluation in fully-async rollout and harden trajectory continuation",
+          "arch_score": 0.6193
+        }
+      ]
+    },
+    "sandbox_orchestration_governance": {
+      "other_label": "沙箱编排、限流与排障（Harbor/E2B/Daytona/ROCK + 健康监控/基建失败丢弃）",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "prime-rl",
+          "number": 4375,
+          "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4375",
+          "state": "MERGED",
+          "title": "feat: move the env server from verifiers into prime_rl.env",
+          "arch_score": 0.7082
+        },
+        {
+          "framework": "slime",
+          "number": 2161,
+          "url": "https://github.com/THUDM/slime/pull/2161",
+          "state": "MERGED",
+          "title": "feat(coding_agent_rl): env-selectable grading protocol + sandbox RPC robustness",
+          "arch_score": 0.5736
+        }
+      ]
+    },
+    "server_mode_rollout": {
+      "other_label": "Server Mode / 独立推理服务化",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 1740,
+          "url": "https://github.com/radixark/miles/pull/1740",
+          "state": "MERGED",
+          "title": "feat (async): support evaluation for fully-async training (dedicated fleet / pause-the-world / external service)",
+          "arch_score": 0.8452
+        },
+        {
+          "framework": "miles",
+          "number": 2497,
+          "url": "https://github.com/radixark/miles/pull/2497",
+          "state": "MERGED",
+          "title": "Temporarily remove vanilla fault tolerance for the eval fleet",
+          "arch_score": 0.4994
+        }
+      ]
+    },
+    "agent_sandbox_harness": {
+      "other_label": "外部 Agent Harness / 沙箱 / 工具环境",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "slime",
+          "number": 2161,
+          "url": "https://github.com/THUDM/slime/pull/2161",
+          "state": "MERGED",
+          "title": "feat(coding_agent_rl): env-selectable grading protocol + sandbox RPC robustness",
+          "arch_score": 0.5736
+        }
+      ]
+    },
+    "straggler_fault_tolerance": {
+      "other_label": "Straggler 诊断与弹性容错恢复",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 2497,
+          "url": "https://github.com/radixark/miles/pull/2497",
+          "state": "MERGED",
+          "title": "Temporarily remove vanilla fault tolerance for the eval fleet",
+          "arch_score": 0.4994
+        }
+      ]
+    }
+  }
+}

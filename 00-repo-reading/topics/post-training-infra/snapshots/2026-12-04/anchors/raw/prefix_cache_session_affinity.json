@@ -1,0 +1,1399 @@
+{
+  "concept_id": "prefix_cache_session_affinity",
+  "domain": "01-rollout-and-trajectory",
+  "domain_num": "01",
+  "domain_label": "Rollout 与轨迹样本构建",
+  "display_label": "Prefix Cache 与会话亲和路由",
+  "coverage": "7/9",
+  "is_v1_concept": true,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": {
+    "originator": "verl (2025-09-09)",
+    "diffusion_lag": "136d",
+    "first_merged": {
+      "verl": {
+        "number": 3395,
+        "date": "2025-09-09",
+        "url": "https://github.com/verl-project/verl/pull/3395"
+      },
+      "slime": {
+        "number": 1318,
+        "date": "2026-01-04",
+        "url": "https://github.com/THUDM/slime/pull/1318"
+      },
+      "miles": {
+        "number": 960,
+        "date": "2026-04-14",
+        "url": "https://github.com/radixark/miles/pull/960"
+      },
+      "areal": {
+        "number": 421,
+        "date": "2025-10-09",
+        "url": "https://github.com/areal-project/AReaL/pull/421"
+      },
+      "skyrl": {
+        "number": 1824,
+        "date": "2026-06-24",
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1824"
+      },
+      "nemo-rl": {
+        "number": 2843,
+        "date": "2026-11-26",
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2843"
+      },
+      "prime-rl": {
+        "number": 1650,
+        "date": "2026-01-24",
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1650"
+      }
+    }
+  },
+  "stats": {
+    "total_hits_01": 41,
+    "total_ranked_03": 28,
+    "total_shortlist_04": 2,
+    "search_citations": 0,
+    "per_framework": {
+      "verl": {
+        "total": 6,
+        "merged": 3,
+        "open": 2,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "slime": {
+        "total": 5,
+        "merged": 2,
+        "open": 3,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "miles": {
+        "total": 6,
+        "merged": 3,
+        "open": 3,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "areal": {
+        "total": 5,
+        "merged": 5,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "skyrl": {
+        "total": 6,
+        "merged": 1,
+        "open": 4,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "relax": {
+        "total": 2,
+        "merged": 0,
+        "open": 2,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "nemo-rl": {
+        "total": 3,
+        "merged": 3,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "prime-rl": {
+        "total": 8,
+        "merged": 5,
+        "open": 0,
+        "closed": 3,
+        "shortlist": 0
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 3395,
+        "url": "https://github.com/verl-project/verl/pull/3395",
+        "title": "[rollout] chore: Add enable_prefix_caching into config",
+        "state": "MERGED",
+        "date": "2025-09-09",
+        "arch_score": 0.5208,
+        "rank_in_repo": 554,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4519,
+        "url": "https://github.com/verl-project/verl/pull/4519",
+        "title": "[vllm, rollout] feat: support reset prefix cache after abort",
+        "state": "MERGED",
+        "date": "2025-12-15",
+        "arch_score": 0.3985,
+        "rank_in_repo": 1211,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7565,
+        "url": "https://github.com/verl-project/verl/pull/7565",
+        "title": "[rollout] fix: surface vLLM prefix-cache hit counts in TokenOutput",
+        "state": "MERGED",
+        "date": "2026-08-28",
+        "arch_score": 0.3713,
+        "rank_in_repo": 1360,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6990,
+        "url": "https://github.com/verl-project/verl/pull/6990",
+        "title": "[vllm, rollout, perf]feat: add extra-prefix-cache for agentic system prefix rollout",
+        "state": "OPEN",
+        "date": "2026-07-09",
+        "arch_score": 0.6278,
+        "rank_in_repo": 208,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7292,
+        "url": "https://github.com/verl-project/verl/pull/7292",
+        "title": "[wip] ref model cross-step prompt KV cache via native past_key_values",
+        "state": "OPEN",
+        "date": "2026-08-06",
+        "arch_score": 0.4481,
+        "rank_in_repo": 948,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8568,
+        "url": "https://github.com/verl-project/verl/pull/8568",
+        "title": "[hardware, recipe] feat: prefix caching, block size and attention backend knobs for the Qwen3.5 TPU recipe",
+        "state": "CLOSED",
+        "date": "2026-11-05",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1318,
+        "url": "https://github.com/THUDM/slime/pull/1318",
+        "title": "[refactor] Make sglang_rollout.py shorter and add prefix cached info",
+        "state": "MERGED",
+        "date": "2026-01-04",
+        "arch_score": 0.6583,
+        "rank_in_repo": 27,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "slime/ray",
+          "slime/rollout",
+          "slime/router",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 940,
+        "url": "https://github.com/THUDM/slime/pull/940",
+        "title": "[scripts] remove --sglang-disable-radix-cache in scripts",
+        "state": "MERGED",
+        "date": "2025-11-26",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2206,
+        "url": "https://github.com/THUDM/slime/pull/2206",
+        "title": "[Rollout] Add opt-in group-scoped session affinity",
+        "state": "OPEN",
+        "date": "2026-07-14",
+        "arch_score": 0.4807,
+        "rank_in_repo": 154,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2522,
+        "url": "https://github.com/THUDM/slime/pull/2522",
+        "title": "fix(pipeline-rl): disable radix cache when --flush-cache-interval <= 0",
+        "state": "OPEN",
+        "date": "2026-11-08",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2425,
+        "url": "https://github.com/THUDM/slime/pull/2425",
+        "title": "feat: add LMCache example for KV cache reuse across SGLang restarts",
+        "state": "OPEN",
+        "date": "2026-09-28",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 960,
+        "url": "https://github.com/radixark/miles/pull/960",
+        "title": "fix: populate prefix_cache_info in OpenAI/session rollout path",
+        "state": "MERGED",
+        "date": "2026-04-14",
+        "arch_score": 0.3957,
+        "rank_in_repo": 1366,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "miles/rollout"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3372,
+        "url": "https://github.com/radixark/miles/pull/3372",
+        "title": "Partition the radix cache by the rollout call a sample started under",
+        "state": "MERGED",
+        "date": "2026-10-14",
+        "arch_score": 0.659,
+        "rank_in_repo": 142,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity",
+          "on_policy_distillation_opd"
+        ],
+        "all_concepts": [
+          "on_policy_distillation_opd",
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3373,
+        "url": "https://github.com/radixark/miles/pull/3373",
+        "title": "Partition the radix cache of fully async rollouts and session servers",
+        "state": "MERGED",
+        "date": "2026-10-14",
+        "arch_score": 0.6252,
+        "rank_in_repo": 218,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity",
+          "agent_sandbox_harness",
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "fully_async_and_staleness",
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2767,
+        "url": "https://github.com/radixark/miles/pull/2767",
+        "title": "fix(session): aggregate v2 prefix cache metrics per session",
+        "state": "OPEN",
+        "date": "2026-08-26",
+        "arch_score": 0.5272,
+        "rank_in_repo": 567,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray",
+          "miles/rollout"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity",
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2783,
+        "url": "https://github.com/radixark/miles/pull/2783",
+        "title": "Partition the rollout radix cache by the session's initial weight version",
+        "state": "OPEN",
+        "date": "2026-08-27",
+        "arch_score": 0.4662,
+        "rank_in_repo": 885,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/rollout"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4986,
+        "url": "https://github.com/radixark/miles/pull/4986",
+        "title": "fix(args): don't default --namespaced-radix-cache on under the v1 session server",
+        "state": "OPEN",
+        "date": "2026-11-21",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 421,
+        "url": "https://github.com/areal-project/AReaL/pull/421",
+        "title": "disable radix cache for sglang by default",
+        "state": "MERGED",
+        "date": "2025-10-09",
+        "arch_score": 0.3911,
+        "rank_in_repo": 450,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "areal/api"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1500,
+        "url": "https://github.com/areal-project/AReaL/pull/1500",
+        "title": "feat(colocate): support AWEX colocated actor-rollout training",
+        "state": "MERGED",
+        "date": "2026-08-07",
+        "arch_score": 0.6494,
+        "rank_in_repo": 46,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/infra",
+          "areal/models",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 827,
+        "url": "https://github.com/areal-project/AReaL/pull/827",
+        "title": "[FIX] correct vLLM config defaults for chunked prefill and prefix caching",
+        "state": "MERGED",
+        "date": "2026-01-14",
+        "arch_score": 0.4169,
+        "rank_in_repo": 379,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1624,
+        "url": "https://github.com/areal-project/AReaL/pull/1624",
+        "title": "fix(v2): balance offline session routing",
+        "state": "MERGED",
+        "date": "2026-08-25",
+        "arch_score": 0.3243,
+        "rank_in_repo": 569,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1688,
+        "url": "https://github.com/areal-project/AReaL/pull/1688",
+        "title": "fix(api): make vLLM prefix caching configuration explicit",
+        "state": "MERGED",
+        "date": "2026-09-09",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1573,
+        "url": "https://github.com/areal-project/AReaL/pull/1573",
+        "title": "feat(examples): add SGLang patch enabling Bailing hybrid radix cache",
+        "state": "MERGED",
+        "date": "2026-08-05",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1824,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1824",
+        "title": "Add `reset_running_requests` to `reset_prefix_cache` call for async RL",
+        "state": "MERGED",
+        "date": "2026-06-24",
+        "arch_score": 0.5789,
+        "rank_in_repo": 149,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity",
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2311,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2311",
+        "title": "feat(opd): Support Launching Teacher Models",
+        "state": "MERGED",
+        "date": "2026-09-28",
+        "arch_score": 0.6276,
+        "rank_in_repo": 87,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "on_policy_distillation_opd"
+        ],
+        "all_concepts": [
+          "on_policy_distillation_opd"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2568,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2568",
+        "title": "[generator] Optional per-trajectory prefix-cache salt (generator.cache_salt_per_trajectory)",
+        "state": "OPEN",
+        "date": "2026-10-27",
+        "arch_score": 0.5428,
+        "rank_in_repo": 220,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2408,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2408",
+        "title": "[fully-async] Isolate prefix cache across weight versions for OpenAI-compatible requests",
+        "state": "OPEN",
+        "date": "2026-10-05",
+        "arch_score": 0.4307,
+        "rank_in_repo": 519,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity",
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2439,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2439",
+        "title": "[inference] Salt each LoRA adapter's prefix cache by load count instead of resetting every engine's cache on sync",
+        "state": "OPEN",
+        "date": "2026-10-07",
+        "arch_score": 0.4297,
+        "rank_in_repo": 522,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity",
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2046,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2046",
+        "title": "[fix][train] Reject unsafe MTP prefix caching",
+        "state": "OPEN",
+        "date": "2026-08-16",
+        "arch_score": 0.367,
+        "rank_in_repo": 749,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity",
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2662,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2662",
+        "title": "[inference] Session-sticky direct routing (SKYRL_SESSION_STICKY_DIRECT=1) [optimization]",
+        "state": "CLOSED",
+        "date": "2026-11-06",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 382,
+        "url": "https://github.com/redai-studio/Relax/pull/382",
+        "title": "【No.7】feat(lora): immutable version publication, session binding and safe reclamation",
+        "state": "OPEN",
+        "date": "2026-09-27",
+        "arch_score": 0.5979,
+        "rank_in_repo": 62,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/distributed",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 862,
+        "url": "https://github.com/redai-studio/Relax/pull/862",
+        "title": "feat(hicache): share rollout prefix cache through Mooncake",
+        "state": "OPEN",
+        "date": "2026-12-02",
+        "arch_score": 0.4637,
+        "rank_in_repo": 167,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/distributed",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 2843,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2843",
+        "title": "feat: add vLLM prefix cache and preemption metrics",
+        "state": "MERGED",
+        "date": "2026-11-26",
+        "arch_score": 0.3929,
+        "rank_in_repo": 888,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 2420,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2420",
+        "title": "feat(generation): add TensorRT-LLM rollout backend",
+        "state": "MERGED",
+        "date": "2026-07-23",
+        "arch_score": 0.7208,
+        "rank_in_repo": 58,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/experience",
+          "nemo_rl/models",
+          "nemo_rl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "pd_disaggregation_and_routing"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5115,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5115",
+        "title": "feat(dynamo)!: Dynamo 1.8 nightly, high session cap, frontends across nodes",
+        "state": "MERGED",
+        "date": "2026-11-20",
+        "arch_score": 0.6851,
+        "rank_in_repo": 82,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/environments",
+          "nemo_rl/models",
+          "nemo_rl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "pd_disaggregation_and_routing"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 1987,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1987",
+        "title": "test: add a diagnostic script for prefix caching naning",
+        "state": "MERGED",
+        "date": "2026-03-01",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 112,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/112",
+        "title": "fix: reset prefix cache when sleep is called to ensure prefix cache i…",
+        "state": "MERGED",
+        "date": "2025-04-03",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1650,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1650",
+        "title": "fix kl mismatch by resetting prefix cache",
+        "state": "MERGED",
+        "date": "2026-01-24",
+        "arch_score": 0.4141,
+        "rank_in_repo": 551,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2314,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2314",
+        "title": "chore: remove prefix-cache-salt and reset-prefix-cache config flags",
+        "state": "MERGED",
+        "date": "2026-04-18",
+        "arch_score": 0.4941,
+        "rank_in_repo": 287,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2266,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2266",
+        "title": "feat: add config to disable prefix cache reset after weight updates",
+        "state": "MERGED",
+        "date": "2026-04-14",
+        "arch_score": 0.4863,
+        "rank_in_repo": 319,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1733,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1733",
+        "title": "add enable prefix caching arg passthrough to vllm",
+        "state": "MERGED",
+        "date": "2026-02-08",
+        "arch_score": 0.3667,
+        "rank_in_repo": 696,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4101,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4101",
+        "title": "fix(orchestrator): make prefix-cache salt unique per run attempt",
+        "state": "MERGED",
+        "date": "2026-10-15",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1863,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1863",
+        "title": "Feat: per-message tokenization for prefix cache hits",
+        "state": "CLOSED",
+        "date": "2026-02-24",
+        "arch_score": 0.3953,
+        "rank_in_repo": 605,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2688,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2688",
+        "title": "Skip prefix-cache salt for frozen teacher in SFT mode",
+        "state": "CLOSED",
+        "date": "2026-06-01",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1651,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1651",
+        "title": "reset prefix cache after update weight",
+        "state": "CLOSED",
+        "date": "2026-01-24",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "all_concepts": [
+          "prefix_cache_session_affinity"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "server_mode_rollout": {
+      "other_label": "Server Mode / 独立推理服务化",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 4519,
+          "url": "https://github.com/verl-project/verl/pull/4519",
+          "state": "MERGED",
+          "title": "[vllm, rollout] feat: support reset prefix cache after abort",
+          "arch_score": 0.3985
+        },
+        {
+          "framework": "verl",
+          "number": 7565,
+          "url": "https://github.com/verl-project/verl/pull/7565",
+          "state": "MERGED",
+          "title": "[rollout] fix: surface vLLM prefix-cache hit counts in TokenOutput",
+          "arch_score": 0.3713
+        },
+        {
+          "framework": "verl",
+          "number": 6990,
+          "url": "https://github.com/verl-project/verl/pull/6990",
+          "state": "OPEN",
+          "title": "[vllm, rollout, perf]feat: add extra-prefix-cache for agentic system prefix rollout",
+          "arch_score": 0.6278
+        }
+      ]
+    },
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 3373,
+          "url": "https://github.com/radixark/miles/pull/3373",
+          "state": "MERGED",
+          "title": "Partition the radix cache of fully async rollouts and session servers",
+          "arch_score": 0.6252
+        },
+        {
+          "framework": "skyrl",
+          "number": 1824,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/1824",
+          "state": "MERGED",
+          "title": "Add `reset_running_requests` to `reset_prefix_cache` call for async RL",
+          "arch_score": 0.5789
+        },
+        {
+          "framework": "skyrl",
+          "number": 2408,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2408",
+          "state": "OPEN",
+          "title": "[fully-async] Isolate prefix cache across weight versions for OpenAI-compatible requests",
+          "arch_score": 0.4307
+        }
+      ]
+    },
+    "on_policy_distillation_opd": {
+      "other_label": "On-Policy Distillation（OPD）",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 3372,
+          "url": "https://github.com/radixark/miles/pull/3372",
+          "state": "MERGED",
+          "title": "Partition the radix cache by the rollout call a sample started under",
+          "arch_score": 0.659
+        },
+        {
+          "framework": "skyrl",
+          "number": 2311,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2311",
+          "state": "MERGED",
+          "title": "feat(opd): Support Launching Teacher Models",
+          "arch_score": 0.6276
+        }
+      ]
+    },
+    "agent_sandbox_harness": {
+      "other_label": "外部 Agent Harness / 沙箱 / 工具环境",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 3373,
+          "url": "https://github.com/radixark/miles/pull/3373",
+          "state": "MERGED",
+          "title": "Partition the radix cache of fully async rollouts and session servers",
+          "arch_score": 0.6252
+        },
+        {
+          "framework": "miles",
+          "number": 2767,
+          "url": "https://github.com/radixark/miles/pull/2767",
+          "state": "OPEN",
+          "title": "fix(session): aggregate v2 prefix cache metrics per session",
+          "arch_score": 0.5272
+        }
+      ]
+    },
+    "pd_disaggregation_and_routing": {
+      "other_label": "推理路由演进：PD 分离 / Dynamo / 自适应并发",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "nemo-rl",
+          "number": 2420,
+          "url": "https://github.com/NVIDIA-NeMo/RL/pull/2420",
+          "state": "MERGED",
+          "title": "feat(generation): add TensorRT-LLM rollout backend",
+          "arch_score": 0.7208
+        },
+        {
+          "framework": "nemo-rl",
+          "number": 5115,
+          "url": "https://github.com/NVIDIA-NeMo/RL/pull/5115",
+          "state": "MERGED",
+          "title": "feat(dynamo)!: Dynamo 1.8 nightly, high session cap, frontends across nodes",
+          "arch_score": 0.6851
+        }
+      ]
+    },
+    "offload_and_colocation_scheduling": {
+      "other_label": "CPU / Disk Optimizer Offload & 训推共享 GPU 协调",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "areal",
+          "number": 1500,
+          "url": "https://github.com/areal-project/AReaL/pull/1500",
+          "state": "MERGED",
+          "title": "feat(colocate): support AWEX colocated actor-rollout training",
+          "arch_score": 0.6494
+        }
+      ]
+    }
+  }
+}

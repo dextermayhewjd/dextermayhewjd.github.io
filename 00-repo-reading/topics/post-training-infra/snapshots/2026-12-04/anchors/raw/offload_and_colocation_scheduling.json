@@ -1,0 +1,1397 @@
+{
+  "concept_id": "offload_and_colocation_scheduling",
+  "domain": "05-engine-and-resource-abstraction",
+  "domain_num": "05",
+  "domain_label": "执行引擎、资源拓扑与服务化",
+  "display_label": "CPU / Disk Optimizer Offload & 训推共享 GPU 协调",
+  "coverage": "4/9",
+  "is_v1_concept": false,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": null,
+  "stats": {
+    "total_hits_01": 46,
+    "total_ranked_03": 21,
+    "total_shortlist_04": 4,
+    "search_citations": 8,
+    "per_framework": {
+      "verl": {
+        "total": 9,
+        "merged": 6,
+        "open": 3,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "slime": {
+        "total": 1,
+        "merged": 1,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "miles": {
+        "total": 4,
+        "merged": 1,
+        "open": 2,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "areal": {
+        "total": 6,
+        "merged": 2,
+        "open": 2,
+        "closed": 2,
+        "shortlist": 2
+      },
+      "roll": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "skyrl": {
+        "total": 9,
+        "merged": 7,
+        "open": 1,
+        "closed": 1,
+        "shortlist": 1
+      },
+      "relax": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "nemo-rl": {
+        "total": 7,
+        "merged": 4,
+        "open": 3,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "prime-rl": {
+        "total": 8,
+        "merged": 5,
+        "open": 1,
+        "closed": 2,
+        "shortlist": 0
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4280,
+        "url": "https://github.com/verl-project/verl/pull/4280",
+        "title": "[BREAKING][worker, rollout, vllm] feat: implement vLLM colocated training-inference rollout with process separation",
+        "state": "MERGED",
+        "date": "2026-01-23",
+        "arch_score": 0.6042,
+        "rank_in_repo": 274,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "offload_and_colocation_scheduling",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8286,
+        "url": "https://github.com/verl-project/verl/pull/8286",
+        "title": "[megatron] fix: leave HybridDeviceOptimizer state untouched in optimizer offload (#8237)",
+        "state": "MERGED",
+        "date": "2026-10-20",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6818,
+        "url": "https://github.com/verl-project/verl/pull/6818",
+        "title": "[reward] feat: colocated reward model for v1 sync/colocate_async trainer",
+        "state": "MERGED",
+        "date": "2026-06-23",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6635,
+        "url": "https://github.com/verl-project/verl/pull/6635",
+        "title": "[megatron] fix: Fix Megatron optimizer offloading when `use_precision_aware_optimizer=True`",
+        "state": "MERGED",
+        "date": "2026-06-08",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4870,
+        "url": "https://github.com/verl-project/verl/pull/4870",
+        "title": "[ckpt] fix: properly handle optimizer offloading for HybridDeviceOptimizer",
+        "state": "MERGED",
+        "date": "2026-01-11",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 1638,
+        "url": "https://github.com/verl-project/verl/pull/1638",
+        "title": "[Megatron] Support optimizer offload for moe when ep > 1",
+        "state": "MERGED",
+        "date": "2025-05-24",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8602,
+        "url": "https://github.com/verl-project/verl/pull/8602",
+        "title": "[rollout, vllm, trainer] feat: offload partial KV during colocated training",
+        "state": "OPEN",
+        "date": "2026-11-08",
+        "arch_score": 0.8337,
+        "rank_in_repo": 12,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/experimental",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "offload_and_colocation_scheduling",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7804,
+        "url": "https://github.com/verl-project/verl/pull/7804",
+        "title": "[fsdp, perf] feat: offload optimizer states around each update",
+        "state": "OPEN",
+        "date": "2026-09-09",
+        "arch_score": 0.437,
+        "rank_in_repo": 999,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5651,
+        "url": "https://github.com/verl-project/verl/pull/5651",
+        "title": "[Megatron] feat: offload optimizer fp32 params to CPU to save GPU memory",
+        "state": "OPEN",
+        "date": "2026-03-18",
+        "arch_score": 0.3036,
+        "rank_in_repo": 1634,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 357,
+        "url": "https://github.com/THUDM/slime/pull/357",
+        "title": "[FSDP] optimize: fix FSDP memory overhead",
+        "state": "MERGED",
+        "date": "2025-10-01",
+        "arch_score": 0.5486,
+        "rank_in_repo": 74,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-4"
+        ]
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2590,
+        "url": "https://github.com/THUDM/slime/pull/2590",
+        "title": "Retire a colocated SGLang engine whose Ray actor died and keep the health monitor running",
+        "state": "MERGED",
+        "date": "2026-12-04",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1235,
+        "url": "https://github.com/radixark/miles/pull/1235",
+        "title": "feat: disk-delta weight sync for non-colocated rollout engines",
+        "state": "MERGED",
+        "date": "2026-07-09",
+        "arch_score": 0.6495,
+        "rank_in_repo": 169,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 5038,
+        "url": "https://github.com/radixark/miles/pull/5038",
+        "title": "feat(k8s): pair colocated inference pods with trainer physical GPU UUIDs",
+        "state": "OPEN",
+        "date": "2026-11-24",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4521,
+        "url": "https://github.com/radixark/miles/pull/4521",
+        "title": "Colocated training: return host memory after each train step, and report per-process GPU and host memory",
+        "state": "OPEN",
+        "date": "2026-10-29",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3468,
+        "url": "https://github.com/radixark/miles/pull/3468",
+        "title": "fix(amd/dsv4): key the optimizer-offload recipe on topology, not on --profile",
+        "state": "CLOSED",
+        "date": "2026-09-21",
+        "arch_score": 0.4323,
+        "rank_in_repo": 1099,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1555,
+        "url": "https://github.com/areal-project/AReaL/pull/1555",
+        "title": "perf: reduce Megatron training memory peaks",
+        "state": "MERGED",
+        "date": "2026-08-07",
+        "arch_score": 0.6657,
+        "rank_in_repo": 33,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/models",
+          "areal/tools",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-4"
+        ]
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1613,
+        "url": "https://github.com/areal-project/AReaL/pull/1613",
+        "title": "feat(engine): add CPU-staged Megatron AdamW",
+        "state": "MERGED",
+        "date": "2026-10-16",
+        "arch_score": 0.657,
+        "rank_in_repo": 39,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/dataset",
+          "areal/engine",
+          "areal/infra",
+          "areal/models",
+          "areal/trainer",
+          "areal/utils",
+          "areal/v2"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-4"
+        ]
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1500,
+        "url": "https://github.com/areal-project/AReaL/pull/1500",
+        "title": "feat(colocate): support AWEX colocated actor-rollout training",
+        "state": "MERGED",
+        "date": "2026-08-07",
+        "arch_score": 0.6494,
+        "rank_in_repo": 46,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/infra",
+          "areal/models",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-4"
+        ]
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1932,
+        "url": "https://github.com/areal-project/AReaL/pull/1932",
+        "title": "feat(trainer): overlap colocated rollout with streamed backward",
+        "state": "OPEN",
+        "date": "2026-11-12",
+        "arch_score": 0.53,
+        "rank_in_repo": 144,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/infra",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1743,
+        "url": "https://github.com/areal-project/AReaL/pull/1743",
+        "title": "feat(engine): add distributed Muon optimizer offload",
+        "state": "OPEN",
+        "date": "2026-09-21",
+        "arch_score": 0.4608,
+        "rank_in_repo": 271,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/tools"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1035,
+        "url": "https://github.com/areal-project/AReaL/pull/1035",
+        "title": "[WIP]feat: support colocated on-policy training",
+        "state": "CLOSED",
+        "date": "2026-03-14",
+        "arch_score": 0.5627,
+        "rank_in_repo": 110,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 366,
+        "url": "https://github.com/areal-project/AReaL/pull/366",
+        "title": "[FEAT] Optimizer offload",
+        "state": "CLOSED",
+        "date": "2025-09-19",
+        "arch_score": 0.4074,
+        "rank_in_repo": 397,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      }
+    ],
+    "roll": [
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 478,
+        "url": "https://github.com/alibaba/ROLL/pull/478",
+        "title": "fix: is_offload_optimizer_states_in_train_step not passed to batch.meta_info in RLVR and agentic pipelines",
+        "state": "OPEN",
+        "date": "2026-08-04",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "roll/pipeline"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2490,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2490",
+        "title": "[feat][megatron] Support optimizer state offload to disk (`optimizer_offload_to_disk`)",
+        "state": "MERGED",
+        "date": "2026-10-30",
+        "arch_score": 0.587,
+        "rank_in_repo": 135,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/(root)",
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-4"
+        ]
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2670,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2670",
+        "title": "[train] Colocated partial rollout as a FullyAsyncRayPPOTrainer subclass",
+        "state": "MERGED",
+        "date": "2026-11-25",
+        "arch_score": 0.5276,
+        "rank_in_repo": 258,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness",
+          "partial_rollout_abort"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "offload_and_colocation_scheduling",
+          "partial_rollout_abort"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2115,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2115",
+        "title": "fix(megatron): honor optimizer offload policy during sync",
+        "state": "MERGED",
+        "date": "2026-09-01",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1958,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1958",
+        "title": "[ci] add optimizer offloading to router replay gpu ci test",
+        "state": "MERGED",
+        "date": "2026-07-28",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1550,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1550",
+        "title": "[tinker] Fix optimizer offload in SkyRL train backend after weight sync",
+        "state": "MERGED",
+        "date": "2026-04-21",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [
+          "tinker_training_service_api"
+        ],
+        "all_concepts": [
+          "offload_and_colocation_scheduling",
+          "tinker_training_service_api"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 385,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/385",
+        "title": "[trainer] Add option to separately offload optimizer and model weights",
+        "state": "MERGED",
+        "date": "2025-10-07",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-train/skyrl_train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 161,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/161",
+        "title": "[FlashRL 2/N] Support list of weights during weight sync for colocated training",
+        "state": "MERGED",
+        "date": "2025-08-19",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-train/examples",
+          "skyrl-train/skyrl_train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2709,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2709",
+        "title": "[train] Colocated weight sync: free trainer GPU memory, stage LoRA on host, FP32 only for FP32 sources",
+        "state": "OPEN",
+        "date": "2026-11-10",
+        "arch_score": 0.5279,
+        "rank_in_repo": 256,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/(root)",
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1098,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1098",
+        "title": "[skyrl] enable non colocated training for skyrl-train backend",
+        "state": "CLOSED",
+        "date": "2026-02-13",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/skyrl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 626,
+        "url": "https://github.com/redai-studio/Relax/pull/626",
+        "title": "perf(weight-sync): sync weights directly from the GPU source and overlap Actor backup",
+        "state": "MERGED",
+        "date": "2026-12-02",
+        "arch_score": 0.7171,
+        "rank_in_repo": 21,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/components",
+          "relax/distributed",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-4"
+        ]
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 677,
+        "url": "https://github.com/redai-studio/Relax/pull/677",
+        "title": "【No.3 1/3】feat(inference): separate rollout ownership from workloads",
+        "state": "OPEN",
+        "date": "2026-11-14",
+        "arch_score": 0.688,
+        "rank_in_repo": 32,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/components",
+          "relax/distributed",
+          "relax/engine"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-4"
+        ]
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 729,
+        "url": "https://github.com/redai-studio/Relax/pull/729",
+        "title": "【No.3 3a/3】feat(inference): coordinate shared GPU resources and inference phases",
+        "state": "OPEN",
+        "date": "2026-11-19",
+        "arch_score": 0.6716,
+        "rank_in_repo": 38,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-4"
+        ]
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 1404,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1404",
+        "title": "fix: Make the optimizer offloading optional",
+        "state": "MERGED",
+        "date": "2025-11-07",
+        "arch_score": 0.3258,
+        "rank_in_repo": 1098,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5411,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5411",
+        "title": "fix(megatron): preserve hook state and fix refit and optimizer offload",
+        "state": "MERGED",
+        "date": "2026-11-26",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/data_plane",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 2239,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2239",
+        "title": "fix: workaround for optimizer offload",
+        "state": "MERGED",
+        "date": "2026-04-23",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 1159,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1159",
+        "title": "fix: Fix OOM in validation during colocated training",
+        "state": "MERGED",
+        "date": "2025-10-01",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 2248,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2248",
+        "title": "feat: Add pinned memory optimizer offload for Megatron policy worker",
+        "state": "OPEN",
+        "date": "2026-04-10",
+        "arch_score": 0.3236,
+        "rank_in_repo": 1106,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5311,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5311",
+        "title": "perf(megatron): offload optimizer state through reusable pinned buffers",
+        "state": "OPEN",
+        "date": "2026-11-19",
+        "arch_score": 0.3174,
+        "rank_in_repo": 1116,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5365,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5365",
+        "title": "fix(xtoken): correct teacher scoring, sample counts and optimizer offload",
+        "state": "OPEN",
+        "date": "2026-11-22",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4512,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4512",
+        "title": "perf(optim): keep AdamW's step count on the CPU under optimizer offload",
+        "state": "MERGED",
+        "date": "2026-11-15",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4135,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4135",
+        "title": "feat(weights): sparse deltas from the full-offload optimizer step, without a snapshot",
+        "state": "MERGED",
+        "date": "2026-10-17",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3552,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3552",
+        "title": "perf(optim): reuse pinned CPU buffers in CPUOffloadOptimizer",
+        "state": "MERGED",
+        "date": "2026-09-15",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3303,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3303",
+        "title": "feat: sign-SGD support for full CPU optimizer offload",
+        "state": "MERGED",
+        "date": "2026-08-19",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2154,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2154",
+        "title": "fix: reclaim GPU memory after checkpoint load with CPU optimizer offloading",
+        "state": "MERGED",
+        "date": "2026-04-07",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4154,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4154",
+        "title": "feat(trainer): step CPUOffloadOptimizer in bounded chunks of optimizer state",
+        "state": "OPEN",
+        "date": "2026-10-19",
+        "arch_score": 0.3496,
+        "rank_in_repo": 746,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4331,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4331",
+        "title": "feat(trainer): async checkpoint saves with CPU optimizer offload",
+        "state": "CLOSED",
+        "date": "2026-10-29",
+        "arch_score": 0.4015,
+        "rank_in_repo": 582,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4124,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4124",
+        "title": "feat(optim): support Muon with full CPU optimizer offload",
+        "state": "CLOSED",
+        "date": "2026-10-16",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "server_mode_rollout": {
+      "other_label": "Server Mode / 独立推理服务化",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 4280,
+          "url": "https://github.com/verl-project/verl/pull/4280",
+          "state": "MERGED",
+          "title": "[BREAKING][worker, rollout, vllm] feat: implement vLLM colocated training-inference rollout with process separation",
+          "arch_score": 0.6042
+        },
+        {
+          "framework": "verl",
+          "number": 8602,
+          "url": "https://github.com/verl-project/verl/pull/8602",
+          "state": "OPEN",
+          "title": "[rollout, vllm, trainer] feat: offload partial KV during colocated training",
+          "arch_score": 0.8337
+        }
+      ]
+    },
+    "nixl_ipc_p2p_weight_sync": {
+      "other_label": "NIXL / CUDA IPC / P2P 零拷贝权重传输",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8602,
+          "url": "https://github.com/verl-project/verl/pull/8602",
+          "state": "OPEN",
+          "title": "[rollout, vllm, trainer] feat: offload partial KV during colocated training",
+          "arch_score": 0.8337
+        }
+      ]
+    },
+    "delta_incremental_weight_sync": {
+      "other_label": "增量/差分权重同步（Delta / DTE / DCS）",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 1235,
+          "url": "https://github.com/radixark/miles/pull/1235",
+          "state": "MERGED",
+          "title": "feat: disk-delta weight sync for non-colocated rollout engines",
+          "arch_score": 0.6495
+        }
+      ]
+    },
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 2670,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2670",
+          "state": "MERGED",
+          "title": "[train] Colocated partial rollout as a FullyAsyncRayPPOTrainer subclass",
+          "arch_score": 0.5276
+        }
+      ]
+    },
+    "partial_rollout_abort": {
+      "other_label": "长尾中断续跑（Partial Rollout / APRIL / Abort）",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 2670,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2670",
+          "state": "MERGED",
+          "title": "[train] Colocated partial rollout as a FullyAsyncRayPPOTrainer subclass",
+          "arch_score": 0.5276
+        }
+      ]
+    },
+    "tinker_training_service_api": {
+      "other_label": "Tinker API / 训练服务化接口",
+      "total_shared": 1,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 1550,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/1550",
+          "state": "MERGED",
+          "title": "[tinker] Fix optimizer offload in SkyRL train backend after weight sync",
+          "arch_score": null
+        }
+      ]
+    }
+  }
+}

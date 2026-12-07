@@ -1,0 +1,408 @@
+{
+  "concept_id": "shared_prefix_tree_training",
+  "domain": "03-training-and-consistency",
+  "domain_num": "03",
+  "domain_label": "训练打包与训推一致性",
+  "display_label": "Shared-Prefix Packing / Tree Training（共享前缀树状训练）",
+  "coverage": "1✅+1🚧",
+  "is_v1_concept": false,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": null,
+  "stats": {
+    "total_hits_01": 14,
+    "total_ranked_03": 6,
+    "total_shortlist_04": 3,
+    "search_citations": 2,
+    "per_framework": {
+      "verl": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "miles": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "areal": {
+        "total": 11,
+        "merged": 9,
+        "open": 1,
+        "closed": 1,
+        "shortlist": 2
+      },
+      "prime-rl": {
+        "total": 1,
+        "merged": 0,
+        "open": 0,
+        "closed": 1,
+        "shortlist": 0
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8300,
+        "url": "https://github.com/verl-project/verl/pull/8300",
+        "title": "[fsdp, perf, trainer] feat: shared-prefix packing for the FSDP engine",
+        "state": "OPEN",
+        "date": "2026-10-20",
+        "arch_score": 0.6915,
+        "rank_in_repo": 100,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/models",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-3"
+        ]
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 5021,
+        "url": "https://github.com/radixark/miles/pull/5021",
+        "title": "[trie_packing][1/8] Add a prefix-trie layout for shared-prefix packing",
+        "state": "OPEN",
+        "date": "2026-11-24",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 804,
+        "url": "https://github.com/areal-project/AReaL/pull/804",
+        "title": "[Feature] Tree training support (Megatron Engine) for agentic RL training",
+        "state": "MERGED",
+        "date": "2026-01-07",
+        "arch_score": 0.6187,
+        "rank_in_repo": 66,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/models",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-3"
+        ]
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 912,
+        "url": "https://github.com/areal-project/AReaL/pull/912",
+        "title": "feat(archon): Add tree training support for Archon engine",
+        "state": "MERGED",
+        "date": "2026-02-10",
+        "arch_score": 0.6511,
+        "rank_in_repo": 43,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/experimental",
+          "areal/models"
+        ],
+        "primary_concepts": [
+          "sequence_packing_varlen"
+        ],
+        "all_concepts": [
+          "sequence_packing_varlen",
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 837,
+        "url": "https://github.com/areal-project/AReaL/pull/837",
+        "title": "feat: support tree training for FSDP engine",
+        "state": "MERGED",
+        "date": "2026-01-21",
+        "arch_score": 0.488,
+        "rank_in_repo": 224,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/models",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 889,
+        "url": "https://github.com/areal-project/AReaL/pull/889",
+        "title": "fix(tree_attn): Fix some bugs in tree training for FSDP and Megatron engines",
+        "state": "MERGED",
+        "date": "2026-02-04",
+        "arch_score": 0.4081,
+        "rank_in_repo": 393,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/engine",
+          "areal/models",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 872,
+        "url": "https://github.com/areal-project/AReaL/pull/872",
+        "title": "perf(tree_attn): Add lazy attention mask creation for tree training",
+        "state": "MERGED",
+        "date": "2026-02-02",
+        "arch_score": 0.3918,
+        "rank_in_repo": 449,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/engine",
+          "areal/models",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1135,
+        "url": "https://github.com/areal-project/AReaL/pull/1135",
+        "title": "fix(engine): for broken tree training due to bad indent in PR #1056",
+        "state": "MERGED",
+        "date": "2026-04-03",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/engine"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 938,
+        "url": "https://github.com/areal-project/AReaL/pull/938",
+        "title": "docs: Add tree training documentation and tau2 example results",
+        "state": "MERGED",
+        "date": "2026-02-26",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 809,
+        "url": "https://github.com/areal-project/AReaL/pull/809",
+        "title": "fix: update tree_attn function name to patch_bridge_for_tree_training",
+        "state": "MERGED",
+        "date": "2026-01-07",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/engine"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 808,
+        "url": "https://github.com/areal-project/AReaL/pull/808",
+        "title": "[Bug Fix] Fix import error introduced by tree training PR",
+        "state": "MERGED",
+        "date": "2026-01-07",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1767,
+        "url": "https://github.com/areal-project/AReaL/pull/1767",
+        "title": "feat(trainer): support DTA tree training on Ascend NPU",
+        "state": "OPEN",
+        "date": "2026-09-30",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/models",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "sequence_packing_varlen"
+        ],
+        "all_concepts": [
+          "sequence_packing_varlen",
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2405,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2405",
+        "title": "Tree Training v1 raw-tool SFT ablations",
+        "state": "CLOSED",
+        "date": "2026-05-03",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "shared_prefix_tree_training"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "sequence_packing_varlen": {
+      "other_label": "Remove Padding / 变长序列打包",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "areal",
+          "number": 912,
+          "url": "https://github.com/areal-project/AReaL/pull/912",
+          "state": "MERGED",
+          "title": "feat(archon): Add tree training support for Archon engine",
+          "arch_score": 0.6511
+        },
+        {
+          "framework": "areal",
+          "number": 1767,
+          "url": "https://github.com/areal-project/AReaL/pull/1767",
+          "state": "OPEN",
+          "title": "feat(trainer): support DTA tree training on Ascend NPU",
+          "arch_score": null
+        },
+        {
+          "framework": "areal",
+          "number": 1764,
+          "url": "https://github.com/areal-project/AReaL/pull/1764",
+          "state": "CLOSED",
+          "title": "feat(trainer): support DTA tree training on Ascend NPU",
+          "arch_score": null
+        }
+      ]
+    }
+  }
+}

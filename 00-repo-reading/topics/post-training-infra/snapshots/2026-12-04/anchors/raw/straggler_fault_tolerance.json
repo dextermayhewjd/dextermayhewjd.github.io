@@ -1,0 +1,1421 @@
+{
+  "concept_id": "straggler_fault_tolerance",
+  "domain": "07-observability-and-resilience",
+  "domain_num": "07",
+  "domain_label": "千卡稳定性、容错与可观测性",
+  "display_label": "Straggler 诊断与弹性容错恢复",
+  "coverage": "5/9",
+  "is_v1_concept": true,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": {
+    "originator": "slime (2025-09-30)",
+    "diffusion_lag": "343d",
+    "first_merged": {
+      "verl": {
+        "number": 7770,
+        "date": "2026-09-08",
+        "url": "https://github.com/verl-project/verl/pull/7770"
+      },
+      "slime": {
+        "number": 405,
+        "date": "2025-09-30",
+        "url": "https://github.com/THUDM/slime/pull/405"
+      },
+      "miles": {
+        "number": 100,
+        "date": "2025-10-26",
+        "url": "https://github.com/radixark/miles/pull/100"
+      },
+      "relax": {
+        "number": 363,
+        "date": "2026-11-13",
+        "url": "https://github.com/redai-studio/Relax/pull/363"
+      },
+      "nemo-rl": {
+        "number": 3157,
+        "date": "2026-07-14",
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3157"
+      }
+    }
+  },
+  "stats": {
+    "total_hits_01": 83,
+    "total_ranked_03": 69,
+    "total_shortlist_04": 5,
+    "search_citations": 0,
+    "per_framework": {
+      "verl": {
+        "total": 4,
+        "merged": 1,
+        "open": 2,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "slime": {
+        "total": 9,
+        "merged": 6,
+        "open": 2,
+        "closed": 1,
+        "shortlist": 2
+      },
+      "miles": {
+        "total": 40,
+        "merged": 24,
+        "open": 4,
+        "closed": 12,
+        "shortlist": 2
+      },
+      "skyrl": {
+        "total": 2,
+        "merged": 0,
+        "open": 1,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "relax": {
+        "total": 6,
+        "merged": 3,
+        "open": 2,
+        "closed": 1,
+        "shortlist": 1
+      },
+      "nemo-rl": {
+        "total": 22,
+        "merged": 4,
+        "open": 13,
+        "closed": 5,
+        "shortlist": 0
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7770,
+        "url": "https://github.com/verl-project/verl/pull/7770",
+        "title": "[training_utils] feat: Add automatic CUDA/NPU OOM snapshots and multi-step memory history",
+        "state": "MERGED",
+        "date": "2026-09-08",
+        "arch_score": 0.4759,
+        "rank_in_repo": 779,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8856,
+        "url": "https://github.com/verl-project/verl/pull/8856",
+        "title": "[rollout, ckpt, trainer, vllm, cfg] feat: opt-in rollout-restart fault tolerance with fenced weight sync and bounded client replay",
+        "state": "OPEN",
+        "date": "2026-11-25",
+        "arch_score": 0.6621,
+        "rank_in_repo": 142,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "transfer_queue_buffer",
+          "nixl_ipc_p2p_weight_sync",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "server_mode_rollout",
+          "straggler_fault_tolerance",
+          "transfer_queue_buffer"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7910,
+        "url": "https://github.com/verl-project/verl/pull/7910",
+        "title": "[ckpt, ray, trainer] feat: add opt-in sub-second fault tolerance with dynamic NCCL re-rendezvous and in-memory failover",
+        "state": "OPEN",
+        "date": "2026-09-17",
+        "arch_score": 0.5342,
+        "rank_in_repo": 496,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/single_controller",
+          "verl/trainer"
+        ],
+        "primary_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8492,
+        "url": "https://github.com/verl-project/verl/pull/8492",
+        "title": "[doc] feat: add separate_async fault-tolerance design spec (v2 recovery-source scheme)",
+        "state": "CLOSED",
+        "date": "2026-11-02",
+        "arch_score": 0.3031,
+        "rank_in_repo": 1637,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 405,
+        "url": "https://github.com/THUDM/slime/pull/405",
+        "title": "[feat] support fault tolerant for rollout engines",
+        "state": "MERGED",
+        "date": "2025-09-30",
+        "arch_score": 0.6559,
+        "rank_in_repo": 30,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "sandbox_orchestration_governance",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1222,
+        "url": "https://github.com/THUDM/slime/pull/1222",
+        "title": "[Feature] Add CI for fault tolerance",
+        "state": "MERGED",
+        "date": "2026-01-06",
+        "arch_score": 0.5741,
+        "rank_in_repo": 57,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "sandbox_orchestration_governance",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2444,
+        "url": "https://github.com/THUDM/slime/pull/2444",
+        "title": "Support manual Megatron restarts with retained serving",
+        "state": "MERGED",
+        "date": "2026-10-07",
+        "arch_score": 0.8292,
+        "rank_in_repo": 1,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/data",
+          "slime/ray",
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness",
+          "delta_incremental_weight_sync"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "fully_async_and_staleness"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 497,
+        "url": "https://github.com/THUDM/slime/pull/497",
+        "title": "[fault_tolerance] add --use-fault-tolerance and disable fault tolerance by default",
+        "state": "MERGED",
+        "date": "2025-10-14",
+        "arch_score": 0.509,
+        "rank_in_repo": 113,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 600,
+        "url": "https://github.com/THUDM/slime/pull/600",
+        "title": "Fix fault tolerance for inference engines which fails to work before",
+        "state": "MERGED",
+        "date": "2025-10-27",
+        "arch_score": 0.4688,
+        "rank_in_repo": 169,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1215,
+        "url": "https://github.com/THUDM/slime/pull/1215",
+        "title": "[Feature] Support 0.3.0 sglang router for fault tolerance",
+        "state": "MERGED",
+        "date": "2025-12-25",
+        "arch_score": 0.3374,
+        "rank_in_repo": 364,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 622,
+        "url": "https://github.com/THUDM/slime/pull/622",
+        "title": "clear num_new_engines when fault tolerance is disabled",
+        "state": "MERGED",
+        "date": "2025-10-29",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/ray"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1480,
+        "url": "https://github.com/THUDM/slime/pull/1480",
+        "title": "[Fix] Fix some tiny bugs in fault tolerance",
+        "state": "OPEN",
+        "date": "2026-01-23",
+        "arch_score": 0.4293,
+        "rank_in_repo": 250,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2355,
+        "url": "https://github.com/THUDM/slime/pull/2355",
+        "title": "docs: fix flag help and fault-tolerance default values",
+        "state": "OPEN",
+        "date": "2026-09-05",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1256,
+        "url": "https://github.com/THUDM/slime/pull/1256",
+        "title": "fix: correct typo in Chinese fault-tolerance doc filename",
+        "state": "CLOSED",
+        "date": "2025-12-28",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 100,
+        "url": "https://github.com/radixark/miles/pull/100",
+        "title": "Fix fault tolerance for inference engines does not work",
+        "state": "MERGED",
+        "date": "2025-10-26",
+        "arch_score": 0.4912,
+        "rank_in_repo": 749,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 723,
+        "url": "https://github.com/radixark/miles/pull/723",
+        "title": "[feat] (1/n) fault tolerance and slime rollout structure",
+        "state": "MERGED",
+        "date": "2026-03-17",
+        "arch_score": 0.781,
+        "rank_in_repo": 33,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3476,
+        "url": "https://github.com/radixark/miles/pull/3476",
+        "title": "Declare Miles argument categories with explicit Arg metadata",
+        "state": "MERGED",
+        "date": "2026-10-24",
+        "arch_score": 0.7203,
+        "rank_in_repo": 69,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "transfer_queue_buffer",
+          "on_policy_distillation_opd",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "on_policy_distillation_opd",
+          "straggler_fault_tolerance",
+          "transfer_queue_buffer"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1388,
+        "url": "https://github.com/radixark/miles/pull/1388",
+        "title": "Add fault-tolerance foundation utilities",
+        "state": "MERGED",
+        "date": "2026-07-10",
+        "arch_score": 0.6139,
+        "rank_in_repo": 249,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3447,
+        "url": "https://github.com/radixark/miles/pull/3447",
+        "title": "Gate failed-cell isolation on weight update fault tolerance",
+        "state": "MERGED",
+        "date": "2026-10-19",
+        "arch_score": 0.5732,
+        "rank_in_repo": 385,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 485,
+        "url": "https://github.com/radixark/miles/pull/485",
+        "title": "Improve fault tolerance for router session retrieval",
+        "state": "MERGED",
+        "date": "2026-01-23",
+        "arch_score": 0.5429,
+        "rank_in_repo": 499,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/rollout",
+          "miles/router"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2647,
+        "url": "https://github.com/radixark/miles/pull/2647",
+        "title": "Cover every policy's trainers in trainer fault tolerance",
+        "state": "MERGED",
+        "date": "2026-09-26",
+        "arch_score": 0.511,
+        "rank_in_repo": 642,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3561,
+        "url": "https://github.com/radixark/miles/pull/3561",
+        "title": "Select fault tolerance rollout cells by pool category",
+        "state": "MERGED",
+        "date": "2026-10-24",
+        "arch_score": 0.5104,
+        "rank_in_repo": 646,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2893,
+        "url": "https://github.com/radixark/miles/pull/2893",
+        "title": "Make the train actor threaded only under fault tolerance",
+        "state": "MERGED",
+        "date": "2026-09-04",
+        "arch_score": 0.4999,
+        "rank_in_repo": 697,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2497,
+        "url": "https://github.com/radixark/miles/pull/2497",
+        "title": "Temporarily remove vanilla fault tolerance for the eval fleet",
+        "state": "MERGED",
+        "date": "2026-09-04",
+        "arch_score": 0.4994,
+        "rank_in_repo": 698,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "automated_eval_and_judge",
+          "server_mode_rollout",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2835,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2835",
+        "title": " [feat][inference] Fault-tolerant rollouts: replace failed inference servers without stopping training",
+        "state": "OPEN",
+        "date": "2026-11-29",
+        "arch_score": 0.592,
+        "rank_in_repo": 128,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 127,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/127",
+        "title": "Fault Tolerance MVP",
+        "state": "CLOSED",
+        "date": "2025-07-30",
+        "arch_score": 0.3386,
+        "rank_in_repo": 825,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl-train/skyrl_train"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 363,
+        "url": "https://github.com/redai-studio/Relax/pull/363",
+        "title": "【No.11】feat(straggler): low-overhead per-rank straggler profiler for the Megatron backend",
+        "state": "MERGED",
+        "date": "2026-11-13",
+        "arch_score": 0.6931,
+        "rank_in_repo": 30,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 829,
+        "url": "https://github.com/redai-studio/Relax/pull/829",
+        "title": "【No.13 15/N】refactor(metrics): read declared tracking and profiling args directly",
+        "state": "MERGED",
+        "date": "2026-11-30",
+        "arch_score": 0.4769,
+        "rank_in_repo": 152,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/distributed",
+          "relax/entrypoints",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 828,
+        "url": "https://github.com/redai-studio/Relax/pull/828",
+        "title": "【No.13 14/N】refactor(ray): read declared fault-tolerance args directly",
+        "state": "MERGED",
+        "date": "2026-11-28",
+        "arch_score": 0.4523,
+        "rank_in_repo": 174,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/distributed",
+          "relax/entrypoints"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 378,
+        "url": "https://github.com/redai-studio/Relax/pull/378",
+        "title": "【No.11】Megatron 慢卡诊断与平台上报",
+        "state": "OPEN",
+        "date": "2026-09-25",
+        "arch_score": 0.4461,
+        "rank_in_repo": 177,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 423,
+        "url": "https://github.com/redai-studio/Relax/pull/423",
+        "title": "【No.11】feat(straggler): observe-only Megatron slow-rank analysis",
+        "state": "OPEN",
+        "date": "2026-10-08",
+        "arch_score": 0.4026,
+        "rank_in_repo": 212,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 428,
+        "url": "https://github.com/redai-studio/Relax/pull/428",
+        "title": "fix(genrm): integrate unified inference and elastic scaling",
+        "state": "CLOSED",
+        "date": "2026-10-11",
+        "arch_score": 0.5629,
+        "rank_in_repo": 86,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/inference",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "on_policy_distillation_opd",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "on_policy_distillation_opd",
+          "server_mode_rollout",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3157,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3157",
+        "title": "feat: fault-tolerance checkpoint retention (ft_save_period / ft_keep_latest_k)",
+        "state": "MERGED",
+        "date": "2026-07-14",
+        "arch_score": 0.5246,
+        "rank_in_repo": 378,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/utils"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4588,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4588",
+        "title": "feat(sc): enable single-controller dynamic sampling",
+        "state": "MERGED",
+        "date": "2026-11-10",
+        "arch_score": 0.6818,
+        "rank_in_repo": 90,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/experience",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3613,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3613",
+        "title": "feat(sglang): engine fault tolerance for rollouts",
+        "state": "MERGED",
+        "date": "2026-09-29",
+        "arch_score": 0.625,
+        "rank_in_repo": 147,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/models",
+          "nemo_rl/weight_sync"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4393,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4393",
+        "title": "Michalm/26.09 alpha 3751 3933",
+        "state": "MERGED",
+        "date": "2026-10-01",
+        "arch_score": 0.579,
+        "rank_in_repo": 231,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/models",
+          "nemo_rl/utils",
+          "nemo_rl/weight_sync"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4394,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4394",
+        "title": "PR3933",
+        "state": "MERGED",
+        "date": "2026-10-01",
+        "arch_score": 0.528,
+        "rank_in_repo": 362,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/models",
+          "nemo_rl/utils",
+          "nemo_rl/weight_sync"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3187,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3187",
+        "title": "feat(sglang): engine fault tolerance for rollouts",
+        "state": "OPEN",
+        "date": "2026-07-14",
+        "arch_score": 0.5919,
+        "rank_in_repo": 200,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models",
+          "nemo_rl/weight_sync"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3330,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3330",
+        "title": "feat(sglang): add end-to-end training and refit integration",
+        "state": "OPEN",
+        "date": "2026-07-23",
+        "arch_score": 0.5916,
+        "rank_in_repo": 203,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/environments",
+          "nemo_rl/experience",
+          "nemo_rl/models",
+          "nemo_rl/weight_sync"
+        ],
+        "primary_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3426,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3426",
+        "title": "feat(sglang): NVFP4 and MXFP8 quantized rollouts with Megatron weight refit",
+        "state": "OPEN",
+        "date": "2026-07-30",
+        "arch_score": 0.5729,
+        "rank_in_repo": 244,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models",
+          "nemo_rl/weight_sync"
+        ],
+        "primary_concepts": [
+          "fp8_fp4_qat_low_precision",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "fp8_fp4_qat_low_precision",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 2446,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2446",
+        "title": "megatron backend for sglang rollout",
+        "state": "OPEN",
+        "date": "2026-05-08",
+        "arch_score": 0.5482,
+        "rank_in_repo": 304,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "fp8_fp4_qat_low_precision",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "fp8_fp4_qat_low_precision",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3944,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3944",
+        "title": "feat(sglang): add checkpoint-engine refit with restart recovery",
+        "state": "OPEN",
+        "date": "2026-09-01",
+        "arch_score": 0.5384,
+        "rank_in_repo": 333,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models",
+          "nemo_rl/weight_sync"
+        ],
+        "primary_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "nixl_ipc_p2p_weight_sync": {
+      "other_label": "NIXL / CUDA IPC / P2P 零拷贝权重传输",
+      "total_shared": 4,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 3447,
+          "url": "https://github.com/radixark/miles/pull/3447",
+          "state": "MERGED",
+          "title": "Gate failed-cell isolation on weight update fault tolerance",
+          "arch_score": 0.5732
+        },
+        {
+          "framework": "verl",
+          "number": 8856,
+          "url": "https://github.com/verl-project/verl/pull/8856",
+          "state": "OPEN",
+          "title": "[rollout, ckpt, trainer, vllm, cfg] feat: opt-in rollout-restart fault tolerance with fenced weight sync and bounded client replay",
+          "arch_score": 0.6621
+        },
+        {
+          "framework": "nemo-rl",
+          "number": 3944,
+          "url": "https://github.com/NVIDIA-NeMo/RL/pull/3944",
+          "state": "OPEN",
+          "title": "feat(sglang): add checkpoint-engine refit with restart recovery",
+          "arch_score": 0.5384
+        },
+        {
+          "framework": "verl",
+          "number": 7910,
+          "url": "https://github.com/verl-project/verl/pull/7910",
+          "state": "OPEN",
+          "title": "[ckpt, ray, trainer] feat: add opt-in sub-second fault tolerance with dynamic NCCL re-rendezvous and in-memory failover",
+          "arch_score": 0.5342
+        }
+      ]
+    },
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 4,
+      "top_prs": [
+        {
+          "framework": "slime",
+          "number": 2444,
+          "url": "https://github.com/THUDM/slime/pull/2444",
+          "state": "MERGED",
+          "title": "Support manual Megatron restarts with retained serving",
+          "arch_score": 0.8292
+        },
+        {
+          "framework": "miles",
+          "number": 4253,
+          "url": "https://github.com/radixark/miles/pull/4253",
+          "state": "CLOSED",
+          "title": "Review Deliver5 chunk-05 for regressions",
+          "arch_score": 0.6758
+        },
+        {
+          "framework": "miles",
+          "number": 4283,
+          "url": "https://github.com/radixark/miles/pull/4283",
+          "state": "CLOSED",
+          "title": "Review Deliver5 chunk-05 for regressions",
+          "arch_score": 0.6623
+        },
+        {
+          "framework": "skyrl",
+          "number": 2835,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2835",
+          "state": "OPEN",
+          "title": " [feat][inference] Fault-tolerant rollouts: replace failed inference servers without stopping training",
+          "arch_score": 0.592
+        }
+      ]
+    },
+    "on_policy_distillation_opd": {
+      "other_label": "On-Policy Distillation（OPD）",
+      "total_shared": 4,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 3476,
+          "url": "https://github.com/radixark/miles/pull/3476",
+          "state": "MERGED",
+          "title": "Declare Miles argument categories with explicit Arg metadata",
+          "arch_score": 0.7203
+        },
+        {
+          "framework": "miles",
+          "number": 4281,
+          "url": "https://github.com/radixark/miles/pull/4281",
+          "state": "CLOSED",
+          "title": "Review Deliver5 chunk-03 for regressions",
+          "arch_score": 0.6309
+        },
+        {
+          "framework": "miles",
+          "number": 4251,
+          "url": "https://github.com/radixark/miles/pull/4251",
+          "state": "CLOSED",
+          "title": "Review Deliver5 chunk-03 for regressions",
+          "arch_score": 0.6248
+        },
+        {
+          "framework": "relax",
+          "number": 428,
+          "url": "https://github.com/redai-studio/Relax/pull/428",
+          "state": "CLOSED",
+          "title": "fix(genrm): integrate unified inference and elastic scaling",
+          "arch_score": 0.5629
+        }
+      ]
+    },
+    "fp8_fp4_qat_low_precision": {
+      "other_label": "FP8 / NVFP4 / QAT 训推低精度闭环",
+      "total_shared": 4,
+      "top_prs": [
+        {
+          "framework": "nemo-rl",
+          "number": 3426,
+          "url": "https://github.com/NVIDIA-NeMo/RL/pull/3426",
+          "state": "OPEN",
+          "title": "feat(sglang): NVFP4 and MXFP8 quantized rollouts with Megatron weight refit",
+          "arch_score": 0.5729
+        },
+        {
+          "framework": "nemo-rl",
+          "number": 2446,
+          "url": "https://github.com/NVIDIA-NeMo/RL/pull/2446",
+          "state": "OPEN",
+          "title": "megatron backend for sglang rollout",
+          "arch_score": 0.5482
+        },
+        {
+          "framework": "nemo-rl",
+          "number": 2447,
+          "url": "https://github.com/NVIDIA-NeMo/RL/pull/2447",
+          "state": "CLOSED",
+          "title": "mxfp8 support",
+          "arch_score": 0.5184
+        },
+        {
+          "framework": "nemo-rl",
+          "number": 2386,
+          "url": "https://github.com/NVIDIA-NeMo/RL/pull/2386",
+          "state": "CLOSED",
+          "title": "fix cuda graph",
+          "arch_score": 0.4629
+        }
+      ]
+    },
+    "server_mode_rollout": {
+      "other_label": "Server Mode / 独立推理服务化",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 2497,
+          "url": "https://github.com/radixark/miles/pull/2497",
+          "state": "MERGED",
+          "title": "Temporarily remove vanilla fault tolerance for the eval fleet",
+          "arch_score": 0.4994
+        },
+        {
+          "framework": "verl",
+          "number": 8856,
+          "url": "https://github.com/verl-project/verl/pull/8856",
+          "state": "OPEN",
+          "title": "[rollout, ckpt, trainer, vllm, cfg] feat: opt-in rollout-restart fault tolerance with fenced weight sync and bounded client replay",
+          "arch_score": 0.6621
+        },
+        {
+          "framework": "relax",
+          "number": 428,
+          "url": "https://github.com/redai-studio/Relax/pull/428",
+          "state": "CLOSED",
+          "title": "fix(genrm): integrate unified inference and elastic scaling",
+          "arch_score": 0.5629
+        }
+      ]
+    },
+    "transfer_queue_buffer": {
+      "other_label": "独立异步缓冲队列（TransferQueue / ReplayBuffer）",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 3476,
+          "url": "https://github.com/radixark/miles/pull/3476",
+          "state": "MERGED",
+          "title": "Declare Miles argument categories with explicit Arg metadata",
+          "arch_score": 0.7203
+        },
+        {
+          "framework": "verl",
+          "number": 8856,
+          "url": "https://github.com/verl-project/verl/pull/8856",
+          "state": "OPEN",
+          "title": "[rollout, ckpt, trainer, vllm, cfg] feat: opt-in rollout-restart fault tolerance with fenced weight sync and bounded client replay",
+          "arch_score": 0.6621
+        },
+        {
+          "framework": "nemo-rl",
+          "number": 2492,
+          "url": "https://github.com/NVIDIA-NeMo/RL/pull/2492",
+          "state": "OPEN",
+          "title": "feat(data-plane): add TQ fault tolerance APIs",
+          "arch_score": 0.3825
+        }
+      ]
+    }
+  }
+}

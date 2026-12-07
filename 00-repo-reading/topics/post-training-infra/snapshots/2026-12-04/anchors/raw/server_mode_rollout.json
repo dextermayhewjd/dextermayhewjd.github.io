@@ -1,0 +1,1657 @@
+{
+  "concept_id": "server_mode_rollout",
+  "domain": "01-rollout-and-trajectory",
+  "domain_num": "01",
+  "domain_label": "Rollout 与轨迹样本构建",
+  "display_label": "Server Mode / 独立推理服务化",
+  "coverage": "5/9",
+  "is_v1_concept": true,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": {
+    "originator": "verl (2025-04-25)",
+    "diffusion_lag": "264d",
+    "first_merged": {
+      "verl": {
+        "number": 1138,
+        "date": "2025-04-25",
+        "url": "https://github.com/verl-project/verl/pull/1138"
+      },
+      "slime": {
+        "number": 802,
+        "date": "2025-11-17",
+        "url": "https://github.com/THUDM/slime/pull/802"
+      },
+      "miles": {
+        "number": 899,
+        "date": "2026-05-31",
+        "url": "https://github.com/radixark/miles/pull/899"
+      },
+      "areal": {
+        "number": 829,
+        "date": "2026-01-15",
+        "url": "https://github.com/areal-project/AReaL/pull/829"
+      },
+      "prime-rl": {
+        "number": 1164,
+        "date": "2025-10-27",
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1164"
+      }
+    }
+  },
+  "stats": {
+    "total_hits_01": 612,
+    "total_ranked_03": 447,
+    "total_shortlist_04": 16,
+    "search_citations": 0,
+    "per_framework": {
+      "verl": {
+        "total": 418,
+        "merged": 222,
+        "open": 89,
+        "closed": 107,
+        "shortlist": 9
+      },
+      "slime": {
+        "total": 8,
+        "merged": 8,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "miles": {
+        "total": 113,
+        "merged": 83,
+        "open": 13,
+        "closed": 17,
+        "shortlist": 1
+      },
+      "areal": {
+        "total": 65,
+        "merged": 46,
+        "open": 11,
+        "closed": 8,
+        "shortlist": 6
+      },
+      "roll": {
+        "total": 1,
+        "merged": 0,
+        "open": 0,
+        "closed": 1,
+        "shortlist": 0
+      },
+      "skyrl": {
+        "total": 1,
+        "merged": 1,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "relax": {
+        "total": 4,
+        "merged": 0,
+        "open": 1,
+        "closed": 3,
+        "shortlist": 0
+      },
+      "prime-rl": {
+        "total": 2,
+        "merged": 2,
+        "open": 0,
+        "closed": 0,
+        "shortlist": 0
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 1138,
+        "url": "https://github.com/verl-project/verl/pull/1138",
+        "title": "[rollout] feat: introduce vLLM AsyncLLM to support multi-turn rollout",
+        "state": "MERGED",
+        "date": "2025-04-25",
+        "arch_score": 0.8596,
+        "rank_in_repo": 9,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "verl/single_controller",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8395,
+        "url": "https://github.com/verl-project/verl/pull/8395",
+        "title": "[ckpt, megatron, rollout, vllm, ci, doc] feat: sharded_nixl checkpoint engine with no trainer-side all-gather",
+        "state": "MERGED",
+        "date": "2026-11-27",
+        "arch_score": 0.9103,
+        "rank_in_repo": 3,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "nixl_ipc_p2p_weight_sync",
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "fp8_fp4_qat_low_precision",
+          "nixl_ipc_p2p_weight_sync",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8780,
+        "url": "https://github.com/verl-project/verl/pull/8780",
+        "title": "[vllm, rollout] refactor: refit through vLLM reload lifecycle, drop weight-update patches, bump vllm to 0.34.0",
+        "state": "MERGED",
+        "date": "2026-11-26",
+        "arch_score": 0.9083,
+        "rank_in_repo": 4,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "delta_incremental_weight_sync",
+          "nixl_ipc_p2p_weight_sync",
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "delta_incremental_weight_sync",
+          "fp8_fp4_qat_low_precision",
+          "nixl_ipc_p2p_weight_sync",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8010,
+        "url": "https://github.com/verl-project/verl/pull/8010",
+        "title": "[rollout, vllm, algo, fsdp, trainer, doc] feat: score centering for bypass-mode REINFORCE",
+        "state": "MERGED",
+        "date": "2026-10-01",
+        "arch_score": 0.7838,
+        "rank_in_repo": 24,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "server_mode_rollout",
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6051,
+        "url": "https://github.com/verl-project/verl/pull/6051",
+        "title": "[trainer,cfg,rollout,algo] feat: Multi-Teacher OPD",
+        "state": "MERGED",
+        "date": "2026-04-20",
+        "arch_score": 0.7551,
+        "rank_in_repo": 39,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "fully_async_and_staleness",
+          "on_policy_distillation_opd"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "on_policy_distillation_opd",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6086,
+        "url": "https://github.com/verl-project/verl/pull/6086",
+        "title": "[hardware] feat: add platform abstraction layer and plugin-based engine override system",
+        "state": "MERGED",
+        "date": "2026-06-04",
+        "arch_score": 0.7469,
+        "rank_in_repo": 43,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/(root)",
+          "verl/plugin",
+          "verl/single_controller",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4632,
+        "url": "https://github.com/verl-project/verl/pull/4632",
+        "title": "[megatron] feat: LoRA adapter only refit (TensorLoRARequest)",
+        "state": "MERGED",
+        "date": "2026-01-24",
+        "arch_score": 0.7382,
+        "rank_in_repo": 50,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "lora_online_serving_rl"
+        ],
+        "all_concepts": [
+          "lora_online_serving_rl",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4320,
+        "url": "https://github.com/verl-project/verl/pull/4320",
+        "title": "[perf] feat: verl profiler system support Agent Loop scenario and integrate torch.profiler",
+        "state": "MERGED",
+        "date": "2026-01-21",
+        "arch_score": 0.7171,
+        "rank_in_repo": 68,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6432,
+        "url": "https://github.com/verl-project/verl/pull/6432",
+        "title": "[megatron,rollout] fix: align MTP loss and rollout metrics",
+        "state": "MERGED",
+        "date": "2026-05-25",
+        "arch_score": 0.6937,
+        "rank_in_repo": 94,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/models",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8961,
+        "url": "https://github.com/verl-project/verl/pull/8961",
+        "title": "[algo, trainer, rollout, cfg, doc] feat: add learner-recomputed truncation support alignment for rollout correction",
+        "state": "OPEN",
+        "date": "2026-12-02",
+        "arch_score": 0.7699,
+        "rank_in_repo": 29,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "server_mode_rollout",
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 802,
+        "url": "https://github.com/THUDM/slime/pull/802",
+        "title": "Add backward compatiblility for sgl-router",
+        "state": "MERGED",
+        "date": "2025-11-17",
+        "arch_score": 0.4949,
+        "rank_in_repo": 134,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/rollout"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1606,
+        "url": "https://github.com/THUDM/slime/pull/1606",
+        "title": "refactor: delegate engine state and operations to RolloutServerGroup",
+        "state": "MERGED",
+        "date": "2026-02-21",
+        "arch_score": 0.5017,
+        "rank_in_repo": 124,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1605,
+        "url": "https://github.com/THUDM/slime/pull/1605",
+        "title": "refactor: extract RolloutServerGroup and start_rollout_server",
+        "state": "MERGED",
+        "date": "2026-02-21",
+        "arch_score": 0.3717,
+        "rank_in_repo": 330,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/ray"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2042,
+        "url": "https://github.com/THUDM/slime/pull/2042",
+        "title": "[docker] update sgl-router",
+        "state": "MERGED",
+        "date": "2026-06-09",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1813,
+        "url": "https://github.com/THUDM/slime/pull/1813",
+        "title": "[conda] Add install custom sgl-router to build_conda.sh",
+        "state": "MERGED",
+        "date": "2026-04-07",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1772,
+        "url": "https://github.com/THUDM/slime/pull/1772",
+        "title": "[docker] update sgl-router",
+        "state": "MERGED",
+        "date": "2026-03-27",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1770,
+        "url": "https://github.com/THUDM/slime/pull/1770",
+        "title": "use zhuzilin/sgl-router for sglang-router",
+        "state": "MERGED",
+        "date": "2026-03-26",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1613,
+        "url": "https://github.com/THUDM/slime/pull/1613",
+        "title": "refactor: make EngineGroup ops non-blocking and batch ray.get at RolloutServer level",
+        "state": "MERGED",
+        "date": "2026-02-21",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/ray"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 899,
+        "url": "https://github.com/radixark/miles/pull/899",
+        "title": "Refactor rollout.py by file decompositions",
+        "state": "MERGED",
+        "date": "2026-05-31",
+        "arch_score": 0.6609,
+        "rank_in_repo": 141,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "miles/ray"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1740,
+        "url": "https://github.com/radixark/miles/pull/1740",
+        "title": "feat (async): support evaluation for fully-async training (dedicated fleet / pause-the-world / external service)",
+        "state": "MERGED",
+        "date": "2026-08-04",
+        "arch_score": 0.8452,
+        "rank_in_repo": 9,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "automated_eval_and_judge",
+          "fully_async_and_staleness",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4272,
+        "url": "https://github.com/radixark/miles/pull/4272",
+        "title": "[2/4] MLLM Refactor Core: build training inputs in token space",
+        "state": "MERGED",
+        "date": "2026-11-10",
+        "arch_score": 0.7692,
+        "rank_in_repo": 36,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "tito_token_continuity"
+        ],
+        "all_concepts": [
+          "tito_token_continuity"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4035,
+        "url": "https://github.com/radixark/miles/pull/4035",
+        "title": "Decode both R3 payload formats, keep narrow rows, fetch only new rows per turn",
+        "state": "MERGED",
+        "date": "2026-12-02",
+        "arch_score": 0.7264,
+        "rank_in_repo": 66,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3354,
+        "url": "https://github.com/radixark/miles/pull/3354",
+        "title": "[Sampling Replay] Bounded sampling-support replay",
+        "state": "MERGED",
+        "date": "2026-09-23",
+        "arch_score": 0.7197,
+        "rank_in_repo": 70,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace",
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2051,
+        "url": "https://github.com/radixark/miles/pull/2051",
+        "title": "Launch the sgl and miles routers through RayWorkerManager",
+        "state": "MERGED",
+        "date": "2026-09-04",
+        "arch_score": 0.6581,
+        "rank_in_repo": 146,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2330,
+        "url": "https://github.com/radixark/miles/pull/2330",
+        "title": "Hand every worker the providers its spec names",
+        "state": "MERGED",
+        "date": "2026-09-26",
+        "arch_score": 0.6565,
+        "rank_in_repo": 150,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/dashboard",
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1512,
+        "url": "https://github.com/radixark/miles/pull/1512",
+        "title": "Megatron e2e: weight-check skip-list, Qwen3.5 MTP cases",
+        "state": "MERGED",
+        "date": "2026-06-30",
+        "arch_score": 0.6442,
+        "rank_in_repo": 182,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1735,
+        "url": "https://github.com/radixark/miles/pull/1735",
+        "title": "[PPO] Share Actor/Critic GPUs",
+        "state": "MERGED",
+        "date": "2026-07-31",
+        "arch_score": 0.6326,
+        "rank_in_repo": 195,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2063,
+        "url": "https://github.com/radixark/miles/pull/2063",
+        "title": "Launch inference engines from RayWorkerManager and reduce cells to bookkeeping",
+        "state": "MERGED",
+        "date": "2026-09-04",
+        "arch_score": 0.624,
+        "rank_in_repo": 222,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 829,
+        "url": "https://github.com/areal-project/AReaL/pull/829",
+        "title": "refactor(openai): modularize proxy architecture and add inline mode",
+        "state": "MERGED",
+        "date": "2026-01-15",
+        "arch_score": 0.8056,
+        "rank_in_repo": 5,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/controller",
+          "areal/core",
+          "areal/engine",
+          "areal/experimental",
+          "areal/scheduler",
+          "areal/utils",
+          "areal/workflow"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1496,
+        "url": "https://github.com/areal-project/AReaL/pull/1496",
+        "title": "feat(engine): add native R3 router replay",
+        "state": "MERGED",
+        "date": "2026-10-15",
+        "arch_score": 0.8648,
+        "rank_in_repo": 1,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/models",
+          "areal/tools",
+          "areal/trainer",
+          "areal/utils",
+          "areal/v2",
+          "areal/workflow"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "moe_routing_replay_r2_r3"
+        ],
+        "all_concepts": [
+          "moe_routing_replay_r2_r3",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1811,
+        "url": "https://github.com/areal-project/AReaL/pull/1811",
+        "title": "feat: add Qwen3.8-27B Arena RL training",
+        "state": "MERGED",
+        "date": "2026-10-27",
+        "arch_score": 0.8647,
+        "rank_in_repo": 2,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/utils",
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1592,
+        "url": "https://github.com/areal-project/AReaL/pull/1592",
+        "title": "feat(trainer): add multi-objective policy distillation",
+        "state": "MERGED",
+        "date": "2026-09-06",
+        "arch_score": 0.8409,
+        "rank_in_repo": 4,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/dataset",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/reward",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1774,
+        "url": "https://github.com/areal-project/AReaL/pull/1774",
+        "title": "fix: stabilize Qwen Flash Next multimodal RL",
+        "state": "MERGED",
+        "date": "2026-10-13",
+        "arch_score": 0.7916,
+        "rank_in_repo": 6,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/models"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "agent_sandbox_harness",
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "multimodal_vlm_omni_rl",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1703,
+        "url": "https://github.com/areal-project/AReaL/pull/1703",
+        "title": "feat: support Qwen3.5 hybrid AWEX training and SWE data",
+        "state": "MERGED",
+        "date": "2026-09-15",
+        "arch_score": 0.7378,
+        "rank_in_repo": 13,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/dataset",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1671,
+        "url": "https://github.com/areal-project/AReaL/pull/1671",
+        "title": "perf: reduce duplicated VLM rollout processing and transfers",
+        "state": "MERGED",
+        "date": "2026-09-05",
+        "arch_score": 0.712,
+        "rank_in_repo": 17,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/experimental",
+          "areal/infra",
+          "areal/trainer",
+          "areal/workflow"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "multimodal_vlm_omni_rl",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1751,
+        "url": "https://github.com/areal-project/AReaL/pull/1751",
+        "title": "feat(models): support Qwen Flash Next vision and chunked training",
+        "state": "MERGED",
+        "date": "2026-10-08",
+        "arch_score": 0.7383,
+        "rank_in_repo": 12,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/models",
+          "areal/tools",
+          "areal/trainer",
+          "areal/utils",
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1797,
+        "url": "https://github.com/areal-project/AReaL/pull/1797",
+        "title": "feat(trainer): add score centering for off-policy RL",
+        "state": "MERGED",
+        "date": "2026-11-21",
+        "arch_score": 0.7289,
+        "rank_in_repo": 14,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/trainer",
+          "areal/utils",
+          "areal/workflow"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1265,
+        "url": "https://github.com/areal-project/AReaL/pull/1265",
+        "title": "refactor(service): rename service controllers and unify service controller configs",
+        "state": "MERGED",
+        "date": "2026-04-29",
+        "arch_score": 0.6839,
+        "rank_in_repo": 22,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "roll": [
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 315,
+        "url": "https://github.com/alibaba/ROLL/pull/315",
+        "title": "feat: Add DeepSpeed SFT support and vLLM server mode for reward model",
+        "state": "CLOSED",
+        "date": "2026-01-08",
+        "arch_score": 0.5155,
+        "rank_in_repo": 19,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "roll/configs",
+          "roll/distributed",
+          "roll/pipeline",
+          "roll/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 894,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/894",
+        "title": "[skyrl-train] fix CI to use ray distributed backend for vllm in server mode ",
+        "state": "MERGED",
+        "date": "2026-01-17",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 279,
+        "url": "https://github.com/redai-studio/Relax/pull/279",
+        "title": "feat(replay): add deterministic trajectory replay",
+        "state": "MERGED",
+        "date": "2026-08-26",
+        "arch_score": 0.5455,
+        "rank_in_repo": 90,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/tools",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 381,
+        "url": "https://github.com/redai-studio/Relax/pull/381",
+        "title": "【No.3】feat(inference): Unified Inference Service",
+        "state": "OPEN",
+        "date": "2026-09-26",
+        "arch_score": 0.6965,
+        "rank_in_repo": 27,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 368,
+        "url": "https://github.com/redai-studio/Relax/pull/368",
+        "title": "【No.3】feat(inference): Unified Inference Service",
+        "state": "CLOSED",
+        "date": "2026-09-24",
+        "arch_score": 0.6343,
+        "rank_in_repo": 45,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 428,
+        "url": "https://github.com/redai-studio/Relax/pull/428",
+        "title": "fix(genrm): integrate unified inference and elastic scaling",
+        "state": "CLOSED",
+        "date": "2026-10-11",
+        "arch_score": 0.5629,
+        "rank_in_repo": 86,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/inference",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "on_policy_distillation_opd",
+          "straggler_fault_tolerance"
+        ],
+        "all_concepts": [
+          "on_policy_distillation_opd",
+          "server_mode_rollout",
+          "straggler_fault_tolerance"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 735,
+        "url": "https://github.com/redai-studio/Relax/pull/735",
+        "title": "fix(inference): harden unified inference lifecycle and recovery",
+        "state": "CLOSED",
+        "date": "2026-11-19",
+        "arch_score": 0.4908,
+        "rank_in_repo": 141,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1164,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1164",
+        "title": "Fix multi-API server mode with import-time patching",
+        "state": "MERGED",
+        "date": "2025-10-27",
+        "arch_score": 0.4138,
+        "rank_in_repo": 553,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 1187,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/1187",
+        "title": "Revert \"Fix multi-API server mode with import-time patching (#1164)\"",
+        "state": "MERGED",
+        "date": "2025-10-28",
+        "arch_score": 0.4059,
+        "rank_in_repo": 570,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 43,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 1740,
+          "url": "https://github.com/radixark/miles/pull/1740",
+          "state": "MERGED",
+          "title": "feat (async): support evaluation for fully-async training (dedicated fleet / pause-the-world / external service)",
+          "arch_score": 0.8452
+        },
+        {
+          "framework": "verl",
+          "number": 2981,
+          "url": "https://github.com/verl-project/verl/pull/2981",
+          "state": "MERGED",
+          "title": "[trainer, recipe] feat: fully async training recipe",
+          "arch_score": 0.7882
+        },
+        {
+          "framework": "verl",
+          "number": 6051,
+          "url": "https://github.com/verl-project/verl/pull/6051",
+          "state": "MERGED",
+          "title": "[trainer,cfg,rollout,algo] feat: Multi-Teacher OPD",
+          "arch_score": 0.7551
+        },
+        {
+          "framework": "verl",
+          "number": 4683,
+          "url": "https://github.com/verl-project/verl/pull/4683",
+          "state": "MERGED",
+          "title": "[fsdp] feat: add validate process on trainer node when use_trainer_do_validate=True",
+          "arch_score": 0.7001
+        }
+      ]
+    },
+    "nixl_ipc_p2p_weight_sync": {
+      "other_label": "NIXL / CUDA IPC / P2P 零拷贝权重传输",
+      "total_shared": 36,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8395,
+          "url": "https://github.com/verl-project/verl/pull/8395",
+          "state": "MERGED",
+          "title": "[ckpt, megatron, rollout, vllm, ci, doc] feat: sharded_nixl checkpoint engine with no trainer-side all-gather",
+          "arch_score": 0.9103
+        },
+        {
+          "framework": "verl",
+          "number": 8780,
+          "url": "https://github.com/verl-project/verl/pull/8780",
+          "state": "MERGED",
+          "title": "[vllm, rollout] refactor: refit through vLLM reload lifecycle, drop weight-update patches, bump vllm to 0.34.0",
+          "arch_score": 0.9083
+        },
+        {
+          "framework": "verl",
+          "number": 8323,
+          "url": "https://github.com/verl-project/verl/pull/8323",
+          "state": "MERGED",
+          "title": "[rollout, vllm, sglang, trtllm, cfg] feat: salt external KV caches by weight version instead of resetting them",
+          "arch_score": 0.7687
+        },
+        {
+          "framework": "verl",
+          "number": 6076,
+          "url": "https://github.com/verl-project/verl/pull/6076",
+          "state": "MERGED",
+          "title": "[fully_async] feat: reuse trainer worker group for hybrid rollout to do validation",
+          "arch_score": 0.6893
+        }
+      ]
+    },
+    "multimodal_vlm_omni_rl": {
+      "other_label": "VLM / Omni 全模态 RL 训练闭环",
+      "total_shared": 35,
+      "top_prs": [
+        {
+          "framework": "areal",
+          "number": 1774,
+          "url": "https://github.com/areal-project/AReaL/pull/1774",
+          "state": "MERGED",
+          "title": "fix: stabilize Qwen Flash Next multimodal RL",
+          "arch_score": 0.7916
+        },
+        {
+          "framework": "verl",
+          "number": 4759,
+          "url": "https://github.com/verl-project/verl/pull/4759",
+          "state": "MERGED",
+          "title": "[data] feat: major refactor RLHFDataset for multi-modal data",
+          "arch_score": 0.7421
+        },
+        {
+          "framework": "areal",
+          "number": 1671,
+          "url": "https://github.com/areal-project/AReaL/pull/1671",
+          "state": "MERGED",
+          "title": "perf: reduce duplicated VLM rollout processing and transfers",
+          "arch_score": 0.712
+        },
+        {
+          "framework": "areal",
+          "number": 1643,
+          "url": "https://github.com/areal-project/AReaL/pull/1643",
+          "state": "MERGED",
+          "title": "feat(vllm): support exact multimodal proxy rollouts",
+          "arch_score": 0.6615
+        }
+      ]
+    },
+    "fp8_fp4_qat_low_precision": {
+      "other_label": "FP8 / NVFP4 / QAT 训推低精度闭环",
+      "total_shared": 21,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8395,
+          "url": "https://github.com/verl-project/verl/pull/8395",
+          "state": "MERGED",
+          "title": "[ckpt, megatron, rollout, vllm, ci, doc] feat: sharded_nixl checkpoint engine with no trainer-side all-gather",
+          "arch_score": 0.9103
+        },
+        {
+          "framework": "verl",
+          "number": 8780,
+          "url": "https://github.com/verl-project/verl/pull/8780",
+          "state": "MERGED",
+          "title": "[vllm, rollout] refactor: refit through vLLM reload lifecycle, drop weight-update patches, bump vllm to 0.34.0",
+          "arch_score": 0.9083
+        },
+        {
+          "framework": "verl",
+          "number": 5190,
+          "url": "https://github.com/verl-project/verl/pull/5190",
+          "state": "MERGED",
+          "title": "[fsdp,algo] feat: add NVFP4 QAT (Quantization-Aware Training) support",
+          "arch_score": 0.686
+        },
+        {
+          "framework": "verl",
+          "number": 3519,
+          "url": "https://github.com/verl-project/verl/pull/3519",
+          "state": "MERGED",
+          "title": "[rollout, vllm] feat: support blockwise fp8 rollout",
+          "arch_score": 0.6106
+        }
+      ]
+    },
+    "speculative_decoding_rollout": {
+      "other_label": "Rollout 投机解码 / MTP 加速",
+      "total_shared": 13,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 6432,
+          "url": "https://github.com/verl-project/verl/pull/6432",
+          "state": "MERGED",
+          "title": "[megatron,rollout] fix: align MTP loss and rollout metrics",
+          "arch_score": 0.6937
+        },
+        {
+          "framework": "verl",
+          "number": 4936,
+          "url": "https://github.com/verl-project/verl/pull/4936",
+          "state": "MERGED",
+          "title": "[megatron] feat: Using MTP in RL Training and Inference",
+          "arch_score": 0.6643
+        },
+        {
+          "framework": "miles",
+          "number": 1512,
+          "url": "https://github.com/radixark/miles/pull/1512",
+          "state": "MERGED",
+          "title": "Megatron e2e: weight-check skip-list, Qwen3.5 MTP cases",
+          "arch_score": 0.6442
+        },
+        {
+          "framework": "verl",
+          "number": 6648,
+          "url": "https://github.com/verl-project/verl/pull/6648",
+          "state": "MERGED",
+          "title": "[megatron] fix: MTP compatible with latest mcore",
+          "arch_score": 0.6172
+        }
+      ]
+    },
+    "agent_sandbox_harness": {
+      "other_label": "外部 Agent Harness / 沙箱 / 工具环境",
+      "total_shared": 12,
+      "top_prs": [
+        {
+          "framework": "areal",
+          "number": 1811,
+          "url": "https://github.com/areal-project/AReaL/pull/1811",
+          "state": "MERGED",
+          "title": "feat: add Qwen3.8-27B Arena RL training",
+          "arch_score": 0.8647
+        },
+        {
+          "framework": "areal",
+          "number": 1592,
+          "url": "https://github.com/areal-project/AReaL/pull/1592",
+          "state": "MERGED",
+          "title": "feat(trainer): add multi-objective policy distillation",
+          "arch_score": 0.8409
+        },
+        {
+          "framework": "areal",
+          "number": 1774,
+          "url": "https://github.com/areal-project/AReaL/pull/1774",
+          "state": "MERGED",
+          "title": "fix: stabilize Qwen Flash Next multimodal RL",
+          "arch_score": 0.7916
+        },
+        {
+          "framework": "areal",
+          "number": 1703,
+          "url": "https://github.com/areal-project/AReaL/pull/1703",
+          "state": "MERGED",
+          "title": "feat: support Qwen3.5 hybrid AWEX training and SWE data",
+          "arch_score": 0.7378
+        }
+      ]
+    }
+  }
+}

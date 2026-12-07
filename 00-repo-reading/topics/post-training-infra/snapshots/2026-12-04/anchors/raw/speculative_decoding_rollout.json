@@ -1,0 +1,2581 @@
+{
+  "concept_id": "speculative_decoding_rollout",
+  "domain": "01-rollout-and-trajectory",
+  "domain_num": "01",
+  "domain_label": "Rollout 与轨迹样本构建",
+  "display_label": "Rollout 投机解码 / MTP 加速",
+  "coverage": "8/9",
+  "is_v1_concept": true,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": {
+    "originator": "slime (2025-08-20)",
+    "diffusion_lag": "182d",
+    "first_merged": {
+      "verl": {
+        "number": 4936,
+        "date": "2026-01-19",
+        "url": "https://github.com/verl-project/verl/pull/4936"
+      },
+      "slime": {
+        "number": 204,
+        "date": "2025-08-20",
+        "url": "https://github.com/THUDM/slime/pull/204"
+      },
+      "miles": {
+        "number": 619,
+        "date": "2026-02-19",
+        "url": "https://github.com/radixark/miles/pull/619"
+      },
+      "areal": {
+        "number": 1403,
+        "date": "2026-06-23",
+        "url": "https://github.com/areal-project/AReaL/pull/1403"
+      },
+      "skyrl": {
+        "number": 1832,
+        "date": "2026-07-16",
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1832"
+      },
+      "relax": {
+        "number": 148,
+        "date": "2026-07-28",
+        "url": "https://github.com/redai-studio/Relax/pull/148"
+      },
+      "nemo-rl": {
+        "number": 1785,
+        "date": "2026-02-06",
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1785"
+      },
+      "prime-rl": {
+        "number": 4466,
+        "date": "2026-11-12",
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4466"
+      }
+    }
+  },
+  "stats": {
+    "total_hits_01": 237,
+    "total_ranked_03": 138,
+    "total_shortlist_04": 18,
+    "search_citations": 0,
+    "per_framework": {
+      "verl": {
+        "total": 49,
+        "merged": 25,
+        "open": 12,
+        "closed": 12,
+        "shortlist": 3
+      },
+      "slime": {
+        "total": 38,
+        "merged": 29,
+        "open": 2,
+        "closed": 7,
+        "shortlist": 3
+      },
+      "miles": {
+        "total": 36,
+        "merged": 21,
+        "open": 11,
+        "closed": 4,
+        "shortlist": 2
+      },
+      "areal": {
+        "total": 12,
+        "merged": 6,
+        "open": 3,
+        "closed": 3,
+        "shortlist": 2
+      },
+      "roll": {
+        "total": 1,
+        "merged": 0,
+        "open": 1,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "skyrl": {
+        "total": 28,
+        "merged": 10,
+        "open": 4,
+        "closed": 14,
+        "shortlist": 3
+      },
+      "relax": {
+        "total": 23,
+        "merged": 14,
+        "open": 6,
+        "closed": 3,
+        "shortlist": 1
+      },
+      "nemo-rl": {
+        "total": 43,
+        "merged": 25,
+        "open": 14,
+        "closed": 4,
+        "shortlist": 3
+      },
+      "prime-rl": {
+        "total": 7,
+        "merged": 3,
+        "open": 0,
+        "closed": 4,
+        "shortlist": 1
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4936,
+        "url": "https://github.com/verl-project/verl/pull/4936",
+        "title": "[megatron] feat: Using MTP in RL Training and Inference",
+        "state": "MERGED",
+        "date": "2026-01-19",
+        "arch_score": 0.6643,
+        "rank_in_repo": 140,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "verl/models",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 4981,
+        "url": "https://github.com/verl-project/verl/pull/4981",
+        "title": "[megatron] feat: Support MTP training in SFT ",
+        "state": "MERGED",
+        "date": "2026-01-29",
+        "arch_score": 0.7117,
+        "rank_in_repo": 75,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/models",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6432,
+        "url": "https://github.com/verl-project/verl/pull/6432",
+        "title": "[megatron,rollout] fix: align MTP loss and rollout metrics",
+        "state": "MERGED",
+        "date": "2026-05-25",
+        "arch_score": 0.6937,
+        "rank_in_repo": 94,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/models",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5599,
+        "url": "https://github.com/verl-project/verl/pull/5599",
+        "title": "[megatron] fix: Qwen3.5 LoRA & MTP support (with Megatron-Bridge)",
+        "state": "MERGED",
+        "date": "2026-07-21",
+        "arch_score": 0.6888,
+        "rank_in_repo": 105,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "megatron_bridge_unified_adapter",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8625,
+        "url": "https://github.com/verl-project/verl/pull/8625",
+        "title": "[BREAKING][trainer, recipe, ci, doc] refactor: remove V0 trainer and migrate legacy async trainers to recipes",
+        "state": "MERGED",
+        "date": "2026-11-16",
+        "arch_score": 0.8833,
+        "rank_in_repo": 8,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer",
+          "verl/utils"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5561,
+        "url": "https://github.com/verl-project/verl/pull/5561",
+        "title": "[megatron] feat: model engine support mtp",
+        "state": "MERGED",
+        "date": "2026-03-13",
+        "arch_score": 0.655,
+        "rank_in_repo": 154,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/checkpoint_engine",
+          "verl/experimental",
+          "verl/models",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout",
+          "fully_async_and_staleness",
+          "nixl_ipc_p2p_weight_sync",
+          "fsdp2_torchtitan_backend"
+        ],
+        "all_concepts": [
+          "fsdp2_torchtitan_backend",
+          "fully_async_and_staleness",
+          "nixl_ipc_p2p_weight_sync",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 6648,
+        "url": "https://github.com/verl-project/verl/pull/6648",
+        "title": "[megatron] fix: MTP compatible with latest mcore",
+        "state": "MERGED",
+        "date": "2026-06-08",
+        "arch_score": 0.6172,
+        "rank_in_repo": 237,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/models",
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 7173,
+        "url": "https://github.com/verl-project/verl/pull/7173",
+        "title": "Revert \"[megatron] fix: Qwen3.5 LoRA & MTP support (with Megatron-Bridge) (#5599)\"",
+        "state": "MERGED",
+        "date": "2026-07-28",
+        "arch_score": 0.5667,
+        "rank_in_repo": 372,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "megatron_bridge_unified_adapter",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5898,
+        "url": "https://github.com/verl-project/verl/pull/5898",
+        "title": "[model] feat: support qwen35 mtp sft/rl",
+        "state": "MERGED",
+        "date": "2026-04-24",
+        "arch_score": 0.5392,
+        "rank_in_repo": 474,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/models",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout",
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 5323,
+        "url": "https://github.com/verl-project/verl/pull/5323",
+        "title": "[doc, worker] feat: Enable Megatron-Bridge for MTP",
+        "state": "MERGED",
+        "date": "2026-02-25",
+        "arch_score": 0.5131,
+        "rank_in_repo": 598,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/models",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "megatron_bridge_unified_adapter",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 204,
+        "url": "https://github.com/THUDM/slime/pull/204",
+        "title": "[feat] support training with sglang draft model without mtp",
+        "state": "MERGED",
+        "date": "2025-08-20",
+        "arch_score": 0.5625,
+        "rank_in_repo": 66,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 640,
+        "url": "https://github.com/THUDM/slime/pull/640",
+        "title": "Support MTP training",
+        "state": "MERGED",
+        "date": "2025-10-31",
+        "arch_score": 0.7819,
+        "rank_in_repo": 3,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 655,
+        "url": "https://github.com/THUDM/slime/pull/655",
+        "title": "[docker] fix mtp-rl training and upgrade to sglang 0.5.4.post1",
+        "state": "MERGED",
+        "date": "2025-10-31",
+        "arch_score": 0.6495,
+        "rank_in_repo": 32,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2474,
+        "url": "https://github.com/THUDM/slime/pull/2474",
+        "title": "Support fully async coding-agent RL with 128k Qwen contexts",
+        "state": "MERGED",
+        "date": "2026-10-15",
+        "arch_score": 0.7645,
+        "rank_in_repo": 5,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/agent",
+          "slime/backends",
+          "slime/data",
+          "slime/observability",
+          "slime/ray",
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness",
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "fully_async_and_staleness"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 128,
+        "url": "https://github.com/THUDM/slime/pull/128",
+        "title": "Add XiaomiMiMo/MiMo-7B-RL with MTP support",
+        "state": "MERGED",
+        "date": "2025-08-26",
+        "arch_score": 0.5394,
+        "rank_in_repo": 82,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1207,
+        "url": "https://github.com/THUDM/slime/pull/1207",
+        "title": "Add ci for mtp",
+        "state": "MERGED",
+        "date": "2025-12-25",
+        "arch_score": 0.464,
+        "rank_in_repo": 178,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1503,
+        "url": "https://github.com/THUDM/slime/pull/1503",
+        "title": "fix: support mtp for qwen3-next",
+        "state": "MERGED",
+        "date": "2026-01-29",
+        "arch_score": 0.3799,
+        "rank_in_repo": 317,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2132,
+        "url": "https://github.com/THUDM/slime/pull/2132",
+        "title": "fix(mtp): support multi-head MTP loss logging (mtp-num-layers > 1)",
+        "state": "MERGED",
+        "date": "2026-08-12",
+        "arch_score": 0.3463,
+        "rank_in_repo": 354,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1749,
+        "url": "https://github.com/THUDM/slime/pull/1749",
+        "title": "Update MTP example configs, rename GLM-4.5 to GLM-4.7, clean scripts",
+        "state": "MERGED",
+        "date": "2026-03-22",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 1712,
+        "url": "https://github.com/THUDM/slime/pull/1712",
+        "title": "Add GLM-4.7-Flash MTP training support",
+        "state": "MERGED",
+        "date": "2026-03-11",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 619,
+        "url": "https://github.com/radixark/miles/pull/619",
+        "title": "[fix] bypass r3 for mtp layer.",
+        "state": "MERGED",
+        "date": "2026-02-19",
+        "arch_score": 0.4175,
+        "rank_in_repo": 1208,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "miles/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2598,
+        "url": "https://github.com/radixark/miles/pull/2598",
+        "title": "fix(metrics): propagate and correctly aggregate speculative decoding counters",
+        "state": "MERGED",
+        "date": "2026-09-11",
+        "arch_score": 0.7487,
+        "rank_in_repo": 48,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/dashboard",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness",
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 623,
+        "url": "https://github.com/radixark/miles/pull/623",
+        "title": "[feat] glm-4.7-flash support with r3+mtp ci",
+        "state": "MERGED",
+        "date": "2026-02-23",
+        "arch_score": 0.7069,
+        "rank_in_repo": 82,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4043,
+        "url": "https://github.com/radixark/miles/pull/4043",
+        "title": "fix(weight-update): sync and check drafts only when the trainer trains MTP",
+        "state": "MERGED",
+        "date": "2026-10-13",
+        "arch_score": 0.6629,
+        "rank_in_repo": 135,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 1512,
+        "url": "https://github.com/radixark/miles/pull/1512",
+        "title": "Megatron e2e: weight-check skip-list, Qwen3.5 MTP cases",
+        "state": "MERGED",
+        "date": "2026-06-30",
+        "arch_score": 0.6442,
+        "rank_in_repo": 182,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "server_mode_rollout",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4041,
+        "url": "https://github.com/radixark/miles/pull/4041",
+        "title": "fix(mtp): require --enable-mtp-training for Megatron MTP layers and detach MTP heads by default",
+        "state": "MERGED",
+        "date": "2026-10-13",
+        "arch_score": 0.6012,
+        "rank_in_repo": 283,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3985,
+        "url": "https://github.com/radixark/miles/pull/3985",
+        "title": "p2p: update speculative drafts from trained MTP weights",
+        "state": "MERGED",
+        "date": "2026-10-12",
+        "arch_score": 0.5775,
+        "rank_in_repo": 375,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3219,
+        "url": "https://github.com/radixark/miles/pull/3219",
+        "title": "fix: align MTP loss masks with input tokens before context-parallel slicing",
+        "state": "MERGED",
+        "date": "2026-09-14",
+        "arch_score": 0.4917,
+        "rank_in_repo": 743,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 655,
+        "url": "https://github.com/radixark/miles/pull/655",
+        "title": "[model] Support qwen3 next mtp training",
+        "state": "MERGED",
+        "date": "2026-03-22",
+        "arch_score": 0.4178,
+        "rank_in_repo": 1204,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2028,
+        "url": "https://github.com/radixark/miles/pull/2028",
+        "title": "session: collect speculative-decoding counters",
+        "state": "MERGED",
+        "date": "2026-07-31",
+        "arch_score": 0.4043,
+        "rank_in_repo": 1298,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/rollout"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1403,
+        "url": "https://github.com/areal-project/AReaL/pull/1403",
+        "title": "feat(megatron): make MTP head opt-in to support Qwen3.6 MoE RL",
+        "state": "MERGED",
+        "date": "2026-06-23",
+        "arch_score": 0.5053,
+        "rank_in_repo": 191,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1659,
+        "url": "https://github.com/areal-project/AReaL/pull/1659",
+        "title": "feat: add MTP training with speculative decoding rollout",
+        "state": "MERGED",
+        "date": "2026-09-06",
+        "arch_score": 0.7638,
+        "rank_in_repo": 10,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/infra",
+          "areal/models",
+          "areal/utils",
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1923,
+        "url": "https://github.com/areal-project/AReaL/pull/1923",
+        "title": "fix: stabilize colocated MTP weight recovery and backend routing",
+        "state": "MERGED",
+        "date": "2026-11-18",
+        "arch_score": 0.6359,
+        "rank_in_repo": 58,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/engine",
+          "areal/infra",
+          "areal/models",
+          "areal/v2"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1861,
+        "url": "https://github.com/areal-project/AReaL/pull/1861",
+        "title": "feat: Support Qwen35 dense fp8 RL ",
+        "state": "MERGED",
+        "date": "2026-11-18",
+        "arch_score": 0.7752,
+        "rank_in_repo": 8,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/models",
+          "areal/tools",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "fp8_fp4_qat_low_precision"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1546,
+        "url": "https://github.com/areal-project/AReaL/pull/1546",
+        "title": "feat(ppo): make loss aggregation configurable",
+        "state": "MERGED",
+        "date": "2026-10-12",
+        "arch_score": 0.7215,
+        "rank_in_repo": 16,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1598,
+        "url": "https://github.com/areal-project/AReaL/pull/1598",
+        "title": "feat: add Bailing V3 SWE SFT support",
+        "state": "MERGED",
+        "date": "2026-09-02",
+        "arch_score": 0.6952,
+        "rank_in_repo": 20,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/dataset",
+          "areal/engine",
+          "areal/infra",
+          "areal/models",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1555,
+        "url": "https://github.com/areal-project/AReaL/pull/1555",
+        "title": "perf: reduce Megatron training memory peaks",
+        "state": "MERGED",
+        "date": "2026-08-07",
+        "arch_score": 0.6657,
+        "rank_in_repo": 33,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/models",
+          "areal/tools",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "offload_and_colocation_scheduling"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1719,
+        "url": "https://github.com/areal-project/AReaL/pull/1719",
+        "title": "feat(engine): support native MTP-only and packed Qwen SFT",
+        "state": "MERGED",
+        "date": "2026-09-21",
+        "arch_score": 0.6038,
+        "rank_in_repo": 80,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/models",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1870,
+        "url": "https://github.com/areal-project/AReaL/pull/1870",
+        "title": "feat(engine): add isolated MTP training with checkpoint preservation",
+        "state": "MERGED",
+        "date": "2026-11-03",
+        "arch_score": 0.5245,
+        "rank_in_repo": 156,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1902,
+        "url": "https://github.com/areal-project/AReaL/pull/1902",
+        "title": "feat(engine): support Qwen MTP rollout and frozen-weight HF export",
+        "state": "MERGED",
+        "date": "2026-11-09",
+        "arch_score": 0.4914,
+        "rank_in_repo": 218,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/engine",
+          "areal/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "roll": [
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 504,
+        "url": "https://github.com/alibaba/ROLL/pull/504",
+        "title": "(feat): publish v0.4.0.",
+        "state": "MERGED",
+        "date": "2026-09-29",
+        "arch_score": 0.8142,
+        "rank_in_repo": 2,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "mcore_adapter/src",
+          "roll/configs",
+          "roll/datasets",
+          "roll/distributed",
+          "roll/models",
+          "roll/pipeline",
+          "roll/platforms",
+          "roll/third_party",
+          "roll/utils"
+        ],
+        "primary_concepts": [
+          "sequence_packing_varlen",
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "multimodal_vlm_omni_rl",
+          "sequence_packing_varlen"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 463,
+        "url": "https://github.com/alibaba/ROLL/pull/463",
+        "title": "(feat): publish v0.3.0.",
+        "state": "MERGED",
+        "date": "2026-06-18",
+        "arch_score": 0.7766,
+        "rank_in_repo": 4,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "mcore_adapter/(root)",
+          "mcore_adapter/src",
+          "roll/configs",
+          "roll/datasets",
+          "roll/distributed",
+          "roll/models",
+          "roll/pipeline",
+          "roll/platforms",
+          "roll/third_party",
+          "roll/utils"
+        ],
+        "primary_concepts": [
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "multimodal_vlm_omni_rl"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 320,
+        "url": "https://github.com/alibaba/ROLL/pull/320",
+        "title": "[model] support glm4_moe conversion",
+        "state": "MERGED",
+        "date": "2026-01-19",
+        "arch_score": 0.3559,
+        "rank_in_repo": 56,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "mcore_adapter/src"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "roll",
+        "repo": "alibaba/ROLL",
+        "kind": "pull",
+        "number": 480,
+        "url": "https://github.com/alibaba/ROLL/pull/480",
+        "title": "fix(mcore_adapter): support fused MTP expert weights in qwen3_5 template",
+        "state": "OPEN",
+        "date": "2026-08-12",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "mcore_adapter/src"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1832,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1832",
+        "title": "[feat] Add Spec Decoding and MTP training support",
+        "state": "MERGED",
+        "date": "2026-07-16",
+        "arch_score": 0.7198,
+        "rank_in_repo": 25,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2758,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2758",
+        "title": "[megatron] Train MTP heads with a hard-label draft loss under CP, PP and the fused LM head (MTP stack 1/6)",
+        "state": "MERGED",
+        "date": "2026-12-01",
+        "arch_score": 0.7079,
+        "rank_in_repo": 31,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "fused_rl_kernels",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2762,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2762",
+        "title": "[weight sync] sharded_rdt: sync the spec-decode drafter in the target's sessions (MTP stack 5/6)",
+        "state": "MERGED",
+        "date": "2026-12-02",
+        "arch_score": 0.6789,
+        "rank_in_repo": 42,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2194,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2194",
+        "title": "Use vLLM 0.28 draft sync endpoints and add MTP tests",
+        "state": "MERGED",
+        "date": "2026-09-26",
+        "arch_score": 0.5693,
+        "rank_in_repo": 169,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2759,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2759",
+        "title": "[megatron] Give the MTP heads their own learning rate (trainer.mtp.lr) (MTP stack 2/6)",
+        "state": "MERGED",
+        "date": "2026-12-01",
+        "arch_score": 0.5675,
+        "rank_in_repo": 173,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2760,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2760",
+        "title": "[megatron] All-gather the MTP roll's CP boundary exchange to avoid a cross-node P2P hang (MTP stack 3/6)",
+        "state": "MERGED",
+        "date": "2026-11-26",
+        "arch_score": 0.4753,
+        "rank_in_repo": 371,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2176,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2176",
+        "title": "[chore] Restrict speculative decoding to MTP ",
+        "state": "MERGED",
+        "date": "2026-09-08",
+        "arch_score": 0.4168,
+        "rank_in_repo": 574,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2761,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2761",
+        "title": "[megatron] R3: keep the MTP heads' MoE routers out of rollout routing replay (MTP stack 4/6)",
+        "state": "MERGED",
+        "date": "2026-11-26",
+        "arch_score": 0.4005,
+        "rank_in_repo": 637,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout",
+          "moe_routing_replay_r2_r3"
+        ],
+        "all_concepts": [
+          "moe_routing_replay_r2_r3",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1947,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1947",
+        "title": "[fix][CI] Fix failing MTP tests by reducing memory and GPU requirements",
+        "state": "MERGED",
+        "date": "2026-07-27",
+        "arch_score": 0.3429,
+        "rank_in_repo": 817,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 1905,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/1905",
+        "title": "Add Documentation for MTP RL",
+        "state": "MERGED",
+        "date": "2026-07-17",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 148,
+        "url": "https://github.com/redai-studio/Relax/pull/148",
+        "title": "fix(convert): reconcile HF export index and supplement missing MTP",
+        "state": "MERGED",
+        "date": "2026-07-28",
+        "arch_score": 0.4872,
+        "rank_in_repo": 144,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 461,
+        "url": "https://github.com/redai-studio/Relax/pull/461",
+        "title": "feat(training): [1/4] integrate SFT data and recovery contracts",
+        "state": "MERGED",
+        "date": "2026-10-22",
+        "arch_score": 0.8293,
+        "rank_in_repo": 7,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/components",
+          "relax/core",
+          "relax/distributed",
+          "relax/engine",
+          "relax/entrypoints",
+          "relax/models",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "inflight_rollout_recovery"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 469,
+        "url": "https://github.com/redai-studio/Relax/pull/469",
+        "title": "feat(megatron): [3/4] integrate Qwen3.8 training and model operators",
+        "state": "MERGED",
+        "date": "2026-10-26",
+        "arch_score": 0.7951,
+        "rank_in_repo": 10,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/engine",
+          "relax/models",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 758,
+        "url": "https://github.com/redai-studio/Relax/pull/758",
+        "title": "feat(fsdp-turbo): add fsdp-turbo backend",
+        "state": "MERGED",
+        "date": "2026-11-26",
+        "arch_score": 0.7777,
+        "rank_in_repo": 12,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/core",
+          "relax/distributed",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 767,
+        "url": "https://github.com/redai-studio/Relax/pull/767",
+        "title": "feat(Qwen3.8): Support FP8 SFT and BF16 Reference Runs",
+        "state": "MERGED",
+        "date": "2026-11-24",
+        "arch_score": 0.7,
+        "rank_in_repo": 25,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/models",
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "fp8_fp4_qat_low_precision"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 842,
+        "url": "https://github.com/redai-studio/Relax/pull/842",
+        "title": "feat(megatron): Support Megatron FSDP",
+        "state": "MERGED",
+        "date": "2026-12-03",
+        "arch_score": 0.6961,
+        "rank_in_repo": 29,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/distributed",
+          "relax/engine",
+          "relax/models",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 691,
+        "url": "https://github.com/redai-studio/Relax/pull/691",
+        "title": "perf(qwen38): add opt-in CuTe QSA and CP optimizations",
+        "state": "MERGED",
+        "date": "2026-11-16",
+        "arch_score": 0.6828,
+        "rank_in_repo": 34,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/models",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "megatron_bridge_unified_adapter"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 781,
+        "url": "https://github.com/redai-studio/Relax/pull/781",
+        "title": "feat(mtp): support shared-weight draft training depths",
+        "state": "MERGED",
+        "date": "2026-11-26",
+        "arch_score": 0.4198,
+        "rank_in_repo": 200,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 488,
+        "url": "https://github.com/redai-studio/Relax/pull/488",
+        "title": "fix(mtp): 修复 CP 下 MTP 有效 token 归一化",
+        "state": "MERGED",
+        "date": "2026-11-02",
+        "arch_score": 0.4117,
+        "rank_in_repo": 205,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 884,
+        "url": "https://github.com/redai-studio/Relax/pull/884",
+        "title": "perf(sft): select LM and MTP head rows with context parallelism",
+        "state": "MERGED",
+        "date": "2026-12-04",
+        "arch_score": 0.4089,
+        "rank_in_repo": 206,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/backends",
+          "relax/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 1785,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/1785",
+        "title": "feat: add speculative decoding during post-training",
+        "state": "MERGED",
+        "date": "2026-02-06",
+        "arch_score": 0.5278,
+        "rank_in_repo": 365,
+        "in_shortlist": false,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3960,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3960",
+        "title": "feat(automodel): speculative decoding draft co-training",
+        "state": "MERGED",
+        "date": "2026-10-19",
+        "arch_score": 0.7979,
+        "rank_in_repo": 18,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 2078,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2078",
+        "title": "feat: Add Eagle3 online speculative decoding support",
+        "state": "MERGED",
+        "date": "2026-04-01",
+        "arch_score": 0.7836,
+        "rank_in_repo": 23,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3494,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3494",
+        "title": "feat(vlm): Nemotron Super Omni GRPO with MTP under context parallelism",
+        "state": "MERGED",
+        "date": "2026-08-14",
+        "arch_score": 0.7396,
+        "rank_in_repo": 46,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/(root)",
+          "nemo_rl/data",
+          "nemo_rl/distributed",
+          "nemo_rl/environments",
+          "nemo_rl/models",
+          "nemo_rl/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout",
+          "multimodal_vlm_omni_rl"
+        ],
+        "all_concepts": [
+          "multimodal_vlm_omni_rl",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4905,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4905",
+        "title": "feat(dynamo)!: serve NeMo RL's own vLLM rollouts through Dynamo's backend SDK",
+        "state": "MERGED",
+        "date": "2026-11-11",
+        "arch_score": 0.7891,
+        "rank_in_repo": 22,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/environments",
+          "nemo_rl/experience",
+          "nemo_rl/models",
+          "nemo_rl/utils",
+          "nemo_rl/weight_sync"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "pd_disaggregation_and_routing"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4554,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4554",
+        "title": "feat(opd): joint MOPD for vision students with text and vision teachers",
+        "state": "MERGED",
+        "date": "2026-10-27",
+        "arch_score": 0.7478,
+        "rank_in_repo": 43,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/data",
+          "nemo_rl/distributed",
+          "nemo_rl/environments",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "on_policy_distillation_opd"
+        ],
+        "all_concepts": [
+          "on_policy_distillation_opd"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 3883,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/3883",
+        "title": "feat(sc): log rollout and speculative decoding metrics",
+        "state": "MERGED",
+        "date": "2026-09-01",
+        "arch_score": 0.5901,
+        "rank_in_repo": 206,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/data_plane",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout",
+          "transfer_queue_buffer"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout",
+          "transfer_queue_buffer"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 2801,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2801",
+        "title": "feat: add MTP (multi-token prediction) training support for nemotron",
+        "state": "MERGED",
+        "date": "2026-06-16",
+        "arch_score": 0.5805,
+        "rank_in_repo": 229,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 2565,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/2565",
+        "title": "build: Update deps for Megatron Inference",
+        "state": "MERGED",
+        "date": "2026-06-04",
+        "arch_score": 0.5589,
+        "rank_in_repo": 279,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/modelopt",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4615,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4615",
+        "title": "fix: Super QARL MTP compatibility and masked-loss safety",
+        "state": "MERGED",
+        "date": "2026-10-17",
+        "arch_score": 0.5458,
+        "rank_in_repo": 311,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4466,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4466",
+        "title": "feat: live draft swaps and sampling replay under speculative decoding",
+        "state": "MERGED",
+        "date": "2026-11-12",
+        "arch_score": 0.7338,
+        "rank_in_repo": 10,
+        "in_shortlist": true,
+        "is_diffusion_first": true,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "repro_and_observability_trace",
+          "score_centering_and_sampling_replay",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4551,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4551",
+        "title": "feat(inkling2): add Inkling 2 Small RL support on H200",
+        "state": "MERGED",
+        "date": "2026-11-23",
+        "arch_score": 0.7841,
+        "rank_in_repo": 6,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3429,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3429",
+        "title": "feat(models): add native Qwen3.5 family implementation",
+        "state": "MERGED",
+        "date": "2026-09-12",
+        "arch_score": 0.6906,
+        "rank_in_repo": 24,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4210,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4210",
+        "title": "feat(inference): allow independent eval sampling alongside replay",
+        "state": "MERGED",
+        "date": "2026-10-22",
+        "arch_score": 0.6244,
+        "rank_in_repo": 62,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "automated_eval_and_judge"
+        ],
+        "in_searches": [],
+        "matched_only": true
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4795,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4795",
+        "title": "feat(modelexpress): serve speculative decoding and live draft swaps",
+        "state": "MERGED",
+        "date": "2026-11-26",
+        "arch_score": 0.5107,
+        "rank_in_repo": 252,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "pd_disaggregation_and_routing",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4588,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4588",
+        "title": "fix(inference): bidirectional P/D handles under speculative decoding",
+        "state": "MERGED",
+        "date": "2026-11-19",
+        "arch_score": 0.4507,
+        "rank_in_repo": 421,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2406,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2406",
+        "title": "Add Qwen3.5 MTP training support",
+        "state": "CLOSED",
+        "date": "2026-05-03",
+        "arch_score": 0.5679,
+        "rank_in_repo": 136,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2105,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2105",
+        "title": "add mtp support",
+        "state": "CLOSED",
+        "date": "2026-03-26",
+        "arch_score": 0.5347,
+        "rank_in_repo": 194,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 2122,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/2122",
+        "title": "support MTP training",
+        "state": "CLOSED",
+        "date": "2026-03-28",
+        "arch_score": 0.4911,
+        "rank_in_repo": 299,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4587,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4587",
+        "title": "fix(inference): bidirectional P/D handles under speculative decoding",
+        "state": "CLOSED",
+        "date": "2026-11-18",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "server_mode_rollout": {
+      "other_label": "Server Mode / 独立推理服务化",
+      "total_shared": 13,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 6432,
+          "url": "https://github.com/verl-project/verl/pull/6432",
+          "state": "MERGED",
+          "title": "[megatron,rollout] fix: align MTP loss and rollout metrics",
+          "arch_score": 0.6937
+        },
+        {
+          "framework": "verl",
+          "number": 4936,
+          "url": "https://github.com/verl-project/verl/pull/4936",
+          "state": "MERGED",
+          "title": "[megatron] feat: Using MTP in RL Training and Inference",
+          "arch_score": 0.6643
+        },
+        {
+          "framework": "miles",
+          "number": 1512,
+          "url": "https://github.com/radixark/miles/pull/1512",
+          "state": "MERGED",
+          "title": "Megatron e2e: weight-check skip-list, Qwen3.5 MTP cases",
+          "arch_score": 0.6442
+        },
+        {
+          "framework": "verl",
+          "number": 6648,
+          "url": "https://github.com/verl-project/verl/pull/6648",
+          "state": "MERGED",
+          "title": "[megatron] fix: MTP compatible with latest mcore",
+          "arch_score": 0.6172
+        }
+      ]
+    },
+    "megatron_bridge_unified_adapter": {
+      "other_label": "Megatron-Bridge 统一桥接 + QSA / Chunked Loss",
+      "total_shared": 6,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 5599,
+          "url": "https://github.com/verl-project/verl/pull/5599",
+          "state": "MERGED",
+          "title": "[megatron] fix: Qwen3.5 LoRA & MTP support (with Megatron-Bridge)",
+          "arch_score": 0.6888
+        },
+        {
+          "framework": "relax",
+          "number": 691,
+          "url": "https://github.com/redai-studio/Relax/pull/691",
+          "state": "MERGED",
+          "title": "perf(qwen38): add opt-in CuTe QSA and CP optimizations",
+          "arch_score": 0.6828
+        },
+        {
+          "framework": "verl",
+          "number": 7173,
+          "url": "https://github.com/verl-project/verl/pull/7173",
+          "state": "MERGED",
+          "title": "Revert \"[megatron] fix: Qwen3.5 LoRA & MTP support (with Megatron-Bridge) (#5599)\"",
+          "arch_score": 0.5667
+        },
+        {
+          "framework": "verl",
+          "number": 5323,
+          "url": "https://github.com/verl-project/verl/pull/5323",
+          "state": "MERGED",
+          "title": "[doc, worker] feat: Enable Megatron-Bridge for MTP",
+          "arch_score": 0.5131
+        }
+      ]
+    },
+    "fp8_fp4_qat_low_precision": {
+      "other_label": "FP8 / NVFP4 / QAT 训推低精度闭环",
+      "total_shared": 6,
+      "top_prs": [
+        {
+          "framework": "areal",
+          "number": 1861,
+          "url": "https://github.com/areal-project/AReaL/pull/1861",
+          "state": "MERGED",
+          "title": "feat: Support Qwen35 dense fp8 RL ",
+          "arch_score": 0.7752
+        },
+        {
+          "framework": "relax",
+          "number": 767,
+          "url": "https://github.com/redai-studio/Relax/pull/767",
+          "state": "MERGED",
+          "title": "feat(Qwen3.8): Support FP8 SFT and BF16 Reference Runs",
+          "arch_score": 0.7
+        },
+        {
+          "framework": "slime",
+          "number": 975,
+          "url": "https://github.com/THUDM/slime/pull/975",
+          "state": "MERGED",
+          "title": "Add GB200, MTP, benchmark, fp8 rollout mode to glm script",
+          "arch_score": null
+        },
+        {
+          "framework": "miles",
+          "number": 278,
+          "url": "https://github.com/radixark/miles/pull/278",
+          "state": "MERGED",
+          "title": "Add GB200, MTP, benchmark, fp8 rollout mode to glm script",
+          "arch_score": null
+        }
+      ]
+    },
+    "fused_rl_kernels": {
+      "other_label": "RL 专用融合 Kernel（Fused Logprob / MoE Overlap / NVFP4）",
+      "total_shared": 6,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 2758,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2758",
+          "state": "MERGED",
+          "title": "[megatron] Train MTP heads with a hard-label draft loss under CP, PP and the fused LM head (MTP stack 1/6)",
+          "arch_score": 0.7079
+        },
+        {
+          "framework": "skyrl",
+          "number": 2787,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2787",
+          "state": "CLOSED",
+          "title": "[review copy 1/6] [megatron] Train MTP heads with a hard-label draft loss under CP, PP and the fused LM head",
+          "arch_score": 0.5328
+        },
+        {
+          "framework": "verl",
+          "number": 7826,
+          "url": "https://github.com/verl-project/verl/pull/7826",
+          "state": "OPEN",
+          "title": "[megatron] fix: keep fused log-prob kernels available with MTP on bshd",
+          "arch_score": 0.498
+        },
+        {
+          "framework": "skyrl",
+          "number": 2763,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2763",
+          "state": "CLOSED",
+          "title": "[megatron] Backport HybridModel's output_processor hook so the fused LM head runs with MTP (MTP stack 6/6)",
+          "arch_score": 0.4959
+        }
+      ]
+    },
+    "fully_async_and_staleness": {
+      "other_label": "全异步解耦与 Staleness 控流",
+      "total_shared": 5,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8625,
+          "url": "https://github.com/verl-project/verl/pull/8625",
+          "state": "MERGED",
+          "title": "[BREAKING][trainer, recipe, ci, doc] refactor: remove V0 trainer and migrate legacy async trainers to recipes",
+          "arch_score": 0.8833
+        },
+        {
+          "framework": "slime",
+          "number": 2474,
+          "url": "https://github.com/THUDM/slime/pull/2474",
+          "state": "MERGED",
+          "title": "Support fully async coding-agent RL with 128k Qwen contexts",
+          "arch_score": 0.7645
+        },
+        {
+          "framework": "verl",
+          "number": 5561,
+          "url": "https://github.com/verl-project/verl/pull/5561",
+          "state": "MERGED",
+          "title": "[megatron] feat: model engine support mtp",
+          "arch_score": 0.655
+        },
+        {
+          "framework": "verl",
+          "number": 5898,
+          "url": "https://github.com/verl-project/verl/pull/5898",
+          "state": "MERGED",
+          "title": "[model] feat: support qwen35 mtp sft/rl",
+          "arch_score": 0.5392
+        }
+      ]
+    },
+    "moe_routing_replay_r2_r3": {
+      "other_label": "MoE 路由重放（R2 / R3）",
+      "total_shared": 5,
+      "top_prs": [
+        {
+          "framework": "skyrl",
+          "number": 2761,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2761",
+          "state": "MERGED",
+          "title": "[megatron] R3: keep the MTP heads' MoE routers out of rollout routing replay (MTP stack 4/6)",
+          "arch_score": 0.4005
+        },
+        {
+          "framework": "miles",
+          "number": 2226,
+          "url": "https://github.com/radixark/miles/pull/2226",
+          "state": "MERGED",
+          "title": "fix: preserve routing-replay state around MTP spec creation",
+          "arch_score": null
+        },
+        {
+          "framework": "skyrl",
+          "number": 2790,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2790",
+          "state": "CLOSED",
+          "title": "[review copy 4/6] [megatron] R3: keep the MTP heads' MoE routers out of rollout routing replay",
+          "arch_score": 0.3478
+        },
+        {
+          "framework": "skyrl",
+          "number": 2824,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2824",
+          "state": "CLOSED",
+          "title": "[bot review copy] [megatron] R3: keep the MTP heads' MoE routers out of rollout routing replay",
+          "arch_score": null
+        }
+      ]
+    }
+  }
+}

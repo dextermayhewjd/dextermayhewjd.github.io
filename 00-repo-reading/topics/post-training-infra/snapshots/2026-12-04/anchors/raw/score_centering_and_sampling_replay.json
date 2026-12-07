@@ -1,0 +1,1809 @@
+{
+  "concept_id": "score_centering_and_sampling_replay",
+  "domain": "03-training-and-consistency",
+  "domain_num": "03",
+  "domain_label": "训练打包与训推一致性",
+  "display_label": "Score Centering + Bounded Sampling-Support Replay",
+  "coverage": "5/9",
+  "is_v1_concept": false,
+  "reading_topic": null,
+  "topic_status": null,
+  "diffusion": null,
+  "stats": {
+    "total_hits_01": 106,
+    "total_ranked_03": 72,
+    "total_shortlist_04": 9,
+    "search_citations": 6,
+    "per_framework": {
+      "verl": {
+        "total": 13,
+        "merged": 5,
+        "open": 5,
+        "closed": 3,
+        "shortlist": 2
+      },
+      "slime": {
+        "total": 5,
+        "merged": 3,
+        "open": 2,
+        "closed": 0,
+        "shortlist": 2
+      },
+      "miles": {
+        "total": 39,
+        "merged": 14,
+        "open": 6,
+        "closed": 19,
+        "shortlist": 1
+      },
+      "areal": {
+        "total": 10,
+        "merged": 6,
+        "open": 4,
+        "closed": 0,
+        "shortlist": 0
+      },
+      "skyrl": {
+        "total": 5,
+        "merged": 3,
+        "open": 0,
+        "closed": 2,
+        "shortlist": 1
+      },
+      "relax": {
+        "total": 5,
+        "merged": 3,
+        "open": 2,
+        "closed": 0,
+        "shortlist": 1
+      },
+      "nemo-rl": {
+        "total": 8,
+        "merged": 4,
+        "open": 2,
+        "closed": 2,
+        "shortlist": 1
+      },
+      "prime-rl": {
+        "total": 21,
+        "merged": 8,
+        "open": 4,
+        "closed": 9,
+        "shortlist": 1
+      }
+    }
+  },
+  "candidates_by_framework": {
+    "verl": [
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8010,
+        "url": "https://github.com/verl-project/verl/pull/8010",
+        "title": "[rollout, vllm, algo, fsdp, trainer, doc] feat: score centering for bypass-mode REINFORCE",
+        "state": "MERGED",
+        "date": "2026-10-01",
+        "arch_score": 0.7838,
+        "rank_in_repo": 24,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental",
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout",
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "server_mode_rollout",
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8983,
+        "url": "https://github.com/verl-project/verl/pull/8983",
+        "title": "[BREAKING][algo, fsdp, megatron, cfg, doc] feat: score centering for the bypass PPO-clip loss",
+        "state": "OPEN",
+        "date": "2026-12-03",
+        "arch_score": 0.6956,
+        "rank_in_repo": 93,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "train_infer_mismatch_tis_top"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "train_infer_mismatch_tis_top"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8199,
+        "url": "https://github.com/verl-project/verl/pull/8199",
+        "title": "[algo, megatron, cfg, doc, tests] feat: score centering on the Megatron actor",
+        "state": "MERGED",
+        "date": "2026-11-10",
+        "arch_score": 0.4355,
+        "rank_in_repo": 1004,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/utils",
+          "verl/workers"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8196,
+        "url": "https://github.com/verl-project/verl/pull/8196",
+        "title": "[algo, rollout, cfg, doc] feat: automatically align score centering with sampler support",
+        "state": "MERGED",
+        "date": "2026-10-18",
+        "arch_score": 0.4134,
+        "rank_in_repo": 1127,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/experimental"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8835,
+        "url": "https://github.com/verl-project/verl/pull/8835",
+        "title": "[veomni, ci] fix: align checkpoint API usage and score centering tests",
+        "state": "MERGED",
+        "date": "2026-11-25",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/model_merger",
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8824,
+        "url": "https://github.com/verl-project/verl/pull/8824",
+        "title": "[veomni] fix: enable score centering config for veomni",
+        "state": "MERGED",
+        "date": "2026-11-24",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8644,
+        "url": "https://github.com/verl-project/verl/pull/8644",
+        "title": "[recipe, reward, data, doc] feat: Qwen3-30B-A3B 32K Score Centering recipe & data guides",
+        "state": "OPEN",
+        "date": "2026-11-11",
+        "arch_score": 0.6931,
+        "rank_in_repo": 96,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "fp8_fp4_qat_low_precision"
+        ],
+        "all_concepts": [
+          "fp8_fp4_qat_low_precision",
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8899,
+        "url": "https://github.com/verl-project/verl/pull/8899",
+        "title": "[rollout, sglang, cfg, doc, tests] feat: support SGLang rollout for score centering",
+        "state": "OPEN",
+        "date": "2026-11-28",
+        "arch_score": 0.5668,
+        "rank_in_repo": 371,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8206,
+        "url": "https://github.com/verl-project/verl/pull/8206",
+        "title": "[algo, fsdp, perf] refactor: share support normalization in score centering",
+        "state": "OPEN",
+        "date": "2026-10-12",
+        "arch_score": 0.4197,
+        "rank_in_repo": 1103,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer",
+          "verl/workers"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "verl",
+        "repo": "verl-project/verl",
+        "kind": "pull",
+        "number": 8977,
+        "url": "https://github.com/verl-project/verl/pull/8977",
+        "title": "[algo] fix: avoid score-centering NaNs and preserve tiny softmax complements",
+        "state": "OPEN",
+        "date": "2026-12-02",
+        "arch_score": 0.3101,
+        "rank_in_repo": 1620,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "verl/trainer"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      }
+    ],
+    "slime": [
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2457,
+        "url": "https://github.com/THUDM/slime/pull/2457",
+        "title": "Add sunabako agent E2E and align top-p score centering",
+        "state": "MERGED",
+        "date": "2026-10-10",
+        "arch_score": 0.5592,
+        "rank_in_repo": 67,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/agent",
+          "slime/backends",
+          "slime/data",
+          "slime/ray",
+          "slime/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-1"
+        ]
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2405,
+        "url": "https://github.com/THUDM/slime/pull/2405",
+        "title": "[slime] Support score centering",
+        "state": "MERGED",
+        "date": "2026-09-23",
+        "arch_score": 0.555,
+        "rank_in_repo": 70,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/observability",
+          "slime/ray",
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-1"
+        ]
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2406,
+        "url": "https://github.com/THUDM/slime/pull/2406",
+        "title": "Support score centering with top_p replay",
+        "state": "MERGED",
+        "date": "2026-09-23",
+        "arch_score": 0.5231,
+        "rank_in_repo": 98,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/observability",
+          "slime/ray",
+          "slime/rollout",
+          "slime/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2501,
+        "url": "https://github.com/THUDM/slime/pull/2501",
+        "title": "test: reuse Gloo workers in score-centering checks",
+        "state": "OPEN",
+        "date": "2026-10-28",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "slime",
+        "repo": "THUDM/slime",
+        "kind": "pull",
+        "number": 2487,
+        "url": "https://github.com/THUDM/slime/pull/2487",
+        "title": "perf(ppo): share sampled-token and score-centering normalization",
+        "state": "OPEN",
+        "date": "2026-10-20",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "slime/backends",
+          "slime/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      }
+    ],
+    "miles": [
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3354,
+        "url": "https://github.com/radixark/miles/pull/3354",
+        "title": "[Sampling Replay] Bounded sampling-support replay",
+        "state": "MERGED",
+        "date": "2026-09-23",
+        "arch_score": 0.7197,
+        "rank_in_repo": 70,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace",
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-1"
+        ]
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2595,
+        "url": "https://github.com/radixark/miles/pull/2595",
+        "title": "[Sampling Replay] Represent and transport rollout sampling support",
+        "state": "MERGED",
+        "date": "2026-08-30",
+        "arch_score": 0.7423,
+        "rank_in_repo": 55,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3623,
+        "url": "https://github.com/radixark/miles/pull/3623",
+        "title": "Collect score-centering probabilities during native rollouts",
+        "state": "MERGED",
+        "date": "2026-10-03",
+        "arch_score": 0.6489,
+        "rank_in_repo": 171,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray",
+          "miles/rollout"
+        ],
+        "primary_concepts": [
+          "agent_sandbox_harness"
+        ],
+        "all_concepts": [
+          "agent_sandbox_harness",
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3622,
+        "url": "https://github.com/radixark/miles/pull/3622",
+        "title": "Preserve and validate score-centering candidate distributions",
+        "state": "MERGED",
+        "date": "2026-10-03",
+        "arch_score": 0.6223,
+        "rank_in_repo": 227,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/ray",
+          "miles/rollout",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3625,
+        "url": "https://github.com/radixark/miles/pull/3625",
+        "title": "Enable score-centering training loss and mismatch diagnostics",
+        "state": "MERGED",
+        "date": "2026-10-03",
+        "arch_score": 0.5723,
+        "rank_in_repo": 391,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 2200,
+        "url": "https://github.com/radixark/miles/pull/2200",
+        "title": "[Sampling Replay] Add sampling-support log-prob primitives",
+        "state": "MERGED",
+        "date": "2026-08-24",
+        "arch_score": 0.5215,
+        "rank_in_repo": 601,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3621,
+        "url": "https://github.com/radixark/miles/pull/3621",
+        "title": "Add score-centering estimator and selected-token probability math",
+        "state": "MERGED",
+        "date": "2026-10-03",
+        "arch_score": 0.5027,
+        "rank_in_repo": 678,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3732,
+        "url": "https://github.com/radixark/miles/pull/3732",
+        "title": "Allow score centering through compatible SGLang routers",
+        "state": "MERGED",
+        "date": "2026-10-03",
+        "arch_score": 0.5016,
+        "rank_in_repo": 687,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/backends",
+          "miles/ray",
+          "miles/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 3624,
+        "url": "https://github.com/radixark/miles/pull/3624",
+        "title": "Collect score-centering candidates through session rollouts",
+        "state": "MERGED",
+        "date": "2026-10-03",
+        "arch_score": 0.4341,
+        "rank_in_repo": 1086,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/rollout"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "miles",
+        "repo": "radixark/miles",
+        "kind": "pull",
+        "number": 4903,
+        "url": "https://github.com/radixark/miles/pull/4903",
+        "title": "feat(score_centering): accept DFlash speculative decoding",
+        "state": "MERGED",
+        "date": "2026-11-24",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "miles/utils"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      }
+    ],
+    "areal": [
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1797,
+        "url": "https://github.com/areal-project/AReaL/pull/1797",
+        "title": "feat(trainer): add score centering for off-policy RL",
+        "state": "MERGED",
+        "date": "2026-11-21",
+        "arch_score": 0.7289,
+        "rank_in_repo": 14,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/experimental",
+          "areal/infra",
+          "areal/trainer",
+          "areal/utils",
+          "areal/workflow"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1817,
+        "url": "https://github.com/areal-project/AReaL/pull/1817",
+        "title": "feat: add score centering for SGLang FSDP training",
+        "state": "MERGED",
+        "date": "2026-10-30",
+        "arch_score": 0.5477,
+        "rank_in_repo": 122,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/infra",
+          "areal/trainer",
+          "areal/utils",
+          "areal/workflow"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1884,
+        "url": "https://github.com/areal-project/AReaL/pull/1884",
+        "title": "feat(engine): support Megatron score centering with TP/CP/PP",
+        "state": "MERGED",
+        "date": "2026-11-09",
+        "arch_score": 0.4868,
+        "rank_in_repo": 225,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1855,
+        "url": "https://github.com/areal-project/AReaL/pull/1855",
+        "title": "feat(engine): support FSDP TP/CP score centering with TIS",
+        "state": "MERGED",
+        "date": "2026-11-04",
+        "arch_score": 0.4747,
+        "rank_in_repo": 237,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1941,
+        "url": "https://github.com/areal-project/AReaL/pull/1941",
+        "title": "feat: support score centering with token-level IcePop",
+        "state": "MERGED",
+        "date": "2026-11-28",
+        "arch_score": 0.3872,
+        "rank_in_repo": 463,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/trainer",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1881,
+        "url": "https://github.com/areal-project/AReaL/pull/1881",
+        "title": "test(ppo): isolate score centering tracker in unit tests",
+        "state": "MERGED",
+        "date": "2026-11-04",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1936,
+        "url": "https://github.com/areal-project/AReaL/pull/1936",
+        "title": "feat(engine): support vLLM score centering with native sampler heads",
+        "state": "OPEN",
+        "date": "2026-11-13",
+        "arch_score": 0.5969,
+        "rank_in_repo": 88,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/infra",
+          "areal/trainer",
+          "areal/utils",
+          "areal/v2"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1906,
+        "url": "https://github.com/areal-project/AReaL/pull/1906",
+        "title": "feat: support score centering for multi-turn and text agents",
+        "state": "OPEN",
+        "date": "2026-11-10",
+        "arch_score": 0.5691,
+        "rank_in_repo": 103,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/experimental",
+          "areal/utils",
+          "areal/workflow"
+        ],
+        "primary_concepts": [
+          "server_mode_rollout"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "server_mode_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1991,
+        "url": "https://github.com/areal-project/AReaL/pull/1991",
+        "title": "feat(engine): support score centering on Megatron actors",
+        "state": "OPEN",
+        "date": "2026-11-24",
+        "arch_score": 0.3231,
+        "rank_in_repo": 570,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/api",
+          "areal/engine",
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "areal",
+        "repo": "areal-project/AReaL",
+        "kind": "pull",
+        "number": 1914,
+        "url": "https://github.com/areal-project/AReaL/pull/1914",
+        "title": "perf(utils): validate score-centering sampler heads in bulk",
+        "state": "OPEN",
+        "date": "2026-11-11",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "areal/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      }
+    ],
+    "skyrl": [
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2237,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2237",
+        "title": "feat(sample-support): capture the sampler's bounded support and trace it across turns",
+        "state": "MERGED",
+        "date": "2026-09-22",
+        "arch_score": 0.623,
+        "rank_in_repo": 93,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "repro_and_observability_trace",
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-1"
+        ]
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2484,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2484",
+        "title": "[skyrl-train] Score centering over the recorded sample support",
+        "state": "MERGED",
+        "date": "2026-10-26",
+        "arch_score": 0.703,
+        "rank_in_repo": 34,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "fully_async_and_staleness"
+        ],
+        "all_concepts": [
+          "fully_async_and_staleness",
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2608,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2608",
+        "title": "[train] Default enable_score_centering to auto",
+        "state": "MERGED",
+        "date": "2026-11-06",
+        "arch_score": 0.3295,
+        "rank_in_repo": 853,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/train"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2082,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2082",
+        "title": "feat(sample-support): capture the sampler's bounded support and trace it across turns",
+        "state": "CLOSED",
+        "date": "2026-08-22",
+        "arch_score": 0.5449,
+        "rank_in_repo": 216,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/benchmarks",
+          "skyrl/train",
+          "skyrl/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "skyrl",
+        "repo": "skyrl-project/SkyRL",
+        "kind": "pull",
+        "number": 2244,
+        "url": "https://github.com/skyrl-project/SkyRL/pull/2244",
+        "title": "[algorithm] Score centering for off-policy correction (arXiv 2609.20807)",
+        "state": "CLOSED",
+        "date": "2026-09-19",
+        "arch_score": 0.5075,
+        "rank_in_repo": 306,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "skyrl/backends",
+          "skyrl/train"
+        ],
+        "primary_concepts": [
+          "transfer_queue_buffer"
+        ],
+        "all_concepts": [
+          "score_centering_and_sampling_replay",
+          "transfer_queue_buffer"
+        ],
+        "in_searches": []
+      }
+    ],
+    "relax": [
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 440,
+        "url": "https://github.com/redai-studio/Relax/pull/440",
+        "title": "feat(algorithms): add score centering policy loss",
+        "state": "MERGED",
+        "date": "2026-10-18",
+        "arch_score": 0.6267,
+        "rank_in_repo": 51,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/algorithms",
+          "relax/backends",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-1"
+        ]
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 636,
+        "url": "https://github.com/redai-studio/Relax/pull/636",
+        "title": "fix(score-centering): bound scoring memory and align sampler support",
+        "state": "MERGED",
+        "date": "2026-11-16",
+        "arch_score": 0.5303,
+        "rank_in_repo": 108,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/agentic",
+          "relax/algorithms",
+          "relax/backends",
+          "relax/engine",
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 836,
+        "url": "https://github.com/redai-studio/Relax/pull/836",
+        "title": "perf(score-centering): speed up rollout candidate capture and parsing",
+        "state": "MERGED",
+        "date": "2026-11-30",
+        "arch_score": 0.3357,
+        "rank_in_repo": 253,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 769,
+        "url": "https://github.com/redai-studio/Relax/pull/769",
+        "title": "feat(sampling-replay): add sampling replay data contract",
+        "state": "OPEN",
+        "date": "2026-11-23",
+        "arch_score": 0.3122,
+        "rank_in_repo": 274,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "relax",
+        "repo": "redai-studio/Relax",
+        "kind": "pull",
+        "number": 882,
+        "url": "https://github.com/redai-studio/Relax/pull/882",
+        "title": "perf(score-centering): speed up candidate packing with typed tensors",
+        "state": "OPEN",
+        "date": "2026-12-03",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "relax/utils"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      }
+    ],
+    "nemo-rl": [
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4818,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4818",
+        "title": "feat(loss): add score centering with sampler top-k capture",
+        "state": "MERGED",
+        "date": "2026-11-01",
+        "arch_score": 0.7916,
+        "rank_in_repo": 21,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/data_plane",
+          "nemo_rl/distributed",
+          "nemo_rl/environments",
+          "nemo_rl/experience",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": [
+          "2026-12-04-unlabeled-cluster-discovery.md#cluster-1"
+        ]
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5006,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5006",
+        "title": "feat(loss): add sampler replay for top-k/top-p training incl score centering",
+        "state": "MERGED",
+        "date": "2026-11-06",
+        "arch_score": 0.5278,
+        "rank_in_repo": 364,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/distributed",
+          "nemo_rl/experience",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5313,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5313",
+        "title": "fix(test): turn off GSPO in the score-centering prefix-parity L1 line",
+        "state": "MERGED",
+        "date": "2026-11-20",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5034,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5034",
+        "title": "perf(vllm): vectorize score-centering top-k extraction for flat logprobs",
+        "state": "MERGED",
+        "date": "2026-11-08",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5168,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5168",
+        "title": "feat(loss): log score-centering sampler-trainer distance and head coverage",
+        "state": "OPEN",
+        "date": "2026-11-11",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5102,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5102",
+        "title": "fix(generation): name the rejected entry in score centering's top-k check",
+        "state": "OPEN",
+        "date": "2026-11-06",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 4833,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/4833",
+        "title": "feat(grpo): add score centering",
+        "state": "CLOSED",
+        "date": "2026-10-21",
+        "arch_score": 0.4415,
+        "rank_in_repo": 670,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "nemo_rl/algorithms",
+          "nemo_rl/data_plane",
+          "nemo_rl/distributed",
+          "nemo_rl/environments",
+          "nemo_rl/experience",
+          "nemo_rl/models"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "nemo-rl",
+        "repo": "NVIDIA-NeMo/RL",
+        "kind": "pull",
+        "number": 5310,
+        "url": "https://github.com/NVIDIA-NeMo/RL/pull/5310",
+        "title": "test(sc): fix the prefix-recovery score-centering run and mark it fast",
+        "state": "CLOSED",
+        "date": "2026-11-19",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      }
+    ],
+    "prime-rl": [
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4466,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4466",
+        "title": "feat: live draft swaps and sampling replay under speculative decoding",
+        "state": "MERGED",
+        "date": "2026-11-12",
+        "arch_score": 0.7338,
+        "rank_in_repo": 10,
+        "in_shortlist": true,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [
+          "speculative_decoding_rollout",
+          "nixl_ipc_p2p_weight_sync"
+        ],
+        "all_concepts": [
+          "nixl_ipc_p2p_weight_sync",
+          "repro_and_observability_trace",
+          "score_centering_and_sampling_replay",
+          "speculative_decoding_rollout"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4232,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4232",
+        "title": "feat(rl): one paired GPU capture and one support gather for score centering (exact on replayed supports; follow-up to #4176)",
+        "state": "MERGED",
+        "date": "2026-11-10",
+        "arch_score": 0.604,
+        "rank_in_repo": 91,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 3431,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/3431",
+        "title": "feat: top-p/top-k train sampling with native sampling replay",
+        "state": "MERGED",
+        "date": "2026-09-01",
+        "arch_score": 0.5971,
+        "rank_in_repo": 99,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4176,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4176",
+        "title": "feat(rl): support bounded sampling replay with IcePop score centering",
+        "state": "MERGED",
+        "date": "2026-10-24",
+        "arch_score": 0.5792,
+        "rank_in_repo": 117,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4012,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4012",
+        "title": "feat(rl): compose IcePop with score centering",
+        "state": "MERGED",
+        "date": "2026-10-20",
+        "arch_score": 0.5285,
+        "rank_in_repo": 208,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4286,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4286",
+        "title": "perf(inference): top-p-only sampling replay with CSR support capture (no top_k cap, no bitmask)",
+        "state": "MERGED",
+        "date": "2026-10-27",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4284,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4284",
+        "title": "perf(trainer): validate score-centering data on the GPU",
+        "state": "MERGED",
+        "date": "2026-10-27",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4212,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4212",
+        "title": "perf(inference): speed up sampling replay and paired logprob capture",
+        "state": "MERGED",
+        "date": "2026-10-22",
+        "arch_score": null,
+        "rank_in_repo": null,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4676,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4676",
+        "title": "feat(rl): REINFORCE loss with score centering and sampler KL",
+        "state": "OPEN",
+        "date": "2026-11-22",
+        "arch_score": 0.5361,
+        "rank_in_repo": 188,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      },
+      {
+        "framework": "prime-rl",
+        "repo": "PrimeIntellect-ai/prime-rl",
+        "kind": "pull",
+        "number": 4233,
+        "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4233",
+        "title": "refactor(rl): the RL loss is score centering + sampler KL only (drop ipo/icepop)",
+        "state": "OPEN",
+        "date": "2026-10-23",
+        "arch_score": 0.5252,
+        "rank_in_repo": 218,
+        "in_shortlist": false,
+        "is_diffusion_first": false,
+        "touched_core_modules": [
+          "packages/prime-rl-configs",
+          "src/prime_rl"
+        ],
+        "primary_concepts": [],
+        "all_concepts": [
+          "score_centering_and_sampling_replay"
+        ],
+        "in_searches": []
+      }
+    ]
+  },
+  "cross_concept_prs": {
+    "agent_sandbox_harness": {
+      "other_label": "外部 Agent Harness / 沙箱 / 工具环境",
+      "total_shared": 13,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 2595,
+          "url": "https://github.com/radixark/miles/pull/2595",
+          "state": "MERGED",
+          "title": "[Sampling Replay] Represent and transport rollout sampling support",
+          "arch_score": 0.7423
+        },
+        {
+          "framework": "miles",
+          "number": 3623,
+          "url": "https://github.com/radixark/miles/pull/3623",
+          "state": "MERGED",
+          "title": "Collect score-centering probabilities during native rollouts",
+          "arch_score": 0.6489
+        },
+        {
+          "framework": "miles",
+          "number": 3641,
+          "url": "https://github.com/radixark/miles/pull/3641",
+          "state": "CLOSED",
+          "title": "Support filtered sampling in score centering",
+          "arch_score": 0.6467
+        },
+        {
+          "framework": "miles",
+          "number": 2596,
+          "url": "https://github.com/radixark/miles/pull/2596",
+          "state": "CLOSED",
+          "title": "[DO NOT MERGE] [Sampling Replay] Bounded sampling-support replay",
+          "arch_score": 0.602
+        }
+      ]
+    },
+    "server_mode_rollout": {
+      "other_label": "Server Mode / 独立推理服务化",
+      "total_shared": 4,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8010,
+          "url": "https://github.com/verl-project/verl/pull/8010",
+          "state": "MERGED",
+          "title": "[rollout, vllm, algo, fsdp, trainer, doc] feat: score centering for bypass-mode REINFORCE",
+          "arch_score": 0.7838
+        },
+        {
+          "framework": "areal",
+          "number": 1797,
+          "url": "https://github.com/areal-project/AReaL/pull/1797",
+          "state": "MERGED",
+          "title": "feat(trainer): add score centering for off-policy RL",
+          "arch_score": 0.7289
+        },
+        {
+          "framework": "areal",
+          "number": 1906,
+          "url": "https://github.com/areal-project/AReaL/pull/1906",
+          "state": "OPEN",
+          "title": "feat: support score centering for multi-turn and text agents",
+          "arch_score": 0.5691
+        },
+        {
+          "framework": "verl",
+          "number": 8899,
+          "url": "https://github.com/verl-project/verl/pull/8899",
+          "state": "OPEN",
+          "title": "[rollout, sglang, cfg, doc, tests] feat: support SGLang rollout for score centering",
+          "arch_score": 0.5668
+        }
+      ]
+    },
+    "repro_and_observability_trace": {
+      "other_label": "实验复现与全链路 Trace / 可观测性（Replay / Batch-Invariant / OTel / Dashboard）",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "prime-rl",
+          "number": 4466,
+          "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4466",
+          "state": "MERGED",
+          "title": "feat: live draft swaps and sampling replay under speculative decoding",
+          "arch_score": 0.7338
+        },
+        {
+          "framework": "miles",
+          "number": 3354,
+          "url": "https://github.com/radixark/miles/pull/3354",
+          "state": "MERGED",
+          "title": "[Sampling Replay] Bounded sampling-support replay",
+          "arch_score": 0.7197
+        },
+        {
+          "framework": "skyrl",
+          "number": 2237,
+          "url": "https://github.com/skyrl-project/SkyRL/pull/2237",
+          "state": "MERGED",
+          "title": "feat(sample-support): capture the sampler's bounded support and trace it across turns",
+          "arch_score": 0.623
+        }
+      ]
+    },
+    "speculative_decoding_rollout": {
+      "other_label": "Rollout 投机解码 / MTP 加速",
+      "total_shared": 3,
+      "top_prs": [
+        {
+          "framework": "prime-rl",
+          "number": 4466,
+          "url": "https://github.com/PrimeIntellect-ai/prime-rl/pull/4466",
+          "state": "MERGED",
+          "title": "feat: live draft swaps and sampling replay under speculative decoding",
+          "arch_score": 0.7338
+        },
+        {
+          "framework": "miles",
+          "number": 4903,
+          "url": "https://github.com/radixark/miles/pull/4903",
+          "state": "MERGED",
+          "title": "feat(score_centering): accept DFlash speculative decoding",
+          "arch_score": null
+        },
+        {
+          "framework": "miles",
+          "number": 3946,
+          "url": "https://github.com/radixark/miles/pull/3946",
+          "state": "OPEN",
+          "title": "Allow score centering with DFlash speculative decoding",
+          "arch_score": 0.4261
+        }
+      ]
+    },
+    "train_infer_mismatch_tis_top": {
+      "other_label": "训推分布对齐（Mismatch / TIS / MIS / TOP）",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "verl",
+          "number": 8010,
+          "url": "https://github.com/verl-project/verl/pull/8010",
+          "state": "MERGED",
+          "title": "[rollout, vllm, algo, fsdp, trainer, doc] feat: score centering for bypass-mode REINFORCE",
+          "arch_score": 0.7838
+        },
+        {
+          "framework": "verl",
+          "number": 8983,
+          "url": "https://github.com/verl-project/verl/pull/8983",
+          "state": "OPEN",
+          "title": "[BREAKING][algo, fsdp, megatron, cfg, doc] feat: score centering for the bypass PPO-clip loss",
+          "arch_score": 0.6956
+        }
+      ]
+    },
+    "on_policy_distillation_opd": {
+      "other_label": "On-Policy Distillation（OPD）",
+      "total_shared": 2,
+      "top_prs": [
+        {
+          "framework": "miles",
+          "number": 5096,
+          "url": "https://github.com/radixark/miles/pull/5096",
+          "state": "CLOSED",
+          "title": "feat(score-centering): allow sampled-token OPD with the trainer's log probs",
+          "arch_score": 0.5404
+        },
+        {
+          "framework": "miles",
+          "number": 5099,
+          "url": "https://github.com/radixark/miles/pull/5099",
+          "state": "CLOSED",
+          "title": "feat(score-centering): skip the actor log-prob pass for OPD",
+          "arch_score": 0.5128
+        }
+      ]
+    }
+  }
+}
