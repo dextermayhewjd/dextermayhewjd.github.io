@@ -1,0 +1,4 @@
+interface:
+  display_name: "跨仓机制分诊与轻量精读"
+  short_description: "按三维度分层分诊工程子方向，轻锚点启动机制精读并把关拆页/升格与审计"
+  default_prompt: "使用 $repo-reading-mechanism-study，先立本质不变量并对 PR 锚点的工程子方向做三层分诊，确认轻锚点范围后再按 4 步轻量工作流推进或审计既有机制专题。"
