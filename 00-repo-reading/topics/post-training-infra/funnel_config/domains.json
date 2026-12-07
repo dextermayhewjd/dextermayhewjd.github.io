@@ -219,8 +219,8 @@
     },
     "offload_and_colocation_scheduling": {
       "domain": "05-engine-and-resource-abstraction",
-      "label": "CPU / Disk Offload 与训推共享 GPU 协调",
-      "patterns": ["optimizer[-_ ]?offload|cpu[-_ ]?staged.*adam", "colocat(?:ed|ion).*(?:actor|rollout|train)", "shared[-_ ]?gpu[-_ ]?resource", "sleep[-_ ]?wakeup|offload[-_ ]?(?:to[-_ ]?disk|weights|optimizer)"]
+      "label": "CPU / Disk Offload、训推共卡调度与 GPU 性能剖析",
+      "patterns": ["optimizer[-_ ]?offload|cpu[-_ ]?staged.*adam", "colocat(?:ed|ion).*(?:actor|rollout|train|engine|sglang|vllm)", "shared[-_ ]?gpu[-_ ]?resource", "sleep[-_ ]?wakeup|free_cache_engine|reloadable[-_ ]?process[-_ ]?group|rematerialize[-_ ]?param", "offload[-_ ]?(?:to[-_ ]?disk|weights|optimizer|train|param)", "torch\\.?profiler|\\bnsys\\b|profiler[-_ ]?system"]
     },
     "megatron_bridge_unified_adapter": {
       "domain": "05-engine-and-resource-abstraction",
@@ -245,6 +245,16 @@
       "domain": "07-observability-and-resilience",
       "label": "In-Flight Rollout Checkpoint / Rollback & 前缀恢复",
       "patterns": ["in[-_ ]?flight[-_ ]?rollout", "recover.*(?:prefix|rollout)", "checkpoint[-_ ]?rollback|rewind.*checkpoint", "turn[-_ ]?level[-_ ]?rollout[-_ ]?recovery", "local[-_ ]?recovery.*rollout"]
+    },
+    "env_state_compaction_and_tool_fault_tolerance": {
+      "domain": "01-rollout-and-trajectory",
+      "label": "多轮环境状态、上下文压缩/溢出与工具容错",
+      "patterns": ["context[-_ ]?compact(?:ion|ed)?|compaction", "context[-_ ]?(?:overflow|window|limit)", "overlong[-_ ]?(?:filter|mask|truncat|prompt|response)", "tool[-_ ]?(?:call[-_ ]?)?parser|invalid[-_ ]?tool[-_ ]?call", "session[-_ ]?state|state_columns|idempoten(?:t|cy)"]
+    },
+    "long_context_cp_and_chunked_loss": {
+      "domain": "03-training-and-consistency",
+      "label": "长序列并行与显存治理（CP / Ulysses / Chunked Logprobs / Dynamic Batch）",
+      "patterns": ["context[-_ ]?parallel|\\bulysses\\b|ring[-_ ]?(?:flash[-_ ]?)?attn", "chunked[-_ ]?(?:log[-_ ]?prob|logits|loss|gather)", "dynamic[-_ ]?(?:context[-_ ]?parallel|batch(?:ing|\\s+balance|\\s+size))", "long[-_ ]?context.*(?:memory|oom|cp|sft|train)", "activation[-_ ]?(?:offload|checkpoint)"]
     }
   }
 }

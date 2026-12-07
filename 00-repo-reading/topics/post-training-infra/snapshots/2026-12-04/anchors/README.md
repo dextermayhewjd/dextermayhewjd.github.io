@@ -2,7 +2,7 @@
 
 # Post-Training Infra · 概念级 PR 锚点库（`snapshots/2026-12-04`）
 
-本目录按 **`domains.json` 的 30 个机制 ID（`01`–`07` Domain）** 为每个概念维护一份独立的跨框架 PR 锚点页（1 机制 = 1 文件），从 `2026-12-04` / `v1-baseline` 底座与多轮定向检索中提炼具体 **PR / Issue**，并按**工程子方向**聚类呈现。
+本目录按 **`domains.json` 的 32 个机制 ID（`01`–`07` Domain）** 为每个概念维护一份独立的跨框架 PR 锚点页（1 机制 = 1 文件），从 `2026-12-04` / `v1-baseline` 底座与多轮定向检索中提炼具体 **PR / Issue**，并按**工程子方向**聚类呈现。
 
 ---
 
@@ -10,17 +10,17 @@
 
 | 维度 | 目录位置 | 职责边界 | 本周期状态 |
 | :--- | :--- | :--- | :---: |
-| **维度一 · PR 锚点** | [`snapshots/2026-12-04/anchors/`](README.md)（本目录） | **1 概念 = 1 锚点页**，列出按工程子方向聚类的 PR/Issue、扩散基准或盲区来源，以及跨机制交叉点；随抓取周期沉淀 | **30 / 30 完备** |
-| **维度二 · 跨机制联立调研** | [`snapshots/2026-12-04/searches/`](../searches/README.md) | 对跨机制组合问题（评估 + 复现 + 沙箱编排、Mega Kernel、无标签聚类、跨仓集体收敛）做横向调研 | 4 篇主稿独立保留 |
+| **维度一 · PR 锚点** | [`snapshots/2026-12-04/anchors/`](README.md)（本目录） | **1 概念 = 1 锚点页**，列出按工程子方向聚类的 PR/Issue、扩散基准或盲区来源，以及跨机制交叉点；随抓取周期沉淀 | **32 / 32 完备** |
+| **维度二 · 跨机制联立调研** | [`snapshots/2026-12-04/searches/`](../searches/README.md) | 对跨机制组合问题（评估 + 复现 + 沙箱编排、Mega Kernel、无标签聚类、跨仓集体收敛、长序列/共卡/上下文压缩）做横向调研 | 5 篇主稿独立保留 |
 | **维度三 · 长期源码精读** | [`mechanisms/`](../../../mechanisms/README.md) | 跨版本沉淀的机制心智模型、固定版本源码调用链与闭卷验收笔记；不与单周期 PR 清单混写 | 6 专题已建（4 已定稿 + 2 草稿） |
 
 > **原始证据池**：所有 30 页引用到的 PR/Issue 编号、状态与仓库链接，均经本地抽取脚本从各仓全量 `raw/*.jsonl`、`runs/v1-baseline/` 及 `searches/*.md` 抽取并冻结在 `raw/<concept_id>.json`。
 
 ---
 
-## 二、按 `01`–`07` Domain 分类的 PR 锚点索引（30 项）
+## 二、按 `01`–`07` Domain 分类的 PR 锚点索引（32 项）
 
-### Domain 01 · Rollout 与轨迹样本构建（7 项）
+### Domain 01 · Rollout 与轨迹样本构建（8 项）
 
 | # | 机制（PR 锚点页） | 覆盖 | 底座 / 检索来源 | 子方向数 | 长期精读状态 |
 | :-: | :--- | :---: | :--- | :-: | :--- |
@@ -31,6 +31,7 @@
 | 5 | [Server Mode / 独立推理服务化](server_mode_rollout.md) | `5/9` | `v1-baseline` 扩散基准（264d） | 4 | — |
 | 6 | [沙箱编排、限流与排障（Harbor/E2B/Daytona/ROCK）](sandbox_orchestration_governance.md) | `8/9` | [评估/复现/沙箱](../searches/2026-12-04-eval-repro-sandbox.md)（盲区） | 4 | — |
 | 7 | [推理路由演进：PD 分离 / Dynamo / 自适应并发](pd_disaggregation_and_routing.md) | `4/9` | [无标签热点聚类](../searches/2026-12-04-unlabeled-cluster-discovery.md)（盲区） | 4 | — |
+| 8 | [多轮环境状态、上下文压缩/溢出与工具容错](env_state_compaction_and_tool_fault_tolerance.md) | `6✅+1🚧` | [WeLM 专项检索](../searches/2026-12-07-welm-rl-infra-targets.md)（全量 raw） | 4 | — |
 
 ### Domain 02 · 异步调度、缓冲与长尾治理（3 项）
 
@@ -40,7 +41,7 @@
 | 2 | [长尾中断续跑（Partial Rollout / APRIL / Abort）](partial_rollout_abort.md) | `7/9` | `v1-baseline` 扩散基准（270d） | 4 | — |
 | 3 | [独立异步缓冲队列（TransferQueue / ReplayBuffer）](transfer_queue_buffer.md) | `6/9` | `v1-baseline` 扩散基准（294d） | 4 | [Transfer Queue 精读](../../../mechanisms/transfer-queue/README.md) |
 
-### Domain 03 · 训练打包与训推一致性（7 项）
+### Domain 03 · 训练打包与训推一致性（8 项）
 
 | # | 机制（PR 锚点页） | 覆盖 | 底座 / 检索来源 | 子方向数 | 长期精读状态 |
 | :-: | :--- | :---: | :--- | :-: | :--- |
@@ -51,6 +52,7 @@
 | 5 | [RL 专用融合 Kernel（Fused Logprob / MoE Overlap / NVFP4）](fused_rl_kernels.md) | `5✅+1🚧` | [Mega Kernel 与融合算子](../searches/2026-12-04-mega-kernel-and-fused-ops.md)（盲区） | 3 | — |
 | 6 | [Score Centering + Bounded Sampling-Support Replay](score_centering_and_sampling_replay.md) | `5/9` | [无标签热点聚类](../searches/2026-12-04-unlabeled-cluster-discovery.md)（盲区） | 3 | — |
 | 7 | [Shared-Prefix Packing / Tree Training（共享前缀树状训练）](shared_prefix_tree_training.md) | `1✅+1🚧` | [无标签热点聚类](../searches/2026-12-04-unlabeled-cluster-discovery.md)（盲区） | 2 | — |
+| 8 | [长序列并行与显存治理（CP / Ulysses / Chunked Logprobs / Dynamic Batch）](long_context_cp_and_chunked_loss.md) | `9/9` | [WeLM 专项检索](../searches/2026-12-07-welm-rl-infra-targets.md)（全量 raw） | 4 | — |
 
 ### Domain 04 · 权重同步与低精度闭环（4 项）
 
@@ -67,7 +69,7 @@
 | :-: | :--- | :---: | :--- | :-: | :--- |
 | 1 | [FSDP2 / TorchTitan / DTensor 现代 PyTorch 后端](fsdp2_torchtitan_backend.md) | `8/9` | `v1-baseline` 扩散基准（160d） | 4 | — |
 | 2 | [Tinker API / 训练服务化接口](tinker_training_service_api.md) | `4/9` | `v1-baseline` 扩散基准（342d） | 3 | — |
-| 3 | [CPU / Disk Optimizer Offload & 训推共享 GPU 协调](offload_and_colocation_scheduling.md) | `4/9` | [无标签热点聚类](../searches/2026-12-04-unlabeled-cluster-discovery.md)（盲区） | 2 | — |
+| 3 | [CPU / Disk Offload、训推共卡调度与 GPU 性能剖析](offload_and_colocation_scheduling.md) | `8✅+1🚧` | [WeLM 专项检索](../searches/2026-12-07-welm-rl-infra-targets.md)（全量 raw 复核） | 4 | — |
 | 4 | [Megatron-Bridge 统一桥接 + QSA / Chunked Loss](megatron_bridge_unified_adapter.md) | `4/9` | [无标签热点聚类](../searches/2026-12-04-unlabeled-cluster-discovery.md)（盲区） | 3 | — |
 
 ### Domain 06 · 多模态与全模态扩展（VLM / Omni）（1 项）

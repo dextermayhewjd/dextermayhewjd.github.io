@@ -25,6 +25,7 @@
 | 5 | <a name="mechanism-server_mode_rollout"></a>Server Mode / 独立推理服务化 | **5/9** | ✅ | ✅ | ✅ | ✅ | — | — | — | — | ✅ | [12-04/v1](snapshots/2026-12-04/runs/v1-baseline/run_meta.md) · [12-04 盘点](snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) | [PR 锚点（4 方向）](snapshots/2026-12-04/anchors/server_mode_rollout.md) | — |
 | 6 | <a name="mechanism-sandbox_orchestration_governance"></a>沙箱编排、限流与排障（Harbor/E2B/Daytona/ROCK + 健康监控/基建失败丢弃） | **8/9** | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [12-04/v1](snapshots/2026-12-04/runs/v1-baseline/run_meta.md) · [12-04 评估/复现/沙箱](snapshots/2026-12-04/searches/2026-12-04-eval-repro-sandbox.md) | [PR 锚点（4 方向）](snapshots/2026-12-04/anchors/sandbox_orchestration_governance.md) | — |
 | 7 | <a name="mechanism-pd_disaggregation_and_routing"></a>推理路由演进：PD 分离 / Dynamo / 自适应并发 | **4/9** | — | — | — | — | — | ✅ | ✅ | ✅ | ✅ | [12-04/v1](snapshots/2026-12-04/runs/v1-baseline/run_meta.md) · [12-04 盲区聚类](snapshots/2026-12-04/searches/2026-12-04-unlabeled-cluster-discovery.md) | [PR 锚点（4 方向）](snapshots/2026-12-04/anchors/pd_disaggregation_and_routing.md) | — |
+| 8 | <a name="mechanism-env_state_compaction_and_tool_fault_tolerance"></a>多轮环境状态、上下文压缩/溢出与工具容错 | **6✅+1🚧** | ✅ | 🚧 | ✅ | ✅ | — | ✅ | — | ✅ | ✅ | [12-04/raw](snapshots/2026-12-04/crawl_summary.md) · [12-07 WeLM 专项](snapshots/2026-12-04/searches/2026-12-07-welm-rl-infra-targets.md) | [PR 锚点（4 方向）](snapshots/2026-12-04/anchors/env_state_compaction_and_tool_fault_tolerance.md) | — |
 
 ### Domain 02 · 异步调度、缓冲与长尾治理
 
@@ -45,6 +46,7 @@
 | 5 | <a name="mechanism-fused_rl_kernels"></a>RL 专用融合 Kernel（Fused Logprob / MoE Overlap / NVFP4） | **5✅+1🚧** | ✅ | 🚧 | ✅ | — | — | ✅ | — | ✅ | ✅ | [12-04/v1](snapshots/2026-12-04/runs/v1-baseline/run_meta.md) · [12-04 MegaKernel](snapshots/2026-12-04/searches/2026-12-04-mega-kernel-and-fused-ops.md) | [PR 锚点（3 方向）](snapshots/2026-12-04/anchors/fused_rl_kernels.md) | — |
 | 6 | <a name="mechanism-score_centering_and_sampling_replay"></a>Score Centering + Bounded Sampling-Support Replay | **5/9** | — | ✅ | ✅ | — | — | ✅ | ✅ | ✅ | — | [12-04/v1](snapshots/2026-12-04/runs/v1-baseline/run_meta.md) · [12-04 盲区聚类](snapshots/2026-12-04/searches/2026-12-04-unlabeled-cluster-discovery.md) | [PR 锚点（3 方向）](snapshots/2026-12-04/anchors/score_centering_and_sampling_replay.md) | — |
 | 7 | <a name="mechanism-shared_prefix_tree_training"></a>Shared-Prefix Packing / Tree Training（共享前缀树状训练） | **1✅+1🚧** | 🚧 | — | — | ✅ | — | — | — | — | — | [12-04/v1](snapshots/2026-12-04/runs/v1-baseline/run_meta.md) · [12-04 盲区聚类](snapshots/2026-12-04/searches/2026-12-04-unlabeled-cluster-discovery.md) | [PR 锚点（2 方向）](snapshots/2026-12-04/anchors/shared_prefix_tree_training.md) | — |
+| 8 | <a name="mechanism-long_context_cp_and_chunked_loss"></a>长序列并行与显存治理（CP / Ulysses / Chunked Logprobs / Dynamic Batch） | **9/9** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [12-04/raw](snapshots/2026-12-04/crawl_summary.md) · [12-07 WeLM 专项](snapshots/2026-12-04/searches/2026-12-07-welm-rl-infra-targets.md) | [PR 锚点（4 方向）](snapshots/2026-12-04/anchors/long_context_cp_and_chunked_loss.md) | — |
 
 ### Domain 04 · 权重同步与低精度闭环
 
@@ -61,7 +63,7 @@
 | :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- | :--- |
 | 1 | <a name="mechanism-fsdp2_torchtitan_backend"></a>FSDP2 / TorchTitan / DTensor 现代 PyTorch 后端 | **8/9** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | [12-04/v1](snapshots/2026-12-04/runs/v1-baseline/run_meta.md) · [12-04 盘点](snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) | [PR 锚点（4 方向）](snapshots/2026-12-04/anchors/fsdp2_torchtitan_backend.md) | — |
 | 2 | <a name="mechanism-tinker_training_service_api"></a>Tinker API / 训练服务化接口 | **4/9** | ✅ | — | ✅ | ✅ | — | ✅ | — | — | — | [12-04/v1](snapshots/2026-12-04/runs/v1-baseline/run_meta.md) · [12-04 盘点](snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) | [PR 锚点（3 方向）](snapshots/2026-12-04/anchors/tinker_training_service_api.md) | — |
-| 3 | <a name="mechanism-offload_and_colocation_scheduling"></a>CPU / Disk Optimizer Offload & 训推共享 GPU 协调 | **4/9** | — | ✅ | — | ✅ | — | ✅ | ✅ | — | — | [12-04/v1](snapshots/2026-12-04/runs/v1-baseline/run_meta.md) · [12-04 盲区聚类](snapshots/2026-12-04/searches/2026-12-04-unlabeled-cluster-discovery.md) | [PR 锚点（2 方向）](snapshots/2026-12-04/anchors/offload_and_colocation_scheduling.md) | — |
+| 3 | <a name="mechanism-offload_and_colocation_scheduling"></a>CPU / Disk Offload、训推共卡调度与 GPU 性能剖析 | **8✅+1🚧** | ✅ | ✅ | ✅ | ✅ | 🚧 | ✅ | ✅ | ✅ | ✅ | [12-04/raw](snapshots/2026-12-04/crawl_summary.md) · [12-07 WeLM 专项 (×2)](snapshots/2026-12-04/searches/2026-12-07-welm-rl-infra-targets.md) | [PR 锚点（4 方向）](snapshots/2026-12-04/anchors/offload_and_colocation_scheduling.md) | — |
 | 4 | <a name="mechanism-megatron_bridge_unified_adapter"></a>Megatron-Bridge 统一桥接 + QSA / Chunked Loss | **4/9** | ✅ | — | — | — | — | ✅ | ✅ | ✅ | — | [12-04/v1](snapshots/2026-12-04/runs/v1-baseline/run_meta.md) · [12-04 盲区聚类](snapshots/2026-12-04/searches/2026-12-04-unlabeled-cluster-discovery.md) | [PR 锚点（3 方向）](snapshots/2026-12-04/anchors/megatron_bridge_unified_adapter.md) | — |
 
 ### Domain 06 · 多模态与全模态扩展（VLM / Omni）
@@ -101,6 +103,7 @@
 | 2026-12-04 | `2026-12-04` | `runs/v1-baseline` | Mega Kernel 与 RL 专用融合 Kernel | 整网 Mega Kernel 0/9；RL 专用融合 Kernel（Logprob/MoE Overlap/NVFP4）已在 5✅+1🚧 仓落地 | [Mega Kernel 与融合算子](snapshots/2026-12-04/searches/2026-12-04-mega-kernel-and-fused-ops.md) | [原始记录](snapshots/2026-12-04/searches/raw/2026-12-04-mega-kernel-and-fused-ops.md) | **未覆盖（待补探针）** |
 | 2026-12-04 | `2026-12-04` | `runs/v1-baseline` | 自动化评估、实验复现与 Trace、沙箱编排排障 | 评估 6✅+1🚧；复现/Trace 8/9；沙箱治理 8/9（K8s 编排普遍剥离外部） | [评估 / 复现 / 沙箱](snapshots/2026-12-04/searches/2026-12-04-eval-repro-sandbox.md) | [原始记录](snapshots/2026-12-04/searches/raw/2026-12-04-eval-repro-sandbox.md) | **未覆盖（3 项待补探针）** |
 | 2026-12-04 | `2026-12-04` | `runs/v1-baseline` | 词表外高分 PR 盲区聚类（136 条） | 自动浮现 7 个隐藏热点簇（最高 5/9）并暴露 3 类噪音/正则缺陷 | [盲区聚类发现](snapshots/2026-12-04/searches/2026-12-04-unlabeled-cluster-discovery.md) | [原始记录](snapshots/2026-12-04/searches/raw/2026-12-04-unlabeled-cluster-discovery.md) | **未覆盖（6 项待补探针）** |
+| 2026-12-07 | `2026-12-04` | 全量 `raw/prs.jsonl` | 长序列 CP/显存、训推共卡/Offload/Profiler、上下文压缩与工具容错 | 全量扫描证实长序列 9/9、共卡/Offload/Profiler 8✅+1🚧、压缩/溢出/工具容错 6✅+1🚧 | [WeLM 专项检索](snapshots/2026-12-04/searches/2026-12-07-welm-rl-infra-targets.md) | [原始记录](snapshots/2026-12-04/searches/raw/2026-12-07-welm-rl-infra-targets.md) | 已补入 `domains.json`（待 `v2` 重算） |
 
 ---
 
