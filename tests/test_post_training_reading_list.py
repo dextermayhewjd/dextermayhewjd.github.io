@@ -63,7 +63,8 @@ class PostTrainingReadingList(unittest.TestCase):
             self.assertNotIn(domain, seen_domains, heading)
             seen_domains.add(domain)
             self.assertEqual(header[:3], ["序号", "功能 / 机制", "覆盖"], heading)
-            self.assertCountEqual(header[3:-2], [f"`{repo}`" for repo in self.frameworks], heading)
+            self.assertEqual(header[-3:], ["来源（底座 · 检索）", "PR 锚点", "精读"], heading)
+            self.assertCountEqual(header[3:-3], [f"`{repo}`" for repo in self.frameworks], heading)
             for ordinal, row in enumerate(rows, 1):
                 self.assertEqual(len(row), len(header), f"{heading} 第 {ordinal} 项")
                 anchors = re.findall(r'<a name="' + CONCEPT_ANCHOR + r'"></a>', row[1])
@@ -79,12 +80,16 @@ class PostTrainingReadingList(unittest.TestCase):
         for concept_id, _, _, row in self.catalog_rows():
             with self.subTest(concept=concept_id):
                 seen_ids.append(concept_id)
-                states = Counter(row[3:-2])
+                states = Counter(row[3:-3])
                 self.assertLessEqual(set(states), {"✅", "🚧", "—"})
                 coverage = f"{states['✅']}/{len(self.frameworks)}"
                 if states["🚧"]:
                     coverage = f"{states['✅']}✅+{states['🚧']}🚧"
                 self.assertEqual(row[2].strip("*"), coverage)
+
+                anchor_rel = f"snapshots/2026-12-04/anchors/{concept_id}.md"
+                self.assertTrue((ROOT / anchor_rel).is_file(), f"缺少 PR 锚点页：{anchor_rel}")
+                self.assertIn(anchor_rel, LINK.findall(row[-2]), f"{concept_id} 缺少 PR 锚点入口")
 
                 concept = self.concepts[concept_id]
                 topic = concept.get("reading_topic")
@@ -96,11 +101,13 @@ class PostTrainingReadingList(unittest.TestCase):
                     self.assertIn(topic, LINK.findall(row[-1]), f"{concept_id} 缺少专题入口")
                 else:
                     self.assertNotIn("topic_status", concept, f"{concept_id} 尚未登记专题")
+                    self.assertEqual(row[-1], "—", f"{concept_id} 尚未建精读专题，精读列应留空（—）")
 
         self.assertCountEqual(seen_ids, list(self.concepts), "总表的机制 ID 缺失、重复或未注册")
         topics_on_disk = {
             (folder / "README.md").relative_to(ROOT).as_posix()
-            for folder in (ROOT / "mechanisms").iterdir() if folder.is_dir() and not folder.name.startswith(".")
+            for folder in (ROOT / "mechanisms").iterdir()
+            if folder.is_dir() and not folder.name.startswith(".") and folder.name != "reference"
         }
         self.assertSetEqual(registered_topics, topics_on_disk, "reading_topic 与专题目录不一致")
 
@@ -183,6 +190,8 @@ class PostTrainingReadingList(unittest.TestCase):
                     self.assertIsNotNone(link, "机制名称须链接到总表对应行")
                     concept_id = link[1]
                     self.assert_concept_domain(concept_id, domain)
+                    anchor_rel = f"snapshots/2026-12-04/anchors/{concept_id}.md"
+                    self.assertIn(anchor_rel, LINK.findall(row[-1]), f"{concept_id} 在阅读清单缺少 PR 锚点")
                     concept = self.concepts[concept_id]
                     if concept.get("topic_status") == "draft":
                         self.assertIn(concept["reading_topic"], LINK.findall(row[-1]))
@@ -256,6 +265,11 @@ class PostTrainingReadingList(unittest.TestCase):
                                 f"{nav} 中的采证索引与已建报告不一致")
             documents.append((nav.relative_to(ROOT).as_posix(), contents))
             documents.extend((p.relative_to(ROOT).as_posix(), p.read_text()) for p in reports)
+        anchors_dir = ROOT / "snapshots/2026-12-04/anchors"
+        documents.extend(
+            (p.relative_to(ROOT).as_posix(), p.read_text())
+            for p in sorted(anchors_dir.glob("*.md"))
+        )
         for name, markdown in documents:
             for target in LINK.findall(markdown):
                 url = urlsplit(target)

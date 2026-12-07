@@ -4,6 +4,41 @@
 
 假设模型要求执行 `print(2 + 2)`，工具输出 `4`。**沿着这个 `4` 看：谁收到它，谁把它交给模型，谁决定再跑一轮？** 等整项任务结束，再看外层调用方拿到了什么。Slime 和 verl 都能跑通这件事，关键交接发生在不同的位置。
 
+## 0. 机制简单介绍
+
+**模型提出工具调用后，谁安排执行、接回结果，并用它推进下一轮模型调用？**
+
+假设模型要求运行 `print(2 + 2)`。工具执行代码后得到 `4`，但模型要等到下一轮请求带回这个结果，才能据此继续回答。Slime 的 Coding Agent 示例由沙箱内的 Claude CLI 推进对话；verl 的 SandboxTool 示例把代码送到远端沙箱执行，由框架侧的 ToolAgentLoop 推进对话。
+
+### 先看两件事：一次工具调用怎样返回，返回以后谁推进对话？
+
+#### 图一 · 谁把代码交给工具执行，执行结果回到谁手里？
+
+```text
+Slime · 沙箱内
+  Claude CLI  ── 调用工具执行 print(2 + 2) ──► 工具
+  Claude CLI  ◄────────── 工具结果 "4" ───────┘
+
+verl · 框架侧                                    远端沙箱
+  SandboxTool ── HTTP 请求：print(2 + 2) ──────► 执行代码，打印 4
+  SandboxTool ◄── HTTP 响应：stdout 字段为 "4" ─┘
+       └─ 将 "4" 包成 ToolResponse(text="4")
+```
+
+顺着上面的箭头看代码送到哪里，再顺着下面的箭头看结果回到谁手里。Slime 的工具把 `4` 交回沙箱内的 CLI。verl 的远端沙箱把程序打印的文字放进响应的 `stdout` 字段，框架侧的 SandboxTool 取出 `"4"`，包装成 ToolResponse。到这里，两边都完成了一次工具调用。
+
+#### 图二 · 接到这个 `4` 以后，谁发起下一轮模型请求？
+
+```text
+Slime   Claude CLI 手里的 "4"
+          └─ CLI 写入 tool_result ──► 发出下一轮请求 ──► Adapter → SGLang
+
+verl    SandboxTool 交出的 ToolResponse(text="4")
+          └─ ToolAgentLoop 追加 role="tool" 消息 ──► 发出下一轮请求 ──► 模型服务
+```
+
+接着图一的终点读。Slime 中，收到工具结果和发起下一轮请求的是同一个 Claude CLI。verl 中间多一次交接：SandboxTool 交出结果，ToolAgentLoop 把它写进对话，再请求模型。带着这个区别进入 §1 和 §2 的完整泳道图，就能看清内部循环正在推进时，外层 rollout 或 worker 在等谁返回。
+
 <a id="slime-walkthrough"></a>
 
 ## 1. Slime：rollout 等一次 CLI，CLI 在沙箱里推进多轮

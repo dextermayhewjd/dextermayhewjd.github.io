@@ -228,11 +228,15 @@
       "patterns": ["megatron[-_ ]?bridge", "\\bmbridge\\b"]
     },
     "automated_eval_and_judge": {
+      "reading_topic": "mechanisms/automated-eval-and-judge/README.md",
+      "topic_status": "draft",
       "domain": "07-observability-and-resilience",
       "label": "自动化评估体系（异步 Eval Fleet / Eval CLI / Judge）",
       "patterns": ["eval[-_ ]?(?:only|cli|fleet|sampling)", "evaluation.*fully[-_ ]?async", "llm[-_ ]?as[-_ ]?judge|model[-_ ]?judged[-_ ]?reward", "grading[-_ ]?protocol", "benchmark[-_ ]?suite"]
     },
     "repro_and_observability_trace": {
+      "reading_topic": "mechanisms/repro-and-observability-trace/README.md",
+      "topic_status": "draft",
       "domain": "07-observability-and-resilience",
       "label": "实验复现与全链路 Trace / 可观测性",
       "patterns": ["batch[-_ ]?invariant", "deterministic[-_ ]?(?:trajectory|replay|rollout)", "session[-_ ]?centric[-_ ]?tracing|rollout[-_ ]?trace|weave.*trace", "opentelemetry|\\botel\\b|observability|dashboard.*observer|miles[-_ ]?dashboard"]

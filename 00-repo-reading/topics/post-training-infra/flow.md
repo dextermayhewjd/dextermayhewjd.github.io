@@ -96,3 +96,21 @@ Stage 0 执行完成并生成验收报告：**26,517/26,517 PR、6,636/6,636 Iss
 ## 2026-12-06 · 把两轮 walkthrough 与 #3 TITO 分开
 
 按用户确认执行第二批本地迁移。完整案例、两仓报告和六张 SVG 进入 [scenarios/trajectory-management](scenarios/trajectory-management/README.md)；#3 从清单进入 [TITO 独立精读](mechanisms/tito-token-continuity/README.md)。#1 与 #3 保留已读勾选，本轮回读 #3 的前缀续接，下一项新机制仍是 #14。用户选择只迁本地材料，网页 Markdown 的旧 readingSource 保留。
+
+## 2026-12-07 · 新建 #14 自动化评估体系（3 文件轻量结构 + Harbor/Miles 双锚点）
+
+按用户确认沿用 3 文件轻量结构，在 [mechanisms/automated-eval-and-judge/](mechanisms/automated-eval-and-judge/README.md) 落地 `#14 自动化评估体系` v1 草稿：以 Harbor `v0.25.0`（`fdba28fc`）为主锚点讲清微观单任务 Verifier 与 `ErrorPolicy` 异常硬隔离，以 Miles（`cf91d625b3`）为主锚点讲清异步旁路 `EvalDispatcher` / `EvalFleet` 权重 pin 与可归因跳过，并附 `verl`（`e5a627cf`）LLM-as-Judge 限流与 `reward=0.0` 软兜底轻量对照。状态登记为 `draft`，`#14` 保持 `☐` 未读，待审阅图稿与闭卷验收。
+
+## 2026-12-07 · 新建 #13 实验复现与全链路 Trace / 可观测性（4 仓漏斗锚点 + v2 轻量结构）
+
+按用户选定「方案 1（verl `#2345` + AReaL `#539/#591` + Miles `#1654`/`debug_data.py`）+ Slime `#2298`（`Sample` 内嵌 Span）」，沿用 v2 轻量结构在 [mechanisms/repro-and-observability-trace/](mechanisms/repro-and-observability-trace/README.md) 落地 `#13` v1 草稿。同时记录对 `2026-12-04-eval-repro-sandbox.md` Section 二漏斗 PR 的本地核查边界（区分本机已落地 PR、已归口 `#9`/`#20`/FT 的 PR 与未拉取/未 clone 线索）。状态登记为 `draft`，`#13` 保持 `☐` 未读，待审图、带读与闭卷验收。
+
+---
+
+## 2026-12-07 · 落地三维度导航架构与 30/30 概念级 PR 锚点库
+
+依据用户确认的方案 **1.A** 与 **三维度分层架构** 完成总入口重构：
+
+1. **维度一（`snapshots/2026-12-04/anchors/`）**：通过 [extract_concept_anchors.py](../../tools/pr-evolution-funnel/extract_concept_anchors.py) 从 `2026-12-04` 全量 `raw/*.jsonl`、`runs/v1-baseline/` 与检索主稿抽取 30 个概念级原始证据池（`anchors/raw/<concept_id>.json`），建成 **30 / 30 概念级 PR 锚点页**与总索引 [anchors/README.md](snapshots/2026-12-04/anchors/README.md)，每页按工程子方向聚类具体 PR/Issue，并附扩散基准或盲区来源及跨机制交叉点。
+2. **维度二（`snapshots/2026-12-04/searches/`）**：完整保留 4 篇跨机制横向联立调研主稿（不再被单个概念入口替代）。
+3. **维度三（`mechanisms/`）**与主表对齐：将 [README.md](README.md) 七张 Domain 主表从 14 列拆分为 15 列（`| 来源（底座 · 检索） | PR 锚点 | 精读 |`）；`精读` 列仅保留已建的 6 个长期专题，其余 24 行明确留 `—`；同步将 21 个 PR 锚点入口接入 [current-reading-list.md](current-reading-list.md) 与 [tests/test_post_training_reading_list.py](../../../tests/test_post_training_reading_list.py)（`#13` / `#14` 继续保持 `☐` 未读）。
