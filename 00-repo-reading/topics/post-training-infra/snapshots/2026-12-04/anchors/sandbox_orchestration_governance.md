@@ -1,4 +1,4 @@
-> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md) · [联立调研：评估/复现/沙箱](../searches/2026-12-04-eval-repro-sandbox.md#三沙箱编排限流与排障--89-仓含-kubernetes-分工真相)
+> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md) · [精读草稿（Harbor + OpenSandbox）](../../../mechanisms/sandbox-orchestration-governance/README.md) · [联立调研：评估/复现/沙箱](../searches/2026-12-04-eval-repro-sandbox.md#三沙箱编排限流与排障--89-仓含-kubernetes-分工真相)
 
 # PR 锚点 · 沙箱编排、限流与排障（`sandbox_orchestration_governance`）
 

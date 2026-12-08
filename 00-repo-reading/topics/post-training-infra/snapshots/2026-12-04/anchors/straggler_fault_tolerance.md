@@ -1,4 +1,4 @@
-> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md)
+> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md) · [精读草稿（Relax + Miles）](../../../mechanisms/straggler-fault-tolerance/README.md)
 
 # PR 锚点 · Straggler 诊断与弹性容错恢复（`straggler_fault_tolerance`）
 
@@ -29,5 +29,5 @@
 
 ## 三、底座口径与阅读衔接
 
-- 本项是 `v1-baseline` 既有核心概念（5/9 仓合入，扩散时滞 `343d`），暂未建独立 `mechanisms/` 精读专题。
+- 本项是 `v1-baseline` 既有核心概念（5/9 仓合入，扩散时滞 `343d`），现已建立精读草稿 [Straggler 诊断与弹性容错恢复](../../../mechanisms/straggler-fault-tolerance/README.md)。
 - 对应阅读清单位置 12（`#12`），作为阶段 2 的收束章节，建议与位置 09–11（全异步、主动 abort、意外崩溃前缀恢复）及 [Kubernetes 专题](../../../../../repositories/kubernetes/README.md) 联读。

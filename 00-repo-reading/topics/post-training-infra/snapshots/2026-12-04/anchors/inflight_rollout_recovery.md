@@ -1,4 +1,4 @@
-> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md) · [联立调研：无标签热点聚类](../searches/2026-12-04-unlabeled-cluster-discovery.md)
+> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md) · [精读草稿（Slime + NeMo-RL）](../../../mechanisms/inflight-rollout-recovery/README.md) · [联立调研：无标签热点聚类](../searches/2026-12-04-unlabeled-cluster-discovery.md)
 
 # PR 锚点 · In-Flight Rollout Checkpoint / Rollback & 前缀恢复（`inflight_rollout_recovery`）
 
@@ -29,5 +29,5 @@
 
 ## 三、底座口径与阅读衔接
 
-- 本项原属 `v1-baseline` 词表盲区（已写入 `domains.json` 待后续 `v2` 重跑获取扩散时滞），暂未建独立 `mechanisms/` 精读专题。
+- 本项原属 `v1-baseline` 词表盲区（已写入 `domains.json` 待后续 `v2` 重跑获取扩散时滞），现已建立精读草稿 [In-Flight Rollout Checkpoint / Rollback & 前缀恢复](../../../mechanisms/inflight-rollout-recovery/README.md)。
 - 对应阅读清单位置 11（`#17`），建议紧接位置 10（`#7 长尾中断续跑`）之后对照精读：重点核对 `prime-rl #4297/#4456`、`slime #2427/#2482` 与 `nemo-rl #4500/#4506` 如何处理“工具已执行、结果尚未登记”的崩溃边界。

@@ -39,13 +39,36 @@ Agent 交出补丁（或任务中途中断）
 1. **看评测引擎的版本。** 所有评测引擎都必须通过 `v10` 的加载与回读校验才放行；只要有一台引擎停在旧版本，整批聚合分数就会混入不同模型的表现。
 2. **看结果返回时的训练进度。** 整批题跑的是 `v10` 快照，这份分数仍然只描述 `v10`。它相对当前训练进度 `v12` 滞后了 2 步，这是**观测延迟**（`eval/lag_steps`）——它不等于模型错了，也不同于 `#6 Staleness` 里过旧训练样本会带来的 Off-Policy 分布漂移。
 
+#### 图三 · 三个框架各在哪一层？
+
+图一、图二只说明一个分数怎样算数、记到哪版。下面把本篇三个框架放在同一张表里，先分清**谁在生成回答、谁在打分、谁在管控有效性与版本**。后文每一节只展开其中一行。
+
+```text
+              ① 生成回答             ② 打分（产出 reward）          ③ 管控（有效性 / 限流 / 版本）
+              ───────────────        ─────────────────────        ───────────────────────────
+Harbor        _run_agent             Verifier.verify()            Trial + ErrorPolicy
+              固定的 Agent            跑 tests/test.sh             TrialResult.reward_valid
+                                     → reward.txt / json          判这次分数算不算数
+
+verl          rollout 引擎           RewardLoopWorker             RateLimitedRewardManager
+              训练中的策略            规则 / DisRM / GenRM         RPM·TPM·并发·超时
+                                     → reward_score               超时记 0.0 + extra_info
+
+Miles 评测    EvalFleet 引擎         rm_hub.async_rm              EvalDispatcher + _pin_fleet
+              被训练模型的            规则 / remote_rm /           导出快照、版本回读校验、
+              v10 快照副本            --custom-rm-path             记到 v10、skipped 归因
+                                     → sample.reward
+```
+
+三个框架都有「② 打分」。Miles 多出来的是第 ① 列和第 ③ 列：评测用的是哪一版权重，成绩记到哪一版。
+
 ---
 
 ## 1. Harbor · 一道代码题的分数从哪里来，什么时候算数？
 
-接着图一。Agent 已经改完 `solution.py`。这道题的作者在 `tests/test.sh` 里定了评分规则：测试全部通过给 1 分，有断言失败给 0 分。把 `upload_dir()` 显式画出来，就能一眼分清**两次上传各自送的是什么**：`SEPARATE` 分支把 Agent 提交的 `solution.py` 送进独立验证沙箱；`Verifier.verify()` 则按需把题目作者提供的测试文件送进所选沙箱。[Harbor v0.25.0](https://github.com/harbor-framework/harbor/tree/fdba28fc411e47e8765420a1a063b4918fce3def)
+接着图一，也就是图三里 Harbor 一行的「② 打分」与「③ 管控」两列。Agent 已经改完 `solution.py`。这道题的作者在 `tests/test.sh` 里定了评分规则：测试全部通过给 1 分，有断言失败给 0 分。把 `upload_dir()` 显式画出来，就能一眼分清**两次上传各自送的是什么**：`SEPARATE` 分支把 Agent 提交的 `solution.py` 送进独立验证沙箱；`Verifier.verify()` 则按需把题目作者提供的测试文件送进所选沙箱。[Harbor v0.25.0](https://github.com/harbor-framework/harbor/tree/fdba28fc411e47e8765420a1a063b4918fce3def)
 
-**图三 · 从 `Trial.run()` 跟到 `VerifierResult`（含 `SHARED` / `SEPARATE` 与两次上传）**
+**图四 · 从 `Trial.run()` 跟到 `VerifierResult`（含 `SHARED` / `SEPARATE` 与两次上传）**
 
 ```text
 Trial.run()
@@ -127,7 +150,7 @@ def reward_valid(self) -> bool:
 | **DisRM · Discriminative Reward Model，判别式奖励模型** | 输入题目和回答，模型直接给出数值评分。 |
 | **GenRM · Generative Reward Model，生成式奖励模型** | 模型先生成评判输出，再由自定义评分函数按约定解析出分数。 |
 
-**图四 · 从一份回答，跟到评分结果**
+**图五 · 从一份回答，跟到评分结果**
 
 下图展开一种具体配置：自定义评分函数调用 GenRM，并选用 `RateLimitedRewardManager` 管理请求。[verl 评分分派](https://github.com/verl-project/verl/blob/e5a627cf55c94d85406556854c2c1a22db4ff5e7/verl/experimental/reward_loop/reward_loop.py#L145-L155) · [GenRM 自定义评分函数示例](https://github.com/verl-project/verl/blob/e5a627cf55c94d85406556854c2c1a22db4ff5e7/docs/advance/reward_loop.rst#L209-L250)
 
@@ -150,6 +173,18 @@ RewardLoopWorker.compute_score(data)
 - **看两次 `acquire()`。** RPM 是每分钟请求数，TPM 是每分钟 token 数。假设一次评分预计使用 2,000 个 token，两个限流器都启用时，它占 1 次请求额度和 2,000 个 token 的预算。等额度可用、取得并发名额后，才调用评分函数。[限流与评分调用](https://github.com/verl-project/verl/blob/e5a627cf55c94d85406556854c2c1a22db4ff5e7/verl/experimental/reward_loop/reward_manager/limited.py#L418-L438)
 - **看最后两个 `0.0`。** `run_single()` 返回 `reward_score` 和 `reward_extra_info`。第一笔分数来自评分函数，第二笔由管理器在超时时填入。下游可以通过 `reward_extra_info` 里的 `timeout` 或 `error` 识别评分失败。[返回值与异常处理](https://github.com/verl-project/verl/blob/e5a627cf55c94d85406556854c2c1a22db4ff5e7/verl/experimental/reward_loop/reward_manager/limited.py#L440-L469)
 
+**这个 reward 接下来去哪？** 本节只讲左边「怎么打分」。奖励来源和优化算法是两个互相独立的维度：
+
+```text
+奖励来源（怎么打分）                       优化算法（怎么用分数）
+规则 · Harbor 测试 · DisRM · GenRM         PPO：critic + GAE
+                                           GRPO：组内相对优势
+                                           DPO：离线偏好对，不在线打分
+  └────────── 任意搭配 ──────────┘
+```
+
+在训练里，这个 reward 会继续算优势和 loss；在评测里，同一个数只求均值和 pass rate。
+
 <details>
 <summary>展开看并发上限、HTTP 重试与其他评分配置</summary>
 
@@ -163,63 +198,90 @@ RewardLoopWorker.compute_score(data)
 
 ## 3. Miles · 训练已到 `v12`，为什么这批成绩仍记在 `v10`？
 
-§1、§2 看一道题怎样评分。回到 §0 的图二，沿着同一份 `v10` 快照，看训练期间谁发起整批评测、成绩归哪一版。
+§1、§2 看一道题怎样评分。这一节沿着 §0 图二的同一份 `v10` 快照，看训练期间谁发起整批评测、成绩归哪一版。先画正常路径，失败出口放在图后的表里。
 
-**图五 · 训练提交快照，独立 EvalFleet 在后台评测**
+**图六 · 训练提交快照，独立 EvalFleet 在后台评测（正常路径）**
 
 ```text
-训练主循环 / EvalDispatcher              后台评测 / 独立 EvalFleet
-──────────────────────────              ─────────────────────────
-v10 到达评测间隔
-  dispatch(10)
-  准备 v10 快照（需要导出时等待）
-  ensure_future(eval(...)) ────────────► 收到快照目录和 rollout_id=10
-  dispatch 返回                            │
-       │                                   ▼
-       │                                 加载 v10，回读每台引擎的版本
-       ▼                                   ├─ 重试后仍不齐 → 在 10 记 skipped，结束
-训练继续到 v11                             └─ 全部为 v10，且 Router 就绪
-       │                                        │
-       │                                        ▼
-       │                                   用 v10 生成回答，逐题评分
-       ▼                                        │
-训练已到 v12                                    ▼
-                                           log_eval_rollout_data(10, ...)
-                                           成绩记在 v10；本例 lag_steps = 2
+训练主循环（train_async）                          评测后台（EvalFleet 一侧）
+──────────────────────────                        ──────────────────────────
+① v10 到评测间隔
+   EvalDispatcher.dispatch(10)
+② _export(10) → hf_dir 快照      ▲ 占用训练侧
+③ ensure_future(eval(...)) ──────────────────────► ④ _eval_checkpoint(10)
+   dispatch 返回                                       └─ _pin_fleet：加载 v10、回读版本、1-token 探针
+   训练继续 v11 → v12                               ⑤ eval_generate_rollout
+                                                       └─ generate_and_rm → rm_hub.async_rm → reward
+                                                    ⑥ log_eval_rollout_data(10, ...)
+                                                       成绩记在 v10，eval/lag_steps = 12 - 10 = 2
 ```
 
-- **跑题前核对版本。** Router 会把题目分发给不同引擎。Miles 回读每台引擎的 `get_weight_version()`，全部为 `v10` 后，再用一次 1-token 请求确认 Router 就绪。[加载、回读与探针](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/eval_fleet.py#L87-L143)
-- **跑完按提交时的版本记分。** `log_eval_rollout_data` 沿用提交时的 `rollout_id=10`。本例返回时已推进到 `12`，另记 `eval/lag_steps = 12 - 10 = 2`。[评测结果归档](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/rollout_executor.py#L268-L286)
+按编号读图：
+
+- **看 ②：快照由训练侧导出。** 开了 `offload_train` 时，导出前后要 onload / offload actor，这一步会短暂占用训练。[调度与导出](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/eval_dispatch.py#L27-L101)
+- **看 ④：跑题前先核对版本。** Router 会把题目分发给不同引擎。Miles 回读每台引擎的 `get_weight_version()`，全部为 `v10` 后，再用一次 1-token 请求确认 Router 就绪。[加载、回读与探针](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/eval_fleet.py#L87-L143)
+- **看 ⑤：reward 在这里产生。** 评测函数对每条样本调用 `generate_and_rm(evaluation=True)`，其中 `rm_hub.async_rm` 按配置走规则、`remote_rm` 或 `--custom-rm-path`，把结果写进 `sample.reward`。`EvalFleet` 本身只交付权重，不打分。[评测入口](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/rollout/inference_rollout/inference_rollout_eval.py#L45) · [打分分派](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/rollout/rm_hub/__init__.py#L42-L85)
+- **看 ⑥：按提交时的版本记分。** `log_eval_rollout_data` 沿用提交时的 `rollout_id=10`。本例返回时训练已推进到 `12`，另记 `eval/lag_steps`。[评测结果归档](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/rollout_executor.py#L268-L286)
+
+**图七 · 同样是 reward，训练路径和评测路径去向不同**
+
+```text
+训练 rollout                                  评测（Miles EvalFleet）
+────────────                                  ───────────────────────
+训练引擎（最新权重）                           评测引擎（v10 快照）
+   ↓ generate_and_rm                             ↓ generate_and_rm(evaluation=True)
+   ↓ rm_hub.async_rm → reward                    ↓ rm_hub.async_rm → reward     ← 同一套打分
+   ↓ custom_reward_post_process                  ↓ log_eval_rollout_data
+   ↓ convert_samples_to_train_data               ↓ 均值 / pass rate → 指标
+   ↓ 优势 → loss → 梯度
+   梯度 ✔                                        梯度 ✗
+```
+
+评测样本不经过 `convert_samples_to_train_data`，所以不进梯度。但它并非与训练无关：导出快照占用训练侧（②）、队满时训练等待（见下表 ①）、`--ci-test` 下跳过会抛错，专卡评测还占用 `--eval-num-gpus`。Slime 的 `eval_rollout_single_dataset` 同样走 `generate_and_rm(evaluation=True)`，并关闭 `use_score_centering`，差别是在训练用的 rollout 引擎上同步执行。
+
+**失败出口：按图六的步骤编号，每个出口都记为 `eval/skipped_{reason}`，不填 0 分**
+
+| 步骤 | 出口 | 记录 | 对训练的影响 |
+| :--- | :--- | :--- | :--- |
+| ① | 在途数已满，策略为 `skip` 且非强制 | `busy` | 无。策略不是 `skip` 时，训练会等最老的评测结束 |
+| ② | HF 导出失败 | `export_failed` | 无 |
+| ④ 开头 | 快照目录不完整（未通过 `is_complete_hf_export`） | `ckpt_missing` | 无 |
+| ④ pin | 控制面 RPC 不可达或超时 | `controller_unreachable` | 无 |
+| ④ pin | 引擎版本不齐（默认最多试两次） | `pin_violation` | 无 |
+| ④ pin | Router 1-token 探针失败 | `unhealthy` | 无 |
+| 后台任意步 | 后台 Task 抛异常 | `crashed` | 无 |
+
+所有出口都经 `report_eval_skip` 在原 `rollout_id` 下记录。启用 `--ci-test` 时，它会抛出 `RuntimeError`，训练随之中断。[跳过记录与异常处理](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/rollout_executor.py#L255-L293)
 
 <details>
-<summary>展开看队满策略、评测锁、失败原因、CI 处理、快照回收与部署形态</summary>
+<summary>展开看评测锁、快照回收与三种部署形态</summary>
 
 1. **三种评测部署形态（共用 `RolloutExecutor.eval` 入口）**：
    - **共享引擎阻塞模式**（`not eval_uses_snapshots`，`eval_dispatch.py:29-31`）：直接在训练 rollout 引擎上 `await`，简单但阻塞训练步。
    - **内置独立 `EvalFleet`**（`--eval-num-gpus`，`eval_fleet.py:72-143`）：专卡专引擎，由 `InferenceControllerEvalFleet` 管理并行权重加载、回读校验与 Router 探针。
    - **外部黑盒契约 `CheckpointEvalFn`**（[checkpoint_eval.py · L59–85](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/rollout/checkpoint_eval.py#L59-L85) · [external_eval_fn.py · L42–123](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/examples/infra_features/fully_async/external_eval_fn.py#L42-L123)）：外部脚本或服务只接收完整快照目录 `checkpoint_dir`，通过 `evaluate_checkpoint` 交回 `RolloutFnEvalOutput`（参考实现 `ExternalSglangEvalFn` 同样遵守回读 `weight_version` 的 pin 纪律）。
 
-2. **队满与评测锁**
-   - 在途任务数达到上限时，若配置为 `skip` 且本轮未强制评测，调度器记录 `busy` 并返回。其他情况等待最老的在途任务，再提交本轮评测。
-   - `_eval_checkpoint()` 持有 `_eval_lock` 直到本批评测结束，防止另一批任务中途把同一评测集群切到别的版本。
+2. **评测锁**：`_eval_checkpoint()` 持有 `_eval_lock` 直到本批评测结束，防止另一批任务中途把同一评测集群切到别的版本。
 
-3. **七种跳过原因、CI 处理与快照回收**
-   - 前台 / 收割阶段：`busy`（队列满且 `skip`）、`export_failed`（HF 导出失败）、`crashed`（后台 Task 异常）；
-   - 后台 `_eval_checkpoint` 与 `EvalFleet` 阶段：`ckpt_missing`（未通过 `is_complete_hf_export`）、`controller_unreachable`（控面 RPC 不可达/超时）、`pin_violation`（默认最多尝试两次，仍未确认版本一致）、`unhealthy`（Router 1-token 探针失败）。
-   - `report_eval_skip` 在原 `rollout_id` 下记录原因。启用 `--ci-test` 时，该方法会抛出 `RuntimeError`。
-   - `_settle()` 在 `finally` 中调用 `_retire(exported_dir)`。只有调度器自己导出的快照进入回收列表，超过 `eval_keep_snapshots` 才删除最老的一份。[调度与快照回收](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/eval_dispatch.py#L27-L101)
+3. **快照回收**：`_settle()` 在 `finally` 中调用 `_retire(exported_dir)`。只有调度器自己导出的快照进入回收列表，超过 `eval_keep_snapshots` 才删除最老的一份。
 
 </details>
 
 ---
 
-## 4. 白板错觉 vs 生产现实 & 源码速查
+## 4. 代码核对清单（二次对照用）<a id="code-check"></a>
 
-| 白板错觉 | 生产现实（为什么会出事故） | 固定版本里的硬处理 |
+§0–§3 已经讲完机制。本节用来在拿到真实日志或 PR 时做代码级对照。固定版本：Harbor `fdba28fc`、verl `e5a627cf`、Miles `cf91d625b3`。
+
+| 白板错觉 | 你需要记住的一句话 | 遇到时去哪查 |
 | :--- | :--- | :--- |
-| **拿到数字 `0.0` 就算测成了** | 任务确实得零分、评分超时兜底、汇总时将缺失奖励折成零，都可能显示为 `0.0` | Harbor 查 `TrialResult.reward_valid`，verl 查 `reward_extra_info` 中的 `timeout` / `error`，Miles 默认汇总先上报 `none_reward_ratio`，再把缺失值按零计入均值。[Miles 汇总代码](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/metrics.py#L24-L44) |
-| **异步结果回来就记到当前步 `v12`** | 评测耗时跨越多步训练，按返回时刻记账会让评测曲线整体右移失真 | Miles 按快照提交时的 `rollout_id`（`v10`）归档，并记录 `eval/lag_steps` 量化滞后 |
-| **发出了权重加载请求就能直接开跑** | 负载均衡路由后只要有一台引擎残留旧权重，就会混出“半新半旧”的假分数 | Miles `_pin_fleet` 全引擎回读 `get_weight_version()` + 1-token 探针，不齐则 `EvalSkip("pin_violation")` |
+| 拿到 `0.0` 就算测成了 | `0.0` 可能是真的答错，也可能是超时兜底或缺失值折成零。要看有效性标记 | Harbor `TrialResult.reward_valid`（[result.py · L123–128](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/models/trial/result.py#L123-L128)）<br>verl `reward_extra_info` 的 `timeout` / `error`（[limited.py · L440–469](https://github.com/verl-project/verl/blob/e5a627cf55c94d85406556854c2c1a22db4ff5e7/verl/experimental/reward_loop/reward_manager/limited.py#L440-L469)）<br>Miles `eval/*-none_reward_ratio`（[metrics.py · L24–44](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/metrics.py#L24-L44)） |
+| 异步结果回来就记到当前步 | 成绩属于提交快照时的那一版，不属于返回时的训练步 | `eval/lag_steps`；`log_eval_rollout_data` 用提交时的 `rollout_id`（[rollout_executor.py · L268–286](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/rollout_executor.py#L268-L286)） |
+| 发出加载请求就能直接开跑 | 要回读每台引擎的版本，否则会混出半新半旧的分数 | `_pin_fleet` 回读 `get_weight_version()` 加 1-token 探针；`pin_violation`（[eval_fleet.py · L87–143](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/eval_fleet.py#L87-L143)） |
+| 后台评测独立，所以和训练无关 | 数据不进梯度，但会占用训练侧资源，在 CI 下还可能中断训练 | `_export`、`eval_max_in_flight`、`report_eval_skip`（[eval_dispatch.py · L27–101](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/eval_dispatch.py#L27-L101)） |
+| Miles 评测只管快照，不产生 reward | 评测同样有 reward，只是进指标，不进梯度 | `eval_rollout_single_dataset`（[inference_rollout_eval.py · L45](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/rollout/inference_rollout/inference_rollout_eval.py#L45)）、`async_rm`（[rm_hub · L42–85](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/rollout/rm_hub/__init__.py#L42-L85)） |
+
+另外，评测曲线上缺一个点：不是 0 分，而是被跳过，看 `eval/skipped_{reason}`，对照 §3 失败出口表。
 
 ### 上下游衔接（接回 `#1`、`#13`、`#5`）
 
@@ -241,6 +303,7 @@ v10 到达评测间隔
 | **Miles** `cf91d625b3` | `EvalDispatcher.dispatch` / `_export` / `_settle` / `_retire` | [train_async.py:54-151](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/train_async.py#L54-L151) · [eval_dispatch.py:27-101](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/eval_dispatch.py#L27-L101) |
 | **Miles** `cf91d625b3` | `RolloutExecutor._eval_checkpoint` / `report_eval_skip` | [rollout_executor.py:255-293](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/rollout_executor.py#L255-L293) |
 | **Miles** `cf91d625b3` | `InferenceControllerEvalFleet._pin_fleet` / `_wait_router_ready` | [eval_fleet.py:58-143](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/ray/rollout/eval_fleet.py#L58-L143) |
+| **Miles** `cf91d625b3` | `eval_rollout_single_dataset` / `generate_and_rm` / `async_rm` | [inference_rollout_eval.py:45](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/rollout/inference_rollout/inference_rollout_eval.py#L45) · [inference_rollout_common.py:60-139](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/rollout/inference_rollout/inference_rollout_common.py#L60-L139) · [rm_hub/__init__.py:42-85](https://github.com/radixark/miles/blob/cf91d625b3074f480b31ddcfd6604298407899f3/miles/rollout/rm_hub/__init__.py#L42-L85) |
 
 跨仓 PR 线索索引（全量聚类见维度一 [PR 锚点页](../../snapshots/2026-12-04/anchors/automated_eval_and_judge.md)，检索脉络见 [2026-12-04 检索主稿](../../snapshots/2026-12-04/searches/2026-12-04-eval-repro-sandbox.md#L12-L18)）：
 - **1. 全异步独立 / 旁路评测（主战场宏观面）**：`miles` [#1740](https://github.com/radixark/miles/pull/1740) · `prime-rl` [#2247](https://github.com/PrimeIntellect-ai/prime-rl/pull/2247) / [#4210](https://github.com/PrimeIntellect-ai/prime-rl/pull/4210) · `skyrl` [#1929](https://github.com/skyrl-project/SkyRL/pull/1929) · `slime` [#2428](https://github.com/THUDM/slime/pull/2428) [OPEN]
@@ -249,4 +312,4 @@ v10 到达评测间隔
 
 </details>
 
-**证据边界。** 本篇源码摘录、异常表、行号与机制说明均依据本地固定提交 Harbor `v0.25.0`（`fdba28fc411e47e8765420a1a063b4918fce3def`）、Miles `cf91d625b3074f480b31ddcfd6604298407899f3` 及 verl `e5a627cf55c94d85406556854c2c1a22db4ff5e7` 的静态源码核查；`slime`、`roll`、`prime-rl`、`skyrl`、`relax`、`nemo-rl` 等其余框架以及本轮显式留白的统一 Eval CLI 入口仅作待核对 PR 线索，未展开静态源码核查或启动实机集群与容器评测。
+**证据边界。** 本篇源码摘录、异常表、行号与机制说明均依据本地固定提交 Harbor `v0.25.0`（`fdba28fc411e47e8765420a1a063b4918fce3def`）、Miles `cf91d625b3074f480b31ddcfd6604298407899f3` 及 verl `e5a627cf55c94d85406556854c2c1a22db4ff5e7` 的静态源码核查；`slime`、`roll`、`prime-rl`、`skyrl`、`relax`、`nemo-rl` 等其余框架以及本轮显式留白的统一 Eval CLI 入口仅作待核对 PR 线索，未展开静态源码核查或启动实机集群与容器评测。对照 Slime 评测路径时引用的是本地 `slime` HEAD `8ec3d9ed`（`slime/rollout/sglang_rollout.py`），未固定到此前阅读版本；Miles 默认评分所用的 `rm_hub` 各 reward 实现未逐个核对。

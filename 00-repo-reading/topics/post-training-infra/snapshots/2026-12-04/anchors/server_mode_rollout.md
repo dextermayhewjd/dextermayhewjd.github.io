@@ -1,4 +1,4 @@
-> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md)
+> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md) · [精读草稿（Slime + verl）](../../../mechanisms/server-mode-rollout/README.md)
 
 # PR 锚点 · Server Mode / 独立推理服务化（`server_mode_rollout`）
 
@@ -29,4 +29,4 @@
 
 ## 三、底座口径与阅读衔接
 
-- 本项是 `v1-baseline` 既有核心概念（5/9 仓合入，但仅 `hits01` 就达 612 条，是全异步与 Agent 服务化的核心骨架）；目前尚未建立 `mechanisms/` 精读专题，对应阅读清单位置 05（`#4 Server Mode`）。
+- 本项是 `v1-baseline` 既有核心概念（5/9 仓合入，但仅 `hits01` 就达 612 条，是全异步与 Agent 服务化的核心骨架）；现已建立精读草稿 [Server Mode / 独立推理服务化](../../../mechanisms/server-mode-rollout/README.md)，对应阅读清单位置 05（`#4 Server Mode`）。

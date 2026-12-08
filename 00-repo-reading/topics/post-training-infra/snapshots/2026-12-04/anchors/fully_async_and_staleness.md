@@ -1,4 +1,4 @@
-> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md)
+> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md) · [精读草稿（AReaL + Miles）](../../../mechanisms/fully-async-and-staleness/README.md)
 
 # PR 锚点 · 全异步解耦与 Staleness 控流（`fully_async_and_staleness`）
 
@@ -29,5 +29,5 @@
 
 ## 三、底座口径与阅读衔接
 
-- 本项是 `v1-baseline` 既有核心概念（8/9 仓合入，仅 `roll` 未检出）；目前尚未建立 `mechanisms/` 精读专题，对应阅读清单位置 09（`#6`）。
+- 本项是 `v1-baseline` 既有核心概念（8/9 仓合入，仅 `roll` 未检出）；现已建立精读草稿 [全异步解耦与 Staleness 控流](../../../mechanisms/fully-async-and-staleness/README.md)，对应阅读清单位置 06（`#6`）。
 - 建议先看 `areal #444`（staleness 与 workflow 解耦）和 `prime-rl #3313 / #4836`（队列丢弃与 KV staleness 界限），再配合 [Transfer Queue 精读专题](../../../mechanisms/transfer-queue/README.md) 走通样本版本检查。

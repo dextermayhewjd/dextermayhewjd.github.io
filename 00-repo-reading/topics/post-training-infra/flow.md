@@ -114,3 +114,41 @@ Stage 0 执行完成并生成验收报告：**26,517/26,517 PR、6,636/6,636 Iss
 1. **维度一（`snapshots/2026-12-04/anchors/`）**：通过 [extract_concept_anchors.py](../../tools/pr-evolution-funnel/extract_concept_anchors.py) 从 `2026-12-04` 全量 `raw/*.jsonl`、`runs/v1-baseline/` 与检索主稿抽取 30 个概念级原始证据池（`anchors/raw/<concept_id>.json`），建成 **30 / 30 概念级 PR 锚点页**与总索引 [anchors/README.md](snapshots/2026-12-04/anchors/README.md)，每页按工程子方向聚类具体 PR/Issue，并附扩散基准或盲区来源及跨机制交叉点。
 2. **维度二（`snapshots/2026-12-04/searches/`）**：完整保留 4 篇跨机制横向联立调研主稿（不再被单个概念入口替代）。
 3. **维度三（`mechanisms/`）**与主表对齐：将 [README.md](README.md) 七张 Domain 主表从 14 列拆分为 15 列（`| 来源（底座 · 检索） | PR 锚点 | 精读 |`）；`精读` 列仅保留已建的 6 个长期专题，其余 24 行明确留 `—`；同步将 21 个 PR 锚点入口接入 [current-reading-list.md](current-reading-list.md) 与 [tests/test_post_training_reading_list.py](../../../tests/test_post_training_reading_list.py)（`#13` / `#14` 继续保持 `☐` 未读）。
+
+## 2026-12-08 · `#5` 范围讨论：回收该看 Kubernetes 还是具体框架？既有材料是否仍有效？（仅讨论，未建 `mechanisms/` 目录）
+
+**用户**
+
+> 请考虑一下这里沙箱资源的回收：我们应该看的是 Kubernetes，还是说对应的某一些具体框架里面是如何处理这些沙箱内容的？以及这里的沙箱就绪、RPC 超时和资源回收这些应该怎么读？我们之前各个框架写的内容还有效吗？
+
+**助手要点（摘要）**
+
+- 回收是分层接力而非二选一：调用方（Harbor Trial 收尾 / 取消）→ 沙箱服务（OpenSandbox 删除请求只表示受理）→ Kubernetes（控制器、ownerReference、TTL）。Kubernetes 只读最底层，不单独通读。
+- 就绪 / RPC 超时 / 回收各按“谁发起、凭什么信号、失败后归到哪类”读；与 `#14` 的 `ErrorPolicy`（`SANDBOX_FAILED` 等）衔接。
+- 既有材料：`primers/d01-6` 与锚点页为 L1 白板与 PR 线索，未核对固定版本源码；Harbor H01–H05 依据提交 `500af913`，与 `#14` 使用的 `fdba28fc`（v0.25.0）不同，不可混用行号；OpenSandbox Topic 01/02 与 Kubernetes、Agent Sandbox 专题为已核对源码的阅读记录，可复用。`#5` 范围待用户确认后再定。
+
+## 2026-12-08 · `#5` 沙箱编排、限流与排障：建立 v1 草稿（Harbor + OpenSandbox，附 SkyRL 对照）
+
+按用户确认的立项范围，在 [mechanisms/sandbox-orchestration-governance/](mechanisms/sandbox-orchestration-governance/README.md) 建立 3 文件轻量目录。主战场：调用方限流、就绪与健康探测、超时归类、回收接力；运行期健康看板（Miles #4150）、基建失败显式丢弃（Miles #3617）、后端抽象与 Kubernetes 剥离显式留白。主锚点 Harbor `v0.25.0`（`fdba28fc`，与 `#14` 一致）与 OpenSandbox `c86fd198`（与既有阅读一致），SkyRL 本机 HEAD `0c1a0f02` 作 RL 训练端轻量对照。登记 `domains.json`（`draft`）、总表精读列、`mechanisms/README.md`、`current-reading-list.md`（`#5` 保持 `☐`）与 PR 锚点页回链。
+
+
+## 2026-12-08 · `#4` Server Mode / 独立推理服务化：完成阶段 2 主干只读分诊并建立首个 v1 草稿（Slime + verl，附 AReaL 对照）
+
+在完成阶段 2 P0 主干（`#4 / #6 / #8 / #7 / #17 / #12`）的本机固定 commit 只读采证与三层分诊后，按用户指示先落地阶段 2 首个独立机制目录 [mechanisms/server-mode-rollout/](mechanisms/server-mode-rollout/README.md)（严格对标 `#14 v6` 3 文件轻量结构，各机制严格 `1:1` 独立建夹）。主战场：双层 ID（会话 `session_id` vs 单轮 `rid`）绑定、客户端超时/断连向远端 `abort` 穿透、先刷回包再落轨迹及 `token_ids + logprobs + weight_version` 原位回传；跨进程权重传输（归 `#21`/IPC）、高阶采样重放载荷（归 `#16/#19/#20`）、粘性缓存与自适应并发（归 `#2/#15`）及未合入统一服务 RFC 显式留白。主锚点 Slime `8ec3d9edd9` 与 verl `4f35088dd0`，AReaL `112f6643fc` 作租约护栏 Fail-Closed 轻量对照。登记 `domains.json`（`draft`）、总表精读列、`mechanisms/README.md`、`current-reading-list.md`（`#4` 保持 `☐`）与 PR 锚点页回链。
+
+
+## 2026-12-08 · 并行补齐阶段 2 P0 主干其余 5 项独立机制草稿（`#6 / #8 重写主文 / #7 / #17 / #12`）
+
+按用户确认的 `server-mode-rollout`（对标 `#14 v6` 单篇 ~270–290 行、3 文件轻量结构、不启动 Hugo）模板，沿同一条 `task-42`（`v7 → v8 / v10`）微案例并行落地阶段 2 其余 5 个独立目录：
+1. [mechanisms/fully-async-and-staleness/](mechanisms/fully-async-and-staleness/README.md)（`#6`）：AReaL `112f6643fc` 源头预算门控 + Miles `c8ccfc541a` 双端版本清扫，附 Prime-RL `1d67a81c95` Token 掩码 vs `strict_staleness` KV 界限对照；
+2. [mechanisms/transfer-queue/](mechanisms/transfer-queue/README.md)（`#8`）：按统一单篇轻量模板从头重写导航与主文（Miles `c8ccfc541a` 有界 `Condition` 双路唤醒 + verl `4f35088dd0` 列式 `transfer_queue` `KVBatchMeta` 窄列读写，附 Slime `8ec3d9edd9` 派发前闸门对照），底部折叠保留既有 4 篇局部实现与 9 仓报告索引，与 `#6 / #7` 零重叠咬合；
+3. [mechanisms/partial-rollout-abort/](mechanisms/partial-rollout-abort/README.md)（`#7`）：Slime `8ec3d9edd9` 代理内保活沙箱原地续写与回流边界 + verl `4f35088dd0` 剩余 token 预算封顶、跨版本 `loss_mask`/IS 与 MoE R3 增量路由切片；
+4. [mechanisms/inflight-rollout-recovery/](mechanisms/inflight-rollout-recovery/README.md)（`#17`）：与 `#7` 镜像对照意外崩溃恢复——Slime `8ec3d9edd9` 联合提交栅栏与 Straw `rewind` 剥离半成品 + NeMo-RL `cd0e68a18d` `GymCheckpointCoordinator` 轮次快照 fail-closed 与 `PrefixRecovery` 四级标尺；
+5. [mechanisms/straggler-fault-tolerance/](mechanisms/straggler-fault-tolerance/README.md)（`#12`）：Relax `135f5db249` 短超时 Gloo 组与同 Stage 留一法 5 类慢卡归因 + Miles `c8ccfc541a` 代次防抖探活、按 Pool 自愈与 `StatePendingWeights` / `end_update_weights` 权重栅栏隔离。
+
+全部 6 项阶段 2 主干专题在 `domains.json` 均登记为 `draft`，在 `current-reading-list.md` 均保持 `☐` 未读，待逐篇审图、带读与闭卷验收。
+
+
+## 2026-12-08 · 微调 `#6`、`#17`、`#12` 草稿锚点，统一串通 `Slime / verl / AReaL` 主线
+
+按用户确认的范围对三篇阶段 2 草稿做轻量增补（不撑爆单篇篇幅）：① `#6 全异步与 Staleness` 保留首发仓 `AReaL` 源头预算主锚点与 `Slime → Miles` 消费清扫演进，将 `§3` 替换为 `verl` `StreamingDataloaderAsync` 的 `drop` vs `wait` 双策略与双界陈旧度（`Prime-RL` 收进折叠与 `#code-check`）；② `#17 In-Flight 崩溃恢复` 补充 `verl` 当前尚未合入在途崩溃前缀恢复（`#4872 [CLOSED]`）的真实架构边界；③ `#12 Straggler 与弹性容错` 将首发仓 `Slime` 探活锁与外部 URL 摘路由直接串入 `§2` 正文，并补入 `verl` 的 `least-inflight / _rejecting` 路由避让与 `#7770` 无同步 OOM 显存快照对照。

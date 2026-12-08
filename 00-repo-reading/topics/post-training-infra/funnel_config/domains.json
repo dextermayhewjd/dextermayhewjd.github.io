@@ -87,6 +87,8 @@
   },
   "concepts": {
     "server_mode_rollout": {
+      "reading_topic": "mechanisms/server-mode-rollout/README.md",
+      "topic_status": "draft",
       "domain": "01-rollout-and-trajectory",
       "label": "Server Mode / 独立推理服务化",
       "patterns": ["server[-_ ]?mode", "rollout[-_ ]?server", "sgl[-_ ]?router", "unified[-_ ]?inference", "ray[-_ ]?serve.*rollout", "async[-_ ]?server"]
@@ -116,17 +118,22 @@
       "patterns": ["speculative[-_ ]?decod", "\\bmtp\\b", "eagle[-_ ]?[23]?", "draft[-_ ]?model"]
     },
     "fully_async_and_staleness": {
+      "reading_topic": "mechanisms/fully-async-and-staleness/README.md",
+      "topic_status": "draft",
       "domain": "02-async-scheduling-and-buffer",
       "label": "全异步解耦与 Staleness 控流",
       "patterns": ["\\bstaleness\\b", "fully[-_ ]?async", "max[-_ ]?staleness", "off[-_ ]?policy[-_ ]?(?:lag|control|bound)", "async[-_ ]?rl"]
     },
     "partial_rollout_abort": {
+      "reading_topic": "mechanisms/partial-rollout-abort/README.md",
+      "topic_status": "draft",
       "domain": "02-async-scheduling-and-buffer",
       "label": "长尾中断续跑（Partial Rollout / APRIL / Abort）",
       "patterns": ["partial[-_ ]?rollout", "\\bapril\\b", "abort[-_ ]?request", "interruptible[-_ ]?rollout", "pause[-_ ]?generation"]
     },
     "transfer_queue_buffer": {
       "reading_topic": "mechanisms/transfer-queue/README.md",
+      "topic_status": "draft",
       "domain": "02-async-scheduling-and-buffer",
       "label": "独立异步缓冲队列（TransferQueue / ReplayBuffer）",
       "patterns": ["transfer[-_ ]?queue", "replay[-_ ]?buffer", "rollout[-_ ]?buffer", "trajectory[-_ ]?buffer"]
@@ -188,11 +195,15 @@
       "patterns": ["\\bvlm\\b", "\\bomni\\b", "multimodal|multi[-_ ]?modal", "pixel[-_ ]?values", "qwen[-_ ]?[23].*(?:vl|omni)", "vision[-_ ]?encoder"]
     },
     "straggler_fault_tolerance": {
+      "reading_topic": "mechanisms/straggler-fault-tolerance/README.md",
+      "topic_status": "draft",
       "domain": "07-observability-and-resilience",
       "label": "Straggler 诊断与弹性容错恢复",
       "patterns": ["\\bstraggler\\b", "fault[-_ ]?toleran", "elastic[-_ ]?(?:scal|capacity)", "health[-_ ]?manager", "failure[-_ ]?timeline", "oom[-_ ]?snapshot"]
     },
     "sandbox_orchestration_governance": {
+      "reading_topic": "mechanisms/sandbox-orchestration-governance/README.md",
+      "topic_status": "draft",
       "domain": "01-rollout-and-trajectory",
       "label": "沙箱编排、限流与排障",
       "patterns": ["sandbox[-_ ]?(?:health|monitor|rpc|pool|backend|cred)", "daytona", "\\be2b\\b", "\\brock\\b.*(?:sandbox|env)", "runta[-_ ]?sandbox", "env[-_ ]?worker[-_ ]?pool", "rate[-_ ]?limit.*(?:trial|harbor|sandbox)", "infrastructure[-_ ]?only[-_ ]?failure"]
@@ -242,6 +253,8 @@
       "patterns": ["batch[-_ ]?invariant", "deterministic[-_ ]?(?:trajectory|replay|rollout)", "session[-_ ]?centric[-_ ]?tracing|rollout[-_ ]?trace|weave.*trace", "opentelemetry|\\botel\\b|observability|dashboard.*observer|miles[-_ ]?dashboard"]
     },
     "inflight_rollout_recovery": {
+      "reading_topic": "mechanisms/inflight-rollout-recovery/README.md",
+      "topic_status": "draft",
       "domain": "07-observability-and-resilience",
       "label": "In-Flight Rollout Checkpoint / Rollback & 前缀恢复",
       "patterns": ["in[-_ ]?flight[-_ ]?rollout", "recover.*(?:prefix|rollout)", "checkpoint[-_ ]?rollback|rewind.*checkpoint", "turn[-_ ]?level[-_ ]?rollout[-_ ]?recovery", "local[-_ ]?recovery.*rollout"]

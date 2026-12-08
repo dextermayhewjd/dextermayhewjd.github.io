@@ -30,4 +30,4 @@
 ## 三、底座口径与阅读衔接
 
 - 本项原属 `v1-baseline` 词表盲区（已写入 `domains.json` 待后续 `v2` 重跑），当前已建立**四仓精读草稿** [mechanisms/repro-and-observability-trace/README.md](../../../mechanisms/repro-and-observability-trace/README.md)（Slime `#2298` Sample 内嵌 Span + AReaL `#539/#591` Session Tracer + verl `#2345` + Miles `#1654`/`debug_data.py`）。
-- 对应阅读清单位置 03（`#13`），状态保持 `draft` / `☐ 未读`，待后续带读审图与闭卷验收。
+- 对应阅读清单位置 03（`#13`），已于 2026-12-08 经用户确认勾为 `☑ 已读`（专题文档仍保持 `draft`）。

@@ -1,4 +1,4 @@
-> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md)
+> [← 返回 Post-Training Infra 导航页](../../../README.md) · [← 返回 PR 锚点总索引](README.md) · [精读草稿（Slime + verl）](../../../mechanisms/partial-rollout-abort/README.md)
 
 # PR 锚点 · 长尾中断续跑（Partial Rollout / APRIL / Abort）（`partial_rollout_abort`）
 
@@ -30,5 +30,5 @@
 
 ## 三、底座口径与阅读衔接
 
-- 本项是 `v1-baseline` 既有核心概念（7/9 仓合入）；目前尚未建独立 `mechanisms/` 精读目录（局部任务领取与租约已在 [Transfer Queue 实现分析](../../../mechanisms/transfer-queue/implementations/task-leases-and-retry.md) 中覆盖）。
+- 本项是 `v1-baseline` 既有核心概念（7/9 仓合入）；现已建立精读草稿 [长尾中断续跑](../../../mechanisms/partial-rollout-abort/README.md)（局部队列租约另见 [任务领取与重试](../../../mechanisms/transfer-queue/implementations/task-leases-and-retry.md)）。
 - 对应阅读清单位置 10（`#7`），建议与位置 11 的 [In-Flight Rollout Checkpoint / Rollback](inflight_rollout_recovery.md)（主动抢占 vs 意外崩溃恢复）对照阅读。
