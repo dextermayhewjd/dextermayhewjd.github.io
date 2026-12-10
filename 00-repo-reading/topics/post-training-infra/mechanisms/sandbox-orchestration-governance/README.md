@@ -18,7 +18,7 @@
 
 | 带着什么问题进来 | 主入口 | 里面有什么 |
 | :--- | :--- | :--- |
-| **一份沙箱的一生：限流、就绪、超时、回收（推荐起点）** | [机制主文：一份沙箱从申请到删除，每一步谁负责？](sandbox-orchestration-governance-mechanism.md) | §0 生命周期图（步骤 ①–⑦）+ 三层对照 · §1 两道限流闸 · §2 三种「就绪」与快速失败 · §3 嵌套超时与归类 · §4 回收接力、兜底与失败出口表 |
+| **一份沙箱的一生：限流、就绪、超时、回收（推荐起点）** | [机制主文：一份沙箱从申请到删除，每一步谁负责？](sandbox-orchestration-governance-mechanism.md) | §0 四泳道生命周期图（图一，步骤 ①–⑦） · §1 两道限流闸（图二） · §2 三种「就绪」与快速失败（图三） · §3 嵌套超时与归类（图四） · §4 回收接力、兜底与失败出口表（图五） |
 | **以后拿日志或 PR 做代码级对照（供 agent 查找）** | [主文 §5 代码核对清单](sandbox-orchestration-governance-mechanism.md#code-check) | 白板错觉各自要记住的一句话，以及遇到时去哪个函数、字段、配置项查 |
 | **先扫九仓 PR 聚类与检索线索** | [PR 锚点页（4 方向聚类）](../../snapshots/2026-12-04/anchors/sandbox_orchestration_governance.md) · [2026-12-04 检索主稿](../../snapshots/2026-12-04/searches/2026-12-04-eval-repro-sandbox.md) | 云/独立沙箱后端抽象、并发限流与健康监控、基建故障过滤、Kubernetes 编排剥离 |
 
@@ -37,4 +37,4 @@
 > - **云/独立沙箱后端抽象**（子方向 1）与 **Kubernetes 编排剥离**（子方向 4，`prime-rl` [#3767](https://github.com/PrimeIntellect-ai/prime-rl/pull/3767)）：地基与外溢，只保留 PR 索引。
 > - **预热池领取**（OpenSandbox `poolRef`、Agent Sandbox WarmPool）：属沙箱后端内部，见 [OpenSandbox Topic 02](../../../../repositories/opensandbox/topics/02-kubernetes-backend/README.md) 与 [Agent Sandbox](../../../../repositories/agent-sandbox/README.md)。
 >
-> 当前状态为 `draft`，尚未记录个人闭卷验收。
+> 当前文档状态为 `draft`；已于 2026-12-09 经用户确认完成首轮收口并记为 `☑ 已读`（`§0` 之上已补入脑内常驻口袋卡）。

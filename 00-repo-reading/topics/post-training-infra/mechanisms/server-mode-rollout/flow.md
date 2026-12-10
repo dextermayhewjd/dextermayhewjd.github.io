@@ -23,3 +23,7 @@
   - 新建 [server-mode-rollout-mechanism.md](server-mode-rollout-mechanism.md)（v1 草稿）：沿 `task-42` 在策略 `v7` 下的第 2 轮请求贯通 §0 开篇三图 → §1 Slime 纯 HTTP 网关正常路径（①–⑥）与失败/取消出口表 → §2 `verl` 内嵌 `AsyncLLM` 准入闸门与同进程 `engine.abort` → §3 `AReaL` 租约护栏 Fail-Closed 轻对照 → §4 代码核对清单（`#code-check`）与上下游衔接；
   - 同步登记：`domains.json`（`draft`）、总表精读列、`mechanisms/README.md`、`current-reading-list.md`（`#4` 保持 `☐` 未读）、PR 锚点页回链与上层 `flow.md`。
 - 当前状态：`draft`，待用户审阅图稿、交互带读与闭卷验收。
+
+## 2026-12-09 · 进入 `#4` 冲刺带读，于 `§0` 之上补入「脑内常驻口袋卡」
+
+- 完成 `#5` 勾选已读后转入腾讯 JD 第二篇必收项 `#4 Server Mode`。按用户要求在 [server-mode-rollout-mechanism.md](server-mode-rollout-mechanism.md#L5-L21) `§0` 之上先行补入「脑内常驻口袋卡」（3 条红线 + 4 行故障地图 + 不用背边界），随后经用户确认按 `#12` 双层分幕范式重构 `§0` 图一（去程双 ID + 回程内外分流）及 `§1–§3`（替换为图四-1/2、图五-1/2、图六，4 段 Python 源码下沉至 [implementations/server-mode-cancel-and-admission.md](implementations/server-mode-cancel-and-admission.md)），并同步 [README.md](README.md)。状态仍为 `draft` / `☐`，待逐小块带读与闭卷收口。

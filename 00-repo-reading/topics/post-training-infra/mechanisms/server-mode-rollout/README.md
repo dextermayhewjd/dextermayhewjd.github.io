@@ -1,6 +1,6 @@
 # Server Mode / 独立推理服务化 · 阅读导航
 
-[机制主文（草稿）](server-mode-rollout-mechanism.md) · [PR 锚点](../../snapshots/2026-12-04/anchors/server_mode_rollout.md) · [阅读记录](flow.md) · [跨框架检索底稿](../../snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) · [L1 白板卡](../../primers/d01-5-server-mode.md) · [返回机制对照](../README.md) · [Domain 01 第 5 项](../../README.md#mechanism-server_mode_rollout) · [阅读清单 #4](../../current-reading-list.md#reading-4)
+[机制主文（草稿）](server-mode-rollout-mechanism.md) · [源码切口：取消穿透与准入闸门](implementations/server-mode-cancel-and-admission.md) · [PR 锚点](../../snapshots/2026-12-04/anchors/server_mode_rollout.md) · [阅读记录](flow.md) · [跨框架检索底稿](../../snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) · [L1 白板卡](../../primers/d01-5-server-mode.md) · [返回机制对照](../README.md) · [Domain 01 第 5 项](../../README.md#mechanism-server_mode_rollout) · [阅读清单 #4](../../current-reading-list.md#reading-4)
 
 **核心问题。** 把推理引擎从训练循环里的同步批调用抽出来、变成常驻独立服务（HTTP / OpenAI 兼容网关或异步引擎副本池）以后：一次多轮模型请求怎样同时绑定会话和单轮生成槽位？调用方超时、断连或取消时，取消信号怎样穿透到远端推理引擎释放 KV 与算力？在对外返回标准 OpenAI 回复的同时，对内又怎样原位带回训练必需的 `token_ids`、`logprobs` 和实际执行版本？
 
@@ -18,7 +18,8 @@
 
 | 带着什么问题进来 | 主入口 | 里面有什么 |
 | :--- | :--- | :--- |
-| **精读服务化请求关联、远端取消穿透与训练元数据回传（推荐起点）** | [机制主文：一次请求发往独立推理服务，怎样绑定任务，取消怎样传到远端？](server-mode-rollout-mechanism.md) | §0 开篇三图（双层 ID 与内外双载荷 + 断连两类脏现场 + 三框架分工表） · §1 Slime 纯 HTTP 网关正常路径（步骤 ①–⑥）与失败/取消出口表 · §2 `verl` 内嵌 `AsyncLLM` 准入闸门与同进程 `abort` · §3 `AReaL` 租约 Fail-Closed 轻对照 |
+| **精读服务化请求关联、远端取消穿透与训练元数据回传（第 1 层概览 · 推荐起点）** | [机制主文：一次请求发往独立推理服务，怎样绑定任务，取消怎样传到远端？](server-mode-rollout-mechanism.md) | 顶部口袋卡 · §0 开篇三图（去程双 ID 与回程分流 + 断连两类脏现场 + 三框架分工表） · §1 Slime 两幕竖向流图（图四-1/2） · §2 verl 两幕流图（图五-1/2） · §3 AReaL 租约 Fail-Closed（图六） |
+| **定点核对取消与准入源码（第 2 层实感 · 按需查阅）** | [源码切口：取消穿透与准入闸门](implementations/server-mode-cancel-and-admission.md) | Slime `_respond` 先刷后记与 `/workers` 扇出 `abort`、verl `_admitting -= 1` 与同进程 `engine.abort`、AReaL `fail_pool` 固定提交裁剪源码 |
 | **以后拿日志或 PR 做代码级对照（供 agent 查找）** | [主文 §4 代码核对清单](server-mode-rollout-mechanism.md#code-check) | 四条白板错觉各自要记住的一句话，以及遇到时去哪个函数、字段、行号查 |
 | **先扫九仓 PR 聚类与检索线索** | [PR 锚点页（4 方向聚类）](../../snapshots/2026-12-04/anchors/server_mode_rollout.md) · [2026-12-04 跨仓盘点](../../snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) | 独立 Async Server / Router 常驻架构、独立服务下权重 Refit 与异步 Eval、服务化高阶载荷与架构试错 |
 
@@ -30,7 +31,7 @@
 | **verl** | [4f35088dd0](https://github.com/verl-project/verl/tree/4f35088dd0e9ff4b914a42db3f6b1ba05e07628e) | 进程内嵌 `AsyncLLM` 双模副本主锚点 | `LLMServerClient` 粘性 `acquire_server(session_id)` 与每轮新铸 `_vllm_request_id`；`vLLMHttpServer` 同进程挂载 FastAPI 与 Ray RPC、`_park_until_admitted` 准入闸门、`CancelledError` 直调 `engine.abort` 及 `global_steps` 回传 |
 | **AReaL** | [112f6643fc](https://github.com/areal-project/AReaL/tree/112f6643fcbcaabea0af3c28983488f277a758a8) | 租约护栏 Fail-Closed 轻量对照 | `RouteClient.execute` 用 `asyncio.shield` 保护租约生命周期；HTTP 超时或 `5xx` 无法证明远端 SGLang 已停时拒扣租约并调 `fail_pool` 抛 `EXECUTION_UNCERTAIN`，成功时绑定发车 `lease.weight_version` |
 
-> **分诊与轻量边界**：本专题遵循「横向机制 4 步轻量 Workflow」，聚焦 **PR 锚点页子方向 1（常驻独立服务 / Router 架构下的双层 ID 关联、超时/取消向远端穿透与训练元数据回传）**，用 `Slime + verl` 双主锚点并附 `AReaL` 轻对照建立 3 文件草稿，不另建 `implementations/` 与九仓 `reports/`。其余方向显式留白如下：
+> **分诊与轻量边界**：本专题遵循「横向机制 4 步轻量 Workflow」并按需进入二阶内部生长：聚焦 **PR 锚点页子方向 1（常驻独立服务 / Router 架构下的双层 ID 关联、超时/取消向远端穿透与训练元数据回传）**，第 1 层主文专注口袋卡与分幕原理图，第 2 层源码拆解沉至 `implementations/server-mode-cancel-and-admission.md`（不另建九仓 `reports/`）。其余方向显式留白如下：
 >
 > - **子方向 1 内部的路由调优扩展**：缓存命中 vs 排队等待的粘性路由权衡归 [#2 Prefix Cache 与会话亲和路由](../../current-reading-list.md#reading-2)；服务积压下的自适应并发限流与 PD 分离归 [#15 推理路由演进](../../current-reading-list.md#reading-15)。
 > - **子方向 2（独立服务下的权重 Refit 与异步 Eval）**：本篇仅把“服务持有当前策略版本号并在换权窗口暂停/中止在途请求”作为控制面边界前提；跨进程权重传输归 [#21 增量权重同步](../delta-weight-sync/README.md) 与 Domain 04 `NIXL / CUDA IPC`，异步旁路 `EvalFleet` 已在 [#14 自动化评估](../automated-eval-and-judge/README.md) 精读。

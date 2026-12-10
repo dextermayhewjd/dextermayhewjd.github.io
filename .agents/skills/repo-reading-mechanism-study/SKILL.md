@@ -21,6 +21,7 @@ description: Use when starting, planning, restructuring, or auditing a cross-rep
 | **给多个工程子方向定优先级与深浅** | [sub-direction-triage.md](references/sub-direction-triage.md) | 三层分诊判据（地基 / 主战场 / 外溢与试错）、多核机制处理与 `TITO` 完整实操样例 |
 | **判断建多少文件、何时拆页或升格新机制** | [folder-hierarchy-and-split-criteria.md](references/folder-hierarchy-and-split-criteria.md) | 三维度职责与四层目录树、`implementations/` / `reports/` 触发门槛、升格双条件与 `scenarios/` 边界 |
 | **落地草稿、带读、审计既有专题与闭卷验收** | [lightweight-4-step-workflow.md](references/lightweight-4-step-workflow.md) | 4 步轻量推进流、主文正反范式、7 项合规审计量表与三态（`draft`/`published`/`☑ 已读`）解耦 |
+| **设计/重构机制主文的图示与概念/源码分层** | [diagram-and-layering-patterns.md](references/diagram-and-layering-patterns.md) | 机制与源码双层分离边界、4 类高可读 ASCII 原理图样板（锚定 `#12` / `#13`）与终端防折行/先审后改红线 |
 
 ## 立项与分诊输出契约（进入任一机制前）
 

@@ -36,7 +36,7 @@
 > - **子方向 2（RDMA / NIXL 高速数据面分片传输）**：本篇仅核对到 `ObjectStore`（Ray / Mooncake）与 `transfer_queue` 的读写释放边界；底层 RDMA / NIXL 零拷贝传输原语与权重同步共用，归 Domain 04 [NIXL / CUDA IPC 锚点](../../snapshots/2026-12-04/anchors/nixl_ipc_p2p_weight_sync.md) 及 [#21 增量权重同步](../delta-weight-sync/README.md) 延伸线。
 > - **子方向 4（队列承载 R3 / TIS 载荷与历史 ReplayBuffer 试错）**：随队列传递的 TIS 权重、R3 `routed_experts` 与采样支持集分别归 [#9 训推分布对齐](../../current-reading-list.md#reading-9)、[#19 MoE 路由重放](../../current-reading-list.md#reading-19) 与 [#20 采样支持集重放](../../current-reading-list.md#reading-20)；`prime-rl` 四条未合入 `CLOSED` ReplayBuffer PR（`#1284/#2332/#2796/#2941`）仅在主文末尾折叠区提炼一条边界反证。
 >
-> 当前状态为 `draft`，尚未记录个人闭卷验收。
+> 当前文档写作状态仍为 `draft`；个人阅读记录已于 2026-12-09 经顶部口袋卡 + `§0`（含 3 条框架落地补充）带读确认勾为 `☑ 已读`（`§1–§3` 留作按框架查字典区）。
 
 <details>
 <summary>展开查看历史四类局部实现与九仓固定版本采证报告（供按仓回查，首读无需点开）</summary>

@@ -19,7 +19,7 @@
 | ☐ | 2 | [Prefix Cache 与会话亲和路由](README.md#mechanism-prefix_cache_session_affinity) | 深度有分歧 | 多轮 Agent 会话粘性路由（Sticky Session）与前缀缓存命中，降低高并发多轮延迟与重复 Prefill；换实例时区分可恢复的对话历史与需要重算的 KV 缓存 | <a name="reading-2"></a>[12-04 盘点](snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) · [PR 锚点](snapshots/2026-12-04/anchors/prefix_cache_session_affinity.md) |
 | ☑ 已读 | 3 | [TITO / Token 级连续轨迹](README.md#mechanism-tito_token_continuity) | P0 | 多轮交互保留原始采样 token ID 与 loss mask，避免二次分词（retokenization）导致的训练错位 | <a name="reading-3"></a>[TITO · 第二轮输入精读](mechanisms/tito-token-continuity/README.md) · [完整两轮场景](scenarios/trajectory-management/README.md) · [PR 锚点](snapshots/2026-12-04/anchors/tito_token_continuity.md) |
 | ☐ | 4 | [Server Mode / 独立推理服务化](README.md#mechanism-server_mode_rollout) | P0 | 将推理引擎封装为独立 HTTP / OpenAI 兼容服务，沿一次模型调用核对请求与任务如何关联，超时或取消怎样传到远端 | <a name="reading-4"></a>[Server Mode · 双锚点精读](mechanisms/server-mode-rollout/README.md) · [12-04 盘点](snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) · [PR 锚点](snapshots/2026-12-04/anchors/server_mode_rollout.md) |
-| ☐ | 5 | [沙箱编排、限流与排障（Harbor/E2B/Daytona/ROCK + 健康监控/基建失败丢弃）](README.md#mechanism-sandbox_orchestration_governance) | P0 | 沙箱创建限流、超时回收、健康监控，以及把基建/容器故障与 Agent 任务失败严格区分（防指标与训练失真） | <a name="reading-5"></a>[评估/复现/沙箱检索主稿](snapshots/2026-12-04/searches/2026-12-04-eval-repro-sandbox.md) · [PR 锚点](snapshots/2026-12-04/anchors/sandbox_orchestration_governance.md) · [沙箱编排 · 双锚点精读](mechanisms/sandbox-orchestration-governance/README.md) |
+| ☑ 已读 | 5 | [沙箱编排、限流与排障（Harbor/E2B/Daytona/ROCK + 健康监控/基建失败丢弃）](README.md#mechanism-sandbox_orchestration_governance) | P0 | 沙箱创建限流、超时回收、健康监控，以及把基建/容器故障与 Agent 任务失败严格区分（防指标与训练失真） | <a name="reading-5"></a>[评估/复现/沙箱检索主稿](snapshots/2026-12-04/searches/2026-12-04-eval-repro-sandbox.md) · [PR 锚点](snapshots/2026-12-04/anchors/sandbox_orchestration_governance.md) · [沙箱编排 · 双锚点精读](mechanisms/sandbox-orchestration-governance/README.md) |
 | ☐ | 15 | [推理路由演进：PD 分离 / Dynamo / 自适应并发](README.md#mechanism-pd_disaggregation_and_routing) | P1 | 重点看自适应并发。推理服务积压时，调度器观察什么信号、怎样收紧在途请求上限、何时恢复接纳？PD 分离与 Dynamo 先了解职责。 | <a name="reading-15"></a>[盲区聚类主稿](snapshots/2026-12-04/searches/2026-12-04-unlabeled-cluster-discovery.md) · [Prime-RL #4403](https://github.com/PrimeIntellect-ai/prime-rl/pull/4403) · [PR 锚点](snapshots/2026-12-04/anchors/pd_disaggregation_and_routing.md) |
 
 ### Domain 02 · 异步调度、缓冲与长尾治理（3 项，全选）
@@ -28,7 +28,7 @@
 | :-: | :-: | :--- | :-: | :--- | :--- |
 | ☐ | 6 | [全异步解耦与 Staleness 控流](README.md#mechanism-fully_async_and_staleness) | P0 | Rollout 与训练解耦后的并发限流、版本陈旧度（staleness）控制与权重更新窗口协调 | <a name="reading-6"></a>[Staleness 控流 · 双锚点精读](mechanisms/fully-async-and-staleness/README.md) · [暗礁地图](mechanisms/README.md) · [PR 锚点](snapshots/2026-12-04/anchors/fully_async_and_staleness.md) |
 | ☐ | 7 | [长尾中断续跑（Partial Rollout / APRIL / Abort）](README.md#mechanism-partial_rollout_abort) | P0 | 多轮慢任务中断、状态保留、跨步续跑及工具副作用一致性（避免重复执行或状态断裂） | <a name="reading-7"></a>[中断续跑 · 双锚点精读](mechanisms/partial-rollout-abort/README.md) · [任务领取与重试](mechanisms/transfer-queue/implementations/task-leases-and-retry.md) · [PR 锚点](snapshots/2026-12-04/anchors/partial_rollout_abort.md) |
-| ☐ | 8 | [独立异步缓冲队列（TransferQueue / ReplayBuffer）](README.md#mechanism-transfer_queue_buffer) | 深度有分歧 | 生产/消费速率不匹配时的有界缓冲、反压位置、唤醒机制与轨迹数据流转 | <a name="reading-8"></a>[TransferQueue · 双锚点精读](mechanisms/transfer-queue/README.md) · [机制正文](mechanisms/transfer-queue/transfer-queue-mechanism.md) · [PR 锚点](snapshots/2026-12-04/anchors/transfer_queue_buffer.md) |
+| ☑ 已读 | 8 | [独立异步缓冲队列（TransferQueue / ReplayBuffer）](README.md#mechanism-transfer_queue_buffer) | 深度有分歧 | 生产/消费速率不匹配时的有界缓冲、反压位置、唤醒机制与轨迹数据流转 | <a name="reading-8"></a>[TransferQueue · 双锚点精读](mechanisms/transfer-queue/README.md) · [机制正文](mechanisms/transfer-queue/transfer-queue-mechanism.md) · [PR 锚点](snapshots/2026-12-04/anchors/transfer_queue_buffer.md) |
 
 ### Domain 03 · 训练打包与训推一致性（5 项）
 
@@ -57,7 +57,7 @@
 
 | 进度 | # | 机制 | 阅读深度 | 本岗位重点看什么 | 优先阅读入口 |
 | :-: | :-: | :--- | :-: | :--- | :--- |
-| ☐ | 12 | [Straggler 诊断与弹性容错恢复](README.md#mechanism-straggler_fault_tolerance) | P0 | 慢节点/卡死 worker 识别、请求迁移、超时隔离与局部故障不拖垮整批实验 | <a name="reading-12"></a>[Straggler 容错 · 双锚点精读](mechanisms/straggler-fault-tolerance/README.md) · [12-04 盘点](snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) · [PR 锚点](snapshots/2026-12-04/anchors/straggler_fault_tolerance.md) |
+| ☑ 已读 | 12 | [Straggler 诊断与弹性容错恢复](README.md#mechanism-straggler_fault_tolerance) | P0 | 慢节点/卡死 worker 识别、请求迁移、超时隔离与局部故障不拖垮整批实验 | <a name="reading-12"></a>[Straggler 容错 · 双锚点精读](mechanisms/straggler-fault-tolerance/README.md) · [12-04 盘点](snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) · [PR 锚点](snapshots/2026-12-04/anchors/straggler_fault_tolerance.md) |
 | ☑ 已读 | 13 | [实验复现与全链路 Trace / 可观测性（Replay / Batch-Invariant / OTel / Dashboard）](README.md#mechanism-repro_and_observability_trace) | P0 | 轨迹 Replay、随机性与批不变性控制、OpenTelemetry / 结构化 Trace 与监控看板 | <a name="reading-13"></a>[Trace 与复现 · 多锚点精读](mechanisms/repro-and-observability-trace/README.md) · [评估/复现/沙箱检索主稿](snapshots/2026-12-04/searches/2026-12-04-eval-repro-sandbox.md) · [PR 锚点](snapshots/2026-12-04/anchors/repro_and_observability_trace.md) |
 | ☑ 已读 | 14 | [自动化评估体系（异步 Eval Fleet / Eval CLI / Verifier & Judge）](README.md#mechanism-automated_eval_and_judge) | P0 | 沿一次工具任务看 Verifier / Judge 接收哪些产物、怎样返回分数。核对异步评测与 Eval CLI 如何分别记录任务答错、工具超时和评分器异常 | <a name="reading-14"></a>[自动化评估 · 双锚点精读](mechanisms/automated-eval-and-judge/README.md) · [评估/复现/沙箱检索主稿](snapshots/2026-12-04/searches/2026-12-04-eval-repro-sandbox.md) · [PR 锚点](snapshots/2026-12-04/anchors/automated_eval_and_judge.md) |
 | ☐ | 17 | [In-Flight Rollout Checkpoint / Rollback & 前缀恢复](README.md#mechanism-inflight_rollout_recovery) | P0 | 追一次 worker 或 Pod 在任务中途退出：哪些任务状态和前缀已持久化，重启后从哪里恢复？特别核对工具已执行、结果尚未登记时，框架怎样识别重复调用风险。与 #7 的主动中断续跑对照。 | <a name="reading-17"></a>[In-Flight 恢复 · 双锚点精读](mechanisms/inflight-rollout-recovery/README.md) · [盲区聚类主稿](snapshots/2026-12-04/searches/2026-12-04-unlabeled-cluster-discovery.md) · [PR 锚点](snapshots/2026-12-04/anchors/inflight_rollout_recovery.md) |
@@ -73,7 +73,7 @@
 
 ## 三、推荐阅读顺序
 
-`00–20` 表示阅读位置，`#` 表示上方 Domain 主表的固定编号。点击编号可以查看岗位重点与阅读材料。**[#14 自动化评估体系](mechanisms/automated-eval-and-judge/README.md) 与 [#13 实验复现与全链路 Trace](mechanisms/repro-and-observability-trace/README.md) 均已于 2026-12-08 经闭卷确认勾为已读，文档状态仍为 `draft`。阶段 1 剩余的 [#5 沙箱编排、限流与排障](mechanisms/sandbox-orchestration-governance/README.md) 以及阶段 2 P0 主干全部 6 项（[#4](mechanisms/server-mode-rollout/README.md)、[#6](mechanisms/fully-async-and-staleness/README.md)、[#8](mechanisms/transfer-queue/README.md)、[#7](mechanisms/partial-rollout-abort/README.md)、[#17](mechanisms/inflight-rollout-recovery/README.md)、[#12](mechanisms/straggler-fault-tolerance/README.md)）草稿均已就绪，待逐篇审图、带读与闭卷验收，均保持未读。**
+`00–20` 表示阅读位置，`#` 表示上方 Domain 主表的固定编号。点击编号可以查看岗位重点与阅读材料。**[#14 自动化评估体系](mechanisms/automated-eval-and-judge/README.md)、[#13 实验复现与全链路 Trace](mechanisms/repro-and-observability-trace/README.md)（2026-12-08）与 [#12 Straggler 诊断与弹性容错恢复](mechanisms/straggler-fault-tolerance/README.md)、[#5 沙箱编排、限流与排障](mechanisms/sandbox-orchestration-governance/README.md)、[#8 独立异步缓冲队列（TransferQueue / ReplayBuffer）](mechanisms/transfer-queue/README.md)（2026-12-09）均已经确认勾为已读，文档状态仍为 `draft`。阶段 2 其余 4 项（[#4](mechanisms/server-mode-rollout/README.md)、[#6](mechanisms/fully-async-and-staleness/README.md)、[#7](mechanisms/partial-rollout-abort/README.md)、[#17](mechanisms/inflight-rollout-recovery/README.md)）草稿均已就绪，待逐篇审图、带读与验收，均保持未读。**
 
 ### 阶段 0 · 已读起点：多轮交互怎样形成训练轨迹
 
@@ -91,7 +91,7 @@
 **03. [#13 实验复现与全链路 Trace / 可观测性](#reading-13)**　[D07 · P0 · ☑ 已读 · 四仓精读 · 文档仍为 draft]<br>
 └─ 沿 [Slime/AReaL/verl/Miles 精读](mechanisms/repro-and-observability-trace/README.md) 跟完一条可执行路径：一次 `await post(...)` 前后，`sample.trace` 多了哪两条记录？如果第二天要把同一批样本交给训练，又该读回什么？三仓对照与确定性细节可以后看。
 
-**04. [#5 沙箱编排、限流与排障](#reading-5)**　[D01 · P0 · **当前草稿** · 双锚点精读]<br>
+**04. [#5 沙箱编排、限流与排障](#reading-5)**　[D01 · P0 · ☑ 已读 · 双锚点精读 · 文档仍为 draft]<br>
 └─ 沿 [Harbor + OpenSandbox 双锚点精读](mechanisms/sandbox-orchestration-governance/README.md) 跟住一份沙箱：谁限流、凭什么判断就绪、几层超时怎样归类、删除请求发出后谁真正回收、谁兜底？
 
 ### 阶段 2 · 批量 Agent 实验：服务接入 → 异步与队列 → 中断与恢复 → 慢任务与路由调优
@@ -102,7 +102,7 @@
 **06. [#6 全异步解耦与 Staleness 控流](#reading-6)**　[D02 · P0 · **当前草稿** · 多锚点精读]<br>
 └─ 沿 [AReaL + Slime/Miles + verl 精读](mechanisms/fully-async-and-staleness/README.md) 追同一个 `v7 → v10`（`lag=3`）场景：提交前怎样算准容量预算少做过期无用功，消费端拿到 `v7` 样本时怎样在 `drop`（淘汰/重采）与 `wait`（等老慢组完结）之间取舍？
 
-**07. [#8 独立异步缓冲队列（TransferQueue / ReplayBuffer）](#reading-8)**　[D02 · 深度有分歧 · **当前草稿** · 双锚点精读]<br>
+**07. [#8 独立异步缓冲队列（TransferQueue / ReplayBuffer）](#reading-8)**　[D02 · 深度有分歧 · ☑ 已读 · 双锚点精读 · 文档仍为 draft]<br>
 └─ 沿 [Miles + verl 双锚点精读](mechanisms/transfer-queue/README.md)（附 Slime 对照）专看空间反压与搬运：缓冲区写满时生产协程在哪一步挂起、由哪两路事件唤醒？训练端拿到的是 DP 分片引用还是按列读取的 `KVBatchMeta`？
 
 **08. [#7 长尾中断续跑（Partial Rollout / Abort）](#reading-7)**　[D02 · P0 · **当前草稿** · 双锚点精读]<br>
@@ -111,7 +111,7 @@
 **09. [#17 In-Flight Rollout Checkpoint / Rollback 与前缀恢复](#reading-17)**　[D07 · P0 · **当前草稿** · 双锚点精读]<br>
 └─ 紧接 `#7`，沿 [Slime + NeMo-RL 双锚点精读](mechanisms/inflight-rollout-recovery/README.md) 把同一刻换成 **worker 或作业意外崩溃**：Straw 回滚为何剥离全部半成品，Gym Turn/Prefix 四级恢复又怎样对“工具已执行、结果未进快照”做 Fail-Closed？
 
-**10. [#12 Straggler 诊断与弹性容错恢复](#reading-12)**　[D07 · P0 · **当前草稿** · 多锚点精读]<br>
+**10. [#12 Straggler 诊断与弹性容错恢复](#reading-12)**　[D07 · P0 · ☑ 已读 · 四仓精读 · 文档仍为 draft]<br>
 └─ 沿 [Relax + Slime/Miles + verl 精读](mechanisms/straggler-fault-tolerance/README.md) 收束批量主干：集合通信“全员陪等”下怎样揪出慢卡真凶，推理实例失联或变慢时又怎样避让、防抖探活摘除并用 `StatePendingWeights` 权重栅栏安全自愈？
 
 **以下 `#2`、`#15` 为按需回读的路由与吞吐调优；时间紧时，读完 `#12` 可直接进入阶段 3 的 `#9`。**

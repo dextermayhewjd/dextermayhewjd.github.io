@@ -1,6 +1,22 @@
 # Server Mode · 一次请求发往独立推理服务，怎样绑定任务，取消怎样传到远端？
 
-[专题导航](README.md) · [PR 锚点](../../snapshots/2026-12-04/anchors/server_mode_rollout.md) · [检索底稿](../../snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) · [阅读记录](flow.md) · [阅读清单 #4](../../current-reading-list.md#reading-4)
+[专题导航](README.md) · [源码切口：取消穿透与准入闸门](implementations/server-mode-cancel-and-admission.md) · [PR 锚点](../../snapshots/2026-12-04/anchors/server_mode_rollout.md) · [检索底稿](../../snapshots/2026-12-04/searches/2026-12-04-cross-framework-convergence.md) · [阅读记录](flow.md) · [阅读清单 #4](../../current-reading-list.md#reading-4)
+
+> **🧠 脑内常驻口袋卡（只记下面 3 条红线 + 4 行故障地图，其余头字段、超时与行号用时查下文）**
+>
+> **3 条红线**：
+> 1. **双层 ID 必须拆开**：会话级 `session_id` 管多轮粘性路由（复用第 1 轮 KV 缓存）与轨迹归集；单轮 `rid` 每轮新铸，管引擎本次生成槽位——混用会槽位冲突，全换会丢前缀缓存。
+> 2. **取消必须穿透到远端 + 先刷回包再记轨迹**：客户端超时/断连不会自动停掉后端 GPU 解码，必须凭单轮 `rid` 显式发 `abort`（跨 Router 扇出 `/abort_request`、同进程直调 `engine.abort`，或无法确认停机时租约 Fail-Closed）；必须先确认 HTTP 回包刷写成功再 `record_turn`，严防写入客户端从未收到的“幽灵轮次”。
+> 3. **对外标准 OpenAI 协议，对内原位截留三项训练元数据**：对外给 Agent 返回标准文本与 `tool_calls`，对内必须随响应原位带回真实采样 `output_ids`、`logprobs` 和实际执行本轮的策略版本号（`weight_version` / `global_steps`）。
+>
+> | 线上出什么事 | 脑子里立刻指向哪 | 细节翻哪 |
+> | :--- | :--- | :---: |
+> | 多轮 KV 命中暴跌或引擎槽位冲突 | 查双层 ID：`session_id` 有没有保持粘性、单轮 `rid` 有没有每轮新铸 | `§0 / §1` |
+> | 客户端超时后 GPU 还在白跑（孤儿生成） | 查取消穿透：跨 Router 有没有查 `/workers` 扇出 `abort`，或同进程直调 `engine.abort` | `§1 / §2` |
+> | 训练轨迹多出一轮 Agent 没收到的回复 | 查顺序：是不是先 `record_turn` 后 `_respond` 刷回包（写进了幽灵轮次） | `§1` |
+> | 换权卡顿 5–15s / 断连后显存竞态 | 查准入闸门是否在 `add_request` 即放行（verl）；跨网无法确认停机是否拒扣租约（AReaL） | `§2 / §3` |
+>
+> *明确不用背*：`X-SMG-Routing-Key`、`sock_read=900s`、`499` 状态码、`_park_until_admitted`、`EXECUTION_UNCERTAIN` 等具体字段与行号。
 
 ## 0. 机制简单介绍
 
@@ -8,20 +24,24 @@
 
 ### 先看两件事：内外各传什么，断连不管会坏在哪里？
 
-#### 图一 · 对外是标准 OpenAI 请求，对内要拆两层 ID 并带回三项训练元数据
+#### 图一 · 对外是标准 OpenAI 请求，对内去程拆两层 ID、回程内外分流
 
 ```text
-Agent CLI / Worker（执行 task-42 第 2 轮）
-  │  对外请求：messages / tools + 会话身份 sid = "task-42"
-  ▼
-服务适配层 / Client（OpenAIAdapter 或 LLMServerClient）
-  ├─ 会话 ID   session_id = "task-42" ──► 交给 Router / LB 做粘性路由，尽量命中第 1 轮 KV 缓存
-  └─ 单轮 ID   rid = "9f3a..."（每轮新铸）► 交给推理引擎定位本次 prefill/decode 槽位（slot）
-        │
-        ▼
-常驻推理引擎副本（当前加载策略 v7）
-  ├─ 对外回给 Agent：标准 OpenAI JSON / SSE 文本与 tool_calls
-  └─ 对内留给训练轨迹：真实采样 output_ids + 逐位置 logprobs + 实际执行版本 weight_version = "v7"
+【去程 · 外部标准请求进来，适配层拆出两层 ID】
+  Agent CLI (task-42 第 2 轮)
+    │  发标准 OpenAI 请求：messages / tools + 会话身份 sid = "task-42"
+    ▼
+  服务适配层 / Client（承上启下的“翻译官”）
+    ├─ 会话 ID：session_id = "task-42"（多轮不变）──► 交给 Router：粘性路由回原机，复用第 1 轮 KV 缓存
+    └─ 单轮 ID：rid = "9f3a..."      （每轮新铸）──► 交给推理引擎：定位本次解码槽位，防重试/并发冲突
+          │
+          ▼
+  常驻推理引擎（当前加载策略 v7）──► 完成第 2 轮解码，返回完整结果给适配层
+
+【回程 · 适配层把引擎返回一拆为二（内外分流）】
+  服务适配层收到引擎完整返回后，拆成两条去向：
+    ├─ 对外 ──► 回给 Agent CLI：标准 OpenAI 文本 / tool_calls（Agent 完全不感知 RL 细节）
+    └─ 对内 ──► 截留进训练轨迹：真实采样 output_ids + 逐位置 logprobs + 实际版本 weight_version="v7"
 ```
 
 两层 ID 不能合二为一：多轮共用同一个引擎 `rid` 会在并发或重试时发生请求槽位冲突；反过来每轮连会话 ID 都换掉，Router 就无法把第 2 轮送回存着第 1 轮前缀缓存的那台实例，适配层也拼不回同一条多轮轨迹。
@@ -64,161 +84,130 @@ AReaL         OpenAI Proxy / RouteClient   /route 分配带版本的 Lease      
 
 ## 1. Slime · 纯 HTTP 网关与独立 Router 下，一次请求怎样走通并追杀孤儿槽位？
 
-接着图三第一行。外部 Agent CLI 拿着临时令牌 `Bearer task-42` 调 `OpenAIAdapter` 的 `/v1/chat/completions`，网关后面隔着一层独立的 `sgl-router`，再往后才是多台 `SGLangEngine` HTTP 实例。[Slime 8ec3d9edd9](https://github.com/THUDM/slime/tree/8ec3d9edd9d19ac08e989770dad502f9e3d4db89)
+接着图三第一行。外部 Agent CLI 拿着临时令牌 `Bearer task-42` 调 `OpenAIAdapter`，网关后面隔着独立 `sgl-router`，再往后是多台 `SGLangEngine` HTTP 实例（[Slime 8ec3d9edd9](https://github.com/THUDM/slime/tree/8ec3d9edd9d19ac08e989770dad502f9e3d4db89)）。这里有两个朴素想法会翻车：
+- **✘ 朴素想法 1：引擎一返回生成结果，先写进训练轨迹再回给 Agent** → 生成期间客户端若已超时断开，轨迹里会凭空多出一轮 Agent 从未见过的“幽灵轮次”，下一轮上下文直接错位；
+- **✘ 朴素想法 2：客户端超时时只断本地 HTTP 连接** → 无状态 Router 不会穿透断连，后端 GPU 继续空跑到 `max_new_tokens`，留下白占显存的孤儿算力。
 
-**图四 · 从 `OpenAIAdapter` 到后端 `SGLangEngine` 的正常路径（步骤 ①–⑥）**
+**图四-1 · 第一幕：正常走通一次请求，为什么必须“先刷 HTTP 回包，再记训练轨迹”？（步骤 ①–⑥）**
 
 ```text
-Agent CLI                                OpenAIAdapter (BaseAdapter)                     sgl-router / SGLangEngine (v7)
-   │                                                │                                                  │
-   ├── ① POST /v1/chat/completions ────────────────►│ _request_session_id → sid="task-42"              │
-   │     Authorization: Bearer task-42              │ 过 self.closed 与轮次上限守卫；登记 inflight[sid] │
-   │                                                │                                                  │
-   │                                                ├─ ② _session_prompt_ids 复用上轮 token 拼好输入    │
-   │                                                │    头带 X-SMG-Routing-Key: task-42               │
-   │                                                │    体带 rid = uuid4().hex + return_logprob=True  │
-   │                                                │                                                  │
-   │                                                ├── ③ POST /generate ─────────────────────────────►│ 按 Routing-Key 粘性转发
-   │                                                │                                                  │ SGLang 在 v7 下解码采样
-   │                                                │◄─ ④ 返回 output_ids + logprobs + weight_version ─┤ meta_info["weight_version"]
-   │                                                │    写入 Sample.weight_versions，组装 reply       │
-   │                                                │                                                  │
-   │◄─ ⑤ await self._respond(...) 刷写 HTTP 回包 ───┤                                                  │
-   │                                                ├─ ⑥ 回包成功后再 manager.record_turn("task-42")   │
-   │                                                │    finally 从 inflight[sid] 移除当前协程         │
+阶段                  发生了什么                                       说明
+──────────────────    ─────────────────────────────────────────────    ──────────────────────
+1. 收到第 2 轮请求    Agent 带 Bearer "task-42" 调 /v1/chat/completions
+       │              ① 认领会话 sid="task-42"，查未关闭/未超轮次      会话 ID 多轮不变
+       │              ② 新铸单轮 rid="9f3a..."                         每轮新铸，防槽位冲突
+       ▼
+2. 转发给后端推理     带头 X-SMG-Routing-Key="task-42" 发给 sgl-router 粘性路由，复用第 1 轮 KV
+       │              Router 转给某台 SGLangEngine，在策略 v7 下解码
+       ▼
+3. 拿回双份结果       引擎返回：output_ids + logprobs + weight_ver=v7  对内留齐三项训练元数据
+       │              网关拼好标准 OpenAI JSON/SSE 回复                对外保持标准协议
+       ▼
+4. 先刷回包给 Agent   await _respond() 把回复真正写入 HTTP 连接
+       ├── ✘ 写入报错（ConnectionResetError：客户端早已超时断开！）
+       │     ──► 直接返回 499，跳过下一步 record_turn()！              绝不写进“幽灵轮次”！
+       └── ✔ 刷写成功（客户端确实收到了这一轮回复）
+               │
+               ▼
+5. 落入训练轨迹       manager.record_turn("task-42", ...)              轨迹与 Agent 视角一致
 ```
 
-按编号盯住两处关键设计：
+**图四-2 · 第二幕：生成中途超时/断连，为什么必须查 `/workers` 并发扇出 `abort`？**
 
-1. **步骤 ⑤ 与 ⑥ 的顺序不能反。** 如果先 `record_turn` 再写 HTTP 响应，一旦 Agent 在漫长的生成期间已经超时断开，`self._respond` 就会抛 `ConnectionResetError`——此时轨迹里多出一轮 Agent 从未见过的回复，下一轮上下文直接错位。[common.py · L438–469](https://github.com/THUDM/slime/blob/8ec3d9edd9d19ac08e989770dad502f9e3d4db89/slime/agent/adapters/common.py#L438-L469)
-
-```python
-# slime/agent/adapters/common.py · L438–469
-# Flush the response before recording the trajectory: a client that
-# disconnected during generation makes _respond raise here, and we
-# must not record a turn the client never received.
-try:
-    response = await self._respond(request, body, reply, in_tok, out_tok, stream)
-except (ConnectionResetError, asyncio.CancelledError) as e:
-    if isinstance(e, asyncio.CancelledError):
-        raise
-    return web.Response(status=499, text="client disconnected")
-...
-self.manager.record_turn(sid, turn=turn, prompt_messages=translated, response_message=reply.manager_message, ...)
+```text
+Agent / 会话超时器 ──► 取消本地请求（CancelledError / TimeoutError）
+  │
+  ▼  核心困境：网关只连着前置 sgl-router，根本不知道 rid="9f3a" 被 Router 派给了哪台 worker！
+  │
+  ├─ ✘ 朴素做法：只断掉本地 HTTP 连接
+  │     ──► 无状态 Router 不会穿透断连，后端 GPU 继续空跑到 max_new_tokens（孤儿算力！）
+  │
+  └─ ✔ Slime 做法：_abort_sglang_request(sglang_url, rid)
+        1. 先向 Router 查 GET /workers，拿到全部存活后端 worker 地址列表
+           （若返回 404 说明是直连单引擎，直接向该地址发 abort）
+        2. 并发向所有 worker 扇出 POST /abort_request {"rid": "9f3a"}：
+             • worker-0（没跑这个 rid）──► 空操作返回
+             • worker-1（正在跑 9f3a！）──► 立刻中止解码、释放 KV 与显存槽位 ✔
+             • worker-2（没跑这个 rid）──► 空操作返回
 ```
 
-2. **步骤 ③–④ 中途取消时，为什么不能只往 `sglang_url` 发一次 `/abort_request`？** 因为 `sglang_url` 指向的是前置 `sgl-router`，网关并不知道这次 `rid` 刚才被 Router 分给了哪台后端 worker。`_abort_sglang_request` 先向 Router 查 `GET /workers` 拿到全部存活后端地址（若返回 `404` 说明直连单引擎，则退化直发），再并发向所有 worker 扇出 `POST /abort_request`（`{"rid": rid}`），命中的那台引擎释放 KV 槽位，其余空操作返回。[common.py · L680–734](https://github.com/THUDM/slime/blob/8ec3d9edd9d19ac08e989770dad502f9e3d4db89/slime/agent/adapters/common.py#L680-L734)
+**失败与取消出口：按步骤核对远端槽位与轨迹状态**
 
-```python
-# slime/agent/adapters/common.py · L680–686 & L716–733
-except (asyncio.CancelledError, aiohttp.ClientError, asyncio.TimeoutError) as e:
-    # free the sglang slot eagerly on client cancel/timeout, else the
-    # orphaned generation keeps occupying KV until its own length cap
-    if rid is not None:
-        await _abort_sglang_request(sglang_url, rid, logger)
-    raise
-...
-# _abort_sglang_request 内部：先查 Router 下挂的全部 worker，再并发扇出 abort
-async with session.get(f"{sglang_url}/workers") as response:
-    if response.status == 404:
-        await abort_worker(sglang_url)
-        return
-    payload = await response.json()
-...
-await asyncio.gather(*(abort_worker(url) for url in worker_urls))
-```
-
-**失败与取消出口：按图四的步骤编号核对远端槽位与轨迹状态**
-
-| 步骤 | 触发场景 | 网关 / 引擎动作 | 轨迹与算力结果 |
+| 阶段 | 触发场景 | 网关 / 引擎动作 | 轨迹与算力结果 |
 | :--- | :--- | :--- | :--- |
-| ① | 会话已调用 `shutdown_session` 关闭，或已达最大轮次上限 | 直接返回 HTTP `503 session closed` 或轮次封顶响应 | 未创建 `rid`，不触达推理引擎，不写新轮次 |
-| ② | `len(prompt_ids) >= context_limit`（输入已撑满上下文窗口） | 短路返回空 `output_ids`、`finish_reason="length"` | 不发远端 `/generate`，避免触发引擎 `400` 报错 |
-| ③–④ | 会话总超时触发 `shutdown_session` 取消在途 `inflight` 任务，或 `sock_read=900s` 超时/网络断连 | 捕获异常后调 `_abort_sglang_request` 扇出 `{"rid": rid}` | 远端引擎立即释放该 `rid` 的 KV 槽位；异常上抛，跳过 `record_turn` |
-| ④ | 权重更新窗口服务端主动中止在途生成（返回 `finish_reason == "abort"`） | 开启 `partial_rollout` 时保留已采前缀循环续写（交接 `#7`）；未开启则以 `abort` 结束 | 已生成片段记录各自 `meta_info["weight_version"]` |
-| ⑤ | 引擎已返回生成结果，但 `_respond` 刷回包时客户端已断开连接 | 捕获 `ConnectionResetError` 返回 `499 client disconnected` | 跳过步骤 ⑥ `record_turn`，拒收客户端未收到的幽灵轮次 |
+| 1. 接入 | 会话已 `shutdown_session` 关闭，或达最大轮次上限 | 直接返回 `503 session closed` 或轮次封顶响应 | 未创建 `rid`，不触达推理引擎，不写新轮次 |
+| 1. 拼输入 | `len(prompt_ids) >= context_limit`（输入撑满窗口） | 短路返回空 `output_ids`、`finish_reason="length"` | 不发远端 `/generate`，避免触发引擎 `400` 报错 |
+| 2–3. 生成 | 会话总超时取消在途任务，或读取超时/断连 | 捕获异常后查 `/workers` 扇出 `{"rid": rid}` | 远端引擎立即释放 KV 槽位；异常上抛，跳过 `record_turn` |
+| 3. 换权 | 换权窗口服务端主动中止（`finish_reason == "abort"`） | 开启 `partial_rollout` 保留前缀续写（交 `#7`）；否则中止 | 已生成片段记录各自 `weight_version` |
+| 4. 刷回包 | 引擎已返回，但 `_respond` 刷回包时客户端已断连 | 捕获 `ConnectionResetError` 返回 `499` | 跳过第 5 步 `record_turn`，拒收客户端未收到的幽灵轮次 |
 
-<details>
-<summary>展开看批级 Rollout 的两种中止粒度与坏实例路由摘除</summary>
-
-1. **内部批级 `sglang_rollout` 的 `"server"` 排空 vs 流式 `"request"` 取消**：除了面向外部 CLI 的 `OpenAIAdapter`，Slime 内部批生成在切步调用 `abort()` 时，普通非流式路径采用服务器级排空（查 `/workers` 后对每台 worker 调 `/abort_request` `{"abort_all": true}`）；而 SSE 流式路径（`sglang_streaming_rollout.py:125-183`）将 `abort_mode` 设为 `"request"`，直接取消在途 Python Task，由断开的流连接配合单 `rid` 清理，不误伤同实例上的其他并发流。
-2. **Router 注册地址保存在 Actor 外部**：`ServerGroup.retire_engine`（[engine_group.py · L106–137](https://github.com/THUDM/slime/blob/8ec3d9edd9d19ac08e989770dad502f9e3d4db89/slime/backends/sglang_utils/engine_group.py#L106-L137)）将每台引擎的 `self.engine_urls` 存在控制面而非引擎 Actor 内部——这样即使引擎进程卡死失联，控制面仍能先拿缓存的 URL 调 `unregister_worker` 把它从 `sgl-router` 摘除，再执行 `ray.kill`（接 `#12` 弹性容错）。
-
-</details>
+> 想直接看 `_respond` 防幽灵轮次、`_abort_sglang_request` 扇出与批级排空源码，见 [源码切口：取消穿透与准入闸门](implementations/server-mode-cancel-and-admission.md#2-slime--先刷-http-回包再记轨迹断连时查-workers-并发扇出-abort)。
 
 ---
 
 ## 2. verl · 内嵌 `AsyncLLM` 双模副本下，协程取消怎样直通引擎调度核？
 
-接着图三第二行。如果 Agent 循环就跑在集群内部的协程里（如 `verl` 的 `ToolAgentLoop`），再走一层跨进程 HTTP 序列化和 Router 扇出就不划算了。`verl` 的做法是把每个推理副本做成 `vLLMHttpServer` Ray Actor：它**在同一个进程里直接持有 vLLM 的 `self.engine`（`AsyncLLM`）**，对外既启动 FastAPI/Uvicorn 提供 OpenAI HTTP 接口，对内又直接暴露 `generate.remote` Ray RPC。[verl 4f35088dd0](https://github.com/verl-project/verl/tree/4f35088dd0e9ff4b914a42db3f6b1ba05e07628e)
+接着图三第二行。如果 Agent 循环就跑在集群内部的协程里（如 `verl` 的 `ToolAgentLoop`），再走跨进程 HTTP 序列化和 Router 扇出就不划算了。`verl` 把每个推理副本做成 `vLLMHttpServer` Ray Actor，**在同一个进程里直接持有 `self.engine`（`AsyncLLM`）**（[verl 4f35088dd0](https://github.com/verl-project/verl/tree/4f35088dd0e9ff4b914a42db3f6b1ba05e07628e)），对外暴露 HTTP、对内直走 Ray RPC。
 
-**图五 · `LLMServerClient` 到 `vLLMHttpServer` 的粘性调用、准入闸门与同进程取消**
+**图五-1 · 第一幕：同进程直持引擎后，取消为什么不用跨网扇出？**
 
 ```text
-ToolAgentLoop (task-42)
-  └─ LLMServerClient.generate(request_id="task-42", prompt_ids=...)
-       ├─ _acquire_server("task-42") ──► GlobalRequestLoadBalancer 按 sticky session 选定同一台 server_id
-       ├─ server.generate.remote(
-       │      request_id = _vllm_request_id("task-42"),   # 默认每轮新铸 uuid4().hex（full_determinism 下透传）
-       │      session_id = "task-42", ...
-       │  )
-       │    └─ vLLMHttpServer.generate()
-       │         ├─ _park_until_admitted()                # 换权关闭闸门时挂起等待（或下线时直接拒单返回 aborted）
-       │         ├─ _generate_admitted()
-       │         │    ├─ queue = await self.engine.add_request(request_id, ...)
-       │         │    ├─ self._admitting -= 1             # 已进引擎有序输入队列，后续 pause_generation 必能覆盖它
-       │         │    ├─ 循环 await queue.get() 取完输出
-       │         │    └─ [若协程取消或抛错] ──► await self.engine.abort(queue.request_id, internal=True)
-       │         └─ 返回 TokenOutput(token_ids, log_probs, extra_fields={"global_steps": self.global_steps})
-       └─ finally: _release_server(server_id, request_id="task-42")
+阶段                  发生了什么                                       说明
+──────────────────    ─────────────────────────────────────────────    ──────────────────────
+1. 粘性选定副本       LLMServerClient 按 session_id="task-42"          多轮落回同一台推理副本
+       │              经负载均衡器选中同一台 vLLMHttpServer 副本       尽量复用前缀 KV 缓存
+       ▼
+2. 新铸单轮 ID        默认新铸 _vllm_request_id（每轮不同）            防并发/重试槽位冲突
+       │              经 Ray RPC 调该副本的 generate()                 同集群内走 RPC，免序列化
+       ▼
+3. 过准入闸门进引擎   _park_until_admitted() ──► engine.add_request()  换权闭闸挂起，下线拒单
+       │              循环 await queue.get() 等生成结束
+       ├── ✔ 正常完成 ──► 返回 TokenOutput + global_steps=v7           直接盖内存态版本号
+       └── ✘ 协程被取消（CancelledError）
+             ──► 同进程直调 self.engine.abort(queue.request_id)        无需查 /workers 扇出！
+                                                                       毫秒级直达引擎调度核 ✔
 ```
 
-对比 `§1` 的 Slime，这里有两处值得对照的工程细节：
+**图五-2 · 第二幕：为什么准入计数在 `add_request` 返回就减 1，不等第 1 个 token？**
 
-1. **准入屏障在 `add_request` 返回瞬间就释放，不等第一个 token。** 早期如果等引擎吐出第 1 个 token 才算“已准入”，当并发请求数大于 `max_num_seqs`、大量请求排在 vLLM `WAITING` 队列时，换权重调用的 `abort_all_requests()` 会被卡住 5–15 秒。只要 `add_request()` 返回，该请求就已进入引擎输入队列、能被后续 `pause_generation()` 覆盖，因此立刻执行 `self._admitting -= 1`。[vllm_async_server.py · L1409–1455](https://github.com/verl-project/verl/blob/4f35088dd0e9ff4b914a42db3f6b1ba05e07628e/verl/workers/rollout/vllm/vllm_async_server.py#L1409-L1455)
+```text
+场景：并发请求数 > max_num_seqs，新请求进了引擎但排在 vLLM WAITING 队列；此时训练端触发换权！
 
-```python
-# verl/workers/rollout/vllm/vllm_async_server.py · L1424–1454
-try:
-    queue = await self.engine.add_request(
-        request_id, prompt, sampling_params, lora_request=lora_request,
-        priority=priority, data_parallel_rank=data_parallel_rank,
-    )
-    # Landed in the engine: a pause from here on covers this request.
-    admitted = True
-    self._admitting -= 1
-    while not finished:
-        output = queue.get_nowait() or await queue.get()
-        finished = output.finished
-        ...
-except (asyncio.CancelledError, Exception) as e:
-    if queue is not None and not isinstance(e, EngineDeadError):
-        await self.engine.abort(queue.request_id, internal=True)
-    raise
+✘ 早期错误做法（等引擎吐出第 1 个 token 才算“已准入”）：
+  换权想调 pause_generation / abort_all_requests()
+    └─► 必须先等所有“准入中（_admitting > 0）”的请求落定
+    └─► 可排在 WAITING 队列里的请求迟迟没吐第 1 个 token，_admitting 降不到 0！
+    └─► 结果：换权窗口白白卡死 5–15 秒！
+
+✔ verl 正解（add_request 返回瞬间立刻 self._admitting -= 1）：
+  一旦 add_request() 返回 ──► 请求已在引擎有序输入队列内 ──► 后续 pause_generation 必能覆盖它！
+  立刻释放准入计数 ──► 换权窗口零等待秒切 ✔
 ```
 
-2. **同进程直调 `engine.abort(queue.request_id)`，且版本号直接盖内存态 `self.global_steps`。** 因为没有中间无状态 HTTP Router 隔断，上游 Ray 任务取消或客户端断连触发 `CancelledError` 时，`except` 块直接拿收集器里的内部 ID `queue.request_id` 调 `self.engine.abort` 摘除调度槽位；正常返回时则在 `TokenOutput.extra_fields` 原位写入 `{"global_steps": self.global_steps}`（如 `v7`），由 `LLMServerClient` 汇总出多轮轨迹的 `min_global_steps / max_global_steps` 交给下游陈旧度检查。[llm_server.py · L150–164](https://github.com/verl-project/verl/blob/4f35088dd0e9ff4b914a42db3f6b1ba05e07628e/verl/workers/rollout/llm_server.py#L150-L164)
+> 想直接看 `vllm_async_server.py` 准入计数与同进程 `engine.abort` 源码，见 [源码切口 §3](implementations/server-mode-cancel-and-admission.md#3-verl--add_request-立刻放准入计数--同进程直调-engineabort)。
 
 ---
 
 ## 3. AReaL 轻量对照 · 网络异常无法证明远端已停时，为什么不能退还租约？
 
-`verl` 能同进程直调 `engine.abort`，`Slime` 会尽力扇出 `/abort_request`，但如果在跨网络 HTTP 模式下，**连 `/abort_request` 或生成连接本身都遇到超时 / `5xx`，调用方其实无法证明远端 SGLang 真的停下来了**——此时如果贸然把该实例的并发租约（Lease）扣减归还，或者在准备换权重/卸载显存时误以为“在途请求已清零”，就会撞上显存与状态竞态。
+`verl` 能同进程直调 `engine.abort`，`Slime` 会尽力扇出 `/abort_request`，但如果在跨网络 HTTP 模式下，**连生成连接本身都遇到超时 / `5xx`，调用方其实无法证明远端 SGLang 真的停下来了**。`AReaL` 的 `RouteClient` 给出了第三种保守（Fail-Closed）解法：
 
-`AReaL` 的 `RouteClient` 给出了第三种保守（Fail-Closed）解法：先向路由器 `/route` 申请一张带当前 `weight_version` 的租约，并用 `asyncio.shield(task)` 护住内部执行协程，防止外层调用方一 `cancel()` 就把租约收尾逻辑直接掐断；一旦生成过程抛出超时、断连或 `5xx` 等**无法确认远端引擎已停止**的异常，**绝不扣减租约计数**，而是直接调用 `fail_pool` 封闭该池并抛出 `EXECUTION_UNCERTAIN`。[client.py · L235–239 & L318–338](https://github.com/areal-project/AReaL/blob/112f6643fcbcaabea0af3c28983488f277a758a8/areal/v2/inference_service/router/client.py#L235-L338)
+**图六 · 跨网超时或 `5xx` 无法证明远端停机时，为什么绝不能退还租约？**
 
-```python
-# areal/v2/inference_service/router/client.py · L328–338
-await self.release(session, lease, outcome)
-return result, lease.weight_version
-...
-except BaseException as exc:
-    # A timeout/disconnect/5xx or an unparseable response cannot
-    # establish that SGLang has stopped. Do not decrement its lease.
-    await self.fail_pool(session)
-    if isinstance(exc, asyncio.CancelledError):
-        raise
-    raise RoutingError("EXECUTION_UNCERTAIN") from exc
+```text
+阶段                  发生了什么                                       说明
+──────────────────    ─────────────────────────────────────────────    ──────────────────────
+1. 申领带版本租约     向 /route 申请 Lease（绑定 weight_version=v7）   发车前与换权/卸载互斥
+       │              用 asyncio.shield(task) 护住内部执行协程         防外层 cancel 掐断收尾
+       ▼
+2. 发 HTTP 请求推理   向远端 SGLang 池发起生成
+       ├── ✔ 正常返回 ──► release(lease) 归还租约，返回 (result, v7)   确认远端跑完，安全扣减
+       └── ✘ HTTP 超时 / 断连 / 5xx / 响应损坏
+             ├─ ✘ 若贸然归还租约：换权/卸载以为“在途请求已清零”
+             │    ──► 远端 SGLang 其实还在跑！直接撞上显存与状态竞态！
+             └─ ✔ AReaL 保守兜底（Fail-Closed）：
+                  ① 绝不扣减该租约计数！
+                  ② 调 fail_pool(session) 封闭该池 + 抛 EXECUTION_UNCERTAIN
 ```
 
 | 路线 | 谁持有引擎句柄？ | 取消 / 超时如何处理远端槽位？ | 权重版本从哪来？ |
@@ -226,6 +215,8 @@ except BaseException as exc:
 | **verl** | `vLLMHttpServer` 同进程直持 `AsyncLLM` | 捕获 `CancelledError` 同进程直调 `engine.abort(queue.request_id)` | 服务端内存态 `self.global_steps` 写入 `TokenOutput` |
 | **Slime** | 独立 `SGLangEngine` 进程，前挂 `sgl-router` | 查 Router `/workers` 后向全体后端并发扇出 `POST /abort_request` | 引擎响应 `meta_info["weight_version"]` 追加进 `Sample` |
 | **AReaL** | 远端推理池，经 `/route` 发放 `LeaseResponse` | `asyncio.shield` 护租约；无法确认远端已停时拒扣租约并 `fail_pool` | 发车租约 `lease.weight_version` 原位绑定本次返回 |
+
+> 想直接看 AReaL `RouteClient` `fail_pool` 源码，见 [源码切口 §4](implementations/server-mode-cancel-and-admission.md#4-areal--无法证明远端停机时拒扣租约并-fail_poolfail-closed)。
 
 ---
 

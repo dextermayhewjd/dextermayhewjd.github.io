@@ -2,147 +2,200 @@
 
 [专题导航](README.md) · [PR 锚点](../../snapshots/2026-12-04/anchors/sandbox_orchestration_governance.md) · [检索底稿](../../snapshots/2026-12-04/searches/2026-12-04-eval-repro-sandbox.md) · [阅读记录](flow.md) · [阅读清单 #5](../../current-reading-list.md#reading-5)
 
+> **🧠 脑内常驻口袋卡（只记下面 3 条红线 + 4 行故障地图，其余默认值、函数名与行号用时查下文）**
+>
+> **3 条红线**：
+> 1. **受理 ≠ 完成**：拿到 `sandbox_id` 不代表 `execd` 和任务环境可用；发删拿到 `204` 不代表 Pod 已销毁。
+> 2. **所有权分界 + 崩盘兜底**：句柄入账前失败由内层当场删（Server 回滚 / `_safe_kill`）；入账后由外层 `finally + shield` 删；调用方进程崩溃由 K8s 控制器按 TTL（`expireTime`）强删。
+> 3. **基建失败 ≠ 模型答错**：起箱超时、探活/自检失败、Verifier 超时均为基建错（无效分、屏蔽梯度），绝不能当 `reward = 0` 混进训练；单条 `exec` 超时返给 Agent 继续，Agent 总超时才算能力边界。
+>
+> | 线上出什么事 | 脑子里立刻指向哪 | 细节翻哪 |
+> | :--- | :--- | :---: |
+> | 起箱报 `429` 或打爆 K8s | 查三道闸（单实验并发信号量 / 轮询降频 / 共享 Server 写桶）；`exec` 走数据面不碰 K8s | `§1` |
+> | 集群冒出一堆孤儿容器 | 查两点：探活异常是否冒泡触发重试多起箱；句柄入账前后谁删漏了；看 TTL 兜底 | `§2 / §4` |
+> | 训练 reward 莫名暴跌 | 查超时归类：是否把起箱 / Verifier 基建超时误算成 `reward = 0` | `§3` |
+> | 取消任务后箱子没删掉 | 查外层 `finally` 删箱是否包了 `asyncio.shield` 防二次取消 | `§4` |
+>
+> *明确不用背*：`60s / 600s / 24h / 2.0s` 具体默认值、`@retry(3)` 次数、`opensandbox.py` 函数名与行号。
+
 ## 0. 机制简单介绍
 
-RL 训练的一步要跑 64 条 Harbor trial，沙箱后端是 OpenSandbox 的 Kubernetes 部署。跟住其中一条 `trial-17`：它先要排队拿到名额，再申请一份沙箱、等它能用、让 Agent 在里面干活，最后把沙箱删掉。下面每一步都问三件事：**谁发起、凭什么信号、失败后归到哪一类**。
+RL 训练的一步要跑 64 条 Harbor trial，沙箱后端是 OpenSandbox 的 Kubernetes 部署。跟住其中一条 `trial-17`：排队拿名额 → 申请并等就绪 → 让 Agent 干活并评分 → 删掉沙箱。每一步都盯住三件事：**谁发起、凭什么信号、失败后归到哪一类**。
 
-### 先看两件事：一份沙箱经过哪几步，每一层各管什么？
+### 图一 · 一份沙箱的一生（正常路径四泳道）
 
-#### 图一 · 一份沙箱的一生（正常路径）
-
-```text
-① 拿名额        SkyRL AsyncRateLimiter / Harbor TrialQueue 信号量
-② 申请沙箱      Sandbox.create(skip_health_check=True) → 拿到 sandbox_id        ← 仅受理
-③ 等就绪        _wait_until_ready：先查是否已进终态，再 is_healthy()，每 2 秒一次
-④ 任务健康检查  run_healthcheck()（任务配置了才跑）
-⑤ Agent 执行    asyncio.wait_for(run(...), timeout=Agent 超时)
-⑥ 收尾删除      _finalize → _stop_agent_environment → sandbox.kill() → DELETE  ← 仅受理
-⑦ 真正回收      OpenSandbox 控制器 reconcileDeletion 删 Pod；兜底：expireTime 到期删除
-```
-
-图里两处「仅受理」对应第三条不变量：② 拿到 ID 时沙箱还不能用，⑥ 删除请求被接受时 Pod 可能还在。每一步失败会怎样，见 §4 末尾的失败出口表，表里沿用这里的编号。
-
-#### 图二 · 三层各管什么？
+> **先抓骨架**：第一遍先只看中间四条竖线——**[2]、[6] 走左三道**是控制面建删，**[3]、[4]、[5] 穿到最右一道**是数据面进容器干活；右边 `| 注释` 随用随查。  
+> **图例**：时间向下；实线 `--->` 为跨进程请求，点线 `...>` 为控制器异步驱动或状态写回，`*` 为泳道内动作；步骤 `[1]–[7]` 与后文 `①–⑦` 一一对应。
 
 ```text
-              限流                      就绪 / 健康                 超时                          回收
-              ────                      ───────────                 ────                          ────
-调用方        AsyncRateLimiter          _wait_until_ready           环境启动超时（默认 600s）      _finalize → kill()
-（SkyRL /     TrialQueue 信号量         run_healthcheck             Agent 超时 / Verifier 超时     _safe_kill（就绪失败时）
- Harbor）     就绪探测每 2s 一次                                    → ErrorPolicy 归类             TrialQueue / SkyRL 重试
+ SkyRL/Harbor      OpenSandbox Server            K8s 控制器             容器(execd) | 注释
+[1]  * acquire()            |                         |                      |      | [§1] 拿并发名额，占到 [6] 删完才放
 
-沙箱服务      K8s 读写令牌桶            _wait_for_sandbox_ready     sandbox_create_timeout         delete_sandbox → delete_workload
-（OpenSandbox write_qps / read_qps      等 Running 且有 IP           max_sandbox_timeout            创建失败时回滚删除
- Server）     （默认 0 = 不限）
+[2]  |- Sandbox.create() -->|                         |                      |      | [§2] skip_health_check=True，进 600s 超时
+     |                      |--- create_workload ---->|                      |      | 建 BatchSandbox，写 24h expireTime
+     |                      |                         |... 拉镜像起 Pod ....>|      | 控制器起 Pod，启动容器与 execd
+     |                      |<..... Running + IP .....|                      |      | 控制器将状态与 Pod IP 写回对象
+     |                      * _wait_for_sandbox_ready |                      |      | 确认 Running+IP；失败原地回滚删除
+     |<---- sandbox_id -----|                         |                      |      | 仅受理：记日志，execd 与任务未验
 
-Kubernetes    （本篇不展开）            控制器写回状态              expireTime 到期                reconcileDeletion 删 Pod
-（OpenSandbox                                                       → 控制器删除 BatchSandbox      finalizer 等清理完成
- 控制器）
+[3]  |---- get_info() ----->|                         |                      |      | [§2] 先查终态，Failed/Terminated 快败
+     |------------------------- is_healthy() 每2s -------------------------->|      | 探 execd（默认直连，可配 Server 代理）
+     |<--------------------------- healthy = True ---------------------------|      | 探活通过，600s 启动超时结束
+[4]  |------------------------- run_healthcheck() -------------------------->|      | [§2] 任务自检，失败归 SANDBOX_FAILED
+     |<------------------------------- exit 0 -------------------------------|      | 任务环境确认可用
+
+[5]  |--------------------------- exec / upload ---------------------------->|      | [§3] 数据面：Agent 执行与 Verifier 评分
+     |<------------------------- result / download --------------------------|      | Agent 超时有效；基建错不伪装 0 分
+
+[6]  |-- sandbox.kill() --->|                         |                      |      | [§4] finally + shield 发删，防取消打断
+     |                      |--- delete_workload ---->|                      |      | 置删除标记，不等 Pod 删完即返回
+     |<-------- 204 --------|                         |                      |      | 仅受理：Pod 可能仍在；释放并发名额
+[7]  |                      |                         |. reconcileDeletion .>|      | [§4] 异步删 Pod；漏删靠 24h 到期兜底
 ```
 
-后文 §1–§4 各展开一列。调用方这一行和 RL 训练直接相关，是本篇主线；沙箱服务和 Kubernetes 两行只在交接处回链已读材料。
+**读图抓住两组要点**：
+
+- **三条硬不变量（对齐专题导航）**：
+  1. **受理 ≠ 完成**：`[2]` 拿到 `sandbox_id` 时 `execd` 未验，`[6]` 收到 `204` 时 Pod 可能仍在；
+  2. **基建故障 ≠ `reward = 0`**：`[2]–[4]` 沙箱故障与 Verifier 超时是基建错（分数无效），`[5]` Agent 超时是能力边界；
+  3. **必有回收责任人**：正常与取消走 `[6]` `_finalize`，就绪失败走 `_safe_kill`，调用方崩溃还有 `[7]` 控制器兜底。
+- **两条跨步骤范围**：
+  - **并发名额**：`[1]` 拿到，一直占到 `[6]` 发完删除才释放；
+  - **兜底寿命（`expireTime`，默认 24h）**：`[2]` 建对象时写入，覆盖到 `[7]`（不依赖调用方是否走到 `[6]`）。
+
+后文按编号逐段放大：**§1 限流**放大 `①`，**§2 就绪与健康**放大 `②–④`，**§3 超时归类**放大 `②–⑤`，**§4 回收**放大 `⑥–⑦`；每一步失败、重试与漏删的去向，见 §4 末尾的**失败出口表**。
 
 ---
 
 ## 1. 限流 · 64 条 trial 同时到达，谁让它们排队？（图一 ①）
 
-限流有两道闸，位置不同，挡的东西也不同。
+限流分成三处，位置不同，**保护的对象也不同**，上一层替代不了下一层：
 
-**图三 · 从 RL 训练端到 kube-apiserver 的两道闸**
+| 闸的位置 | 保护谁 | 为什么不能只靠上一层 |
+| :--- | :--- | :--- |
+| **第 1 道闸（调用方）** | 本次实验的并发配额（同时活多少箱、每秒起多少箱） | 只知道自己这 1 个实验，不知道集群里其他训练/评测任务也在起箱 |
+| **中间降频（Harbor 2.0s 轮询）** | 控制面与代理（防等就绪时轮询打爆） | SDK 默认 200ms 问一次；100 个箱子同时等就绪就是 500 QPS，改 2.0s 降 10 倍 |
+| **第 2 道闸（Server 读写令牌桶）** | 底层 `kube-apiserver` / etcd | Server 是多实验共享总入口；`create`/`delete` 过写桶，缓存未命中 `get` 过读桶（默认 `0` = 不限） |
+
+**图二 · 从调用方限流到 `kube-apiserver` 的各层闸门**
 
 ```text
-RL 训练端 · SkyRL HarborGenerator._harbor_agent_loop
-  async with self._rate_limiter:         第 1 道闸（调用方）
-      │  acquire()：先取速率令牌（trajectories_per_second）
-      │             再取并发名额（max_concurrency）
-      └─ results = await trial.run()     名额一直占到 trial.run() 返回，包括 _finalize 删沙箱
-           │
-           ▼
-Harbor OpenSandboxEnvironment._wait_until_ready
-      每 health_check_poll_interval_sec = 2.0 秒探一次      不用 SDK 默认的 200ms，减少控制面请求
-           │
-           ▼
-OpenSandbox Server · K8s 客户端
-      write_qps / read_qps 令牌桶                            第 2 道闸（服务端，默认 0 = 不限）
-           │                                                 已读：OpenSandbox Topic 02 Step 001
-           ▼
-kube-apiserver（本篇不展开）
+  调用方限流            Harbor Env           Server(K8sClient)            apiserver  | 注释
+[1]  * _acquire_rate_token   |                       |                        |      | 闸1a(仅SkyRL): Lock+sleep 限启动速率，不需释放
+     * semaphore.acquire()   |                       |                        |      | 闸1b(SkyRL/TrialQueue): Semaphore 限并发箱数
+     |. await trial.run() ..>|                       |                        |      | 拿到准入后才进 trial（TrialQueue 含重试退避）
+
+[2]  |                       |-- Sandbox.create() -->|                        |      | 发出建箱请求
+     |                       |                       * _write_limiter.acquire |      | 闸2写: write_qps>0 时 threading+sleep
+     |                       |                       |- create BatchSandbox ->|      | 保护 apiserver/etcd 不被多实验写爆
+
+[3]  |                       |- get_info() 每2.0s -->|                        |      | 降频轮询(弃 SDK 200ms)，防压垮控制面
+     |                       |                       * _read_limiter.acquire  |      | 闸2读: informer 缓存未命中且 read_qps>0 时限速
+     |                       |                       |-- get BatchSandbox --->|      | 读状态判终态（[2] 等 Running 未命中也走此闸）
+
+[6]  |                       |--- sandbox.kill() --->|                        |      | 收尾发删（delete_custom_object 同样过闸2写）
+     |<.. trial.run() 返回 ..|                       |                        |      | 退出 async with 块
+     * semaphore.release()   |                       |                        |      | 名额占用从 [1] 到这里，此刻才放行下一条
 ```
 
-按顺序读：
+> **`[4]–[5]` 为何不在图里**：任务自检（`[4]`）与 Agent / Verifier 执行（`[5]`）走容器 `execd` 数据面，不读写 K8s 对象、不消耗 `apiserver` 额度（若配 `use_server_proxy=True`，仅经 Server 代理转发）。
 
-- **看第 1 道闸包住了什么。** SkyRL 把 `trial.run()` 整个放进 `async with self._rate_limiter`。名额从起箱前占到删箱后，所以 `max_concurrency` 限的是「同时存在的沙箱数」，不只是「同时发出的创建请求数」。[SkyRL 调用处](https://github.com/skyrl-project/SkyRL/blob/0c1a0f02cd5726ffe28f41cb8f1e75f14c573a95/skyrl/integration/harbor/harbor_generator.py#L400-L404) · [AsyncRateLimiter.acquire](https://github.com/skyrl-project/SkyRL/blob/0c1a0f02cd5726ffe28f41cb8f1e75f14c573a95/skyrl/train/utils/rate_limiter.py#L136-L148)
-- **看 Harbor 自己跑批时的闸。** `TrialQueue._run_trial` 用 `async with self._semaphore` 包住 `_execute_trial_with_retries`，并发上限是 `n_concurrent_trials`（默认 4）。重试和两次重试之间的退避等待都在这个块里，所以重试期间名额不释放。[TrialQueue](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/queue.py#L194-L242) · [n_concurrent_trials](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/models/job/config.py#L421-L428)
-- **看探测频率也是限流。** Harbor 在注释里写明：不用 SDK 自带的 200ms 健康轮询，因为经过 server proxy 时高并发会压垮控制面并放大 429。[_wait_until_ready 注释](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/opensandbox.py#L453-L462)
-- **看第 2 道闸。** OpenSandbox Server 的 K8s 客户端在 `write_qps > 0` 时先取写令牌再提交对象。这是服务端保护 kube-apiserver 的闸，与 RL 训练端的名额无关。[client.py 令牌桶](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/services/k8s/client.py#L60-L70) · [已读：Step 001 · Server 提交 BatchSandbox](../../../../repositories/opensandbox/topics/02-kubernetes-backend/steps/step-001-create-batchsandbox/README.md)
+按图二编号补三处图里画不出的细节：
+
+- **`[1]→[6]` 名额包住整次生命周期（而不只是起箱瞬间）。** SkyRL 用 `async with self._rate_limiter` 包住整次 `trial.run()`（速率令牌消耗后按时间补、无需释放，`__aexit__` 才释并发名额）；Harbor 独立跑批用 `TrialQueue` 的 `asyncio.Semaphore`（默认 `n_concurrent_trials = 4`，无速率令牌），连重试与退避等待也不释放名额。两者限的都是「同时存活的沙箱数」。[SkyRL 调用处](https://github.com/skyrl-project/SkyRL/blob/0c1a0f02cd5726ffe28f41cb8f1e75f14c573a95/skyrl/integration/harbor/harbor_generator.py#L400-L404) · [AsyncRateLimiter](https://github.com/skyrl-project/SkyRL/blob/0c1a0f02cd5726ffe28f41cb8f1e75f14c573a95/skyrl/train/utils/rate_limiter.py#L61-L165) · [TrialQueue](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/queue.py#L194-L242) · [n_concurrent_trials](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/models/job/config.py#L421-L428)
+- **`[3]` 轮询从 200ms 降到 2.0s 的真实诱因。** Harbor 注释写明：走 `server proxy` 高并发探活会压垮控制面并放大 `429`，故放弃 SDK 默认 200ms。[_wait_until_ready 注释](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/opensandbox.py#L453-L462)
+- **`[2][3][6]` Server 令牌桶默认关闭（`0` = 不限）。** 开启后在同步 K8s 客户端线程里用 `threading.Lock` + `time.sleep` 兜底（建/删过写桶，informer 缓存未命中读过读桶），保护 `kube-apiserver`，与调用方 `asyncio` 限流完全解耦。[client.py 令牌桶](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/services/k8s/client.py#L60-L70) · [读写删调用点](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/services/k8s/client.py#L191-L248) · [已读：Step 001 · Server 提交 BatchSandbox](../../../../repositories/opensandbox/topics/02-kubernetes-backend/steps/step-001-create-batchsandbox/README.md)
 
 ---
 
 ## 2. 就绪与健康 · 拿到 `sandbox_id` 之后，凭什么说它能用了？（图一 ②–④）
 
-「就绪」有三层，信号各不相同：
+拿到 `sandbox_id` 不代表就能干活——要依次过三关：**`[2]` 申请（Pod 起好有 IP） → `[3]` 探活（`execd` 能收命令） → `[4]` 自检（容器内任务环境可用）**。将 `Harbor` 拆为 `Harbor Trial` 与 `OpenSandboxEnv` 两道泳道后，每一关先走完正常闭环，紧接 `+-若错` 波浪线看报错与删箱函数调用链，中间以 `[*分界]` 标出句柄入账与删箱权移交点。
 
-| 层 | 谁判断 | 信号 | 失败时 |
-| :--- | :--- | :--- | :--- |
-| 工作负载已运行 | OpenSandbox Server `_wait_for_sandbox_ready` | BatchSandbox 状态为 Running 且有 IP | Server 回滚删除工作负载，返回错误 |
-| 执行端可访问 | Harbor `_wait_until_ready` | `sandbox.is_healthy()`（到达 `execd`） | 见下图 |
-| 任务环境可用 | Harbor `run_healthcheck` | 任务配置的检查命令返回 0 | `HealthcheckError` → `SANDBOX_FAILED` |
+**图三 · 三关就绪、句柄入账分界与报错删箱调用链（图一 `[2]–[4]`，5 泳道）**
 
-Harbor 用 `skip_health_check=True` 创建，先拿到 ID 写进日志，再跑自己的就绪等待。这样卡住的沙箱也能在日志里查到 ID。
-
-**图四 · `OpenSandboxEnvironment._create_sandbox` 的就绪等待**
+> 图例：`--->` 正常跨进程请求，`...>` 正常进程内/异步，`~~~>` **报错与删箱调用链**；竖线上 `*` **句柄入账分界**、`!` **出事层**、`X` **第一删箱层**、`@` **K8s 24h 兜底**。
 
 ```text
-@retry（最多 3 次，只重试 SDK 的瞬态异常：SandboxApiException、PoolEmptyException 等）
-_create_sandbox(sdk)
-├─ Sandbox.create(..., skip_health_check=True,
-│                 timeout=sandbox_timeout_sec,       # 默认 24h → 服务端 expireTime
-│                 ready_timeout=ready_timeout_sec)   # 默认 24h
-├─ 记录 sandbox_id
-└─ _wait_until_ready(sandbox)                        # 循环
-     ├─ _terminal_provisioning_failure()             # get_info() 状态为 Failed / Terminated ?
-     │     └─ 是 → raise RuntimeError(真实原因，如镜像拉取失败)       快速失败
-     ├─ is_healthy()                                 # 探测出错按「还没好」处理，继续等
-     ├─ 健康 → return
-     ├─ 超过 ready_timeout_sec → raise TimeoutError
-     └─ sleep(2.0)
-   以上任何异常（含取消）→ _safe_kill(sandbox) 后再抛出
+   Harbor Trial        OpenSandboxEnv             Server                K8s控制器       容器(execd)      | 注释
+[2]申请 |. wait_for(start) ..>|                      |                      |                |           | Trial._prepare 启环境，外层套 600s 超时
+        |                     |- create(skip=True) ->|                      |                |           | _create_sandbox 调 SDK(@retry x3)
+        |                     |                      |- create_workload() ->|                |           | 建 BatchSandbox，写 24h expireTime
+        |                     |                      |                      |. 拉镜像起Pod .>|           | 控制器起 Pod 与容器 execd
+        |                     |                      |<.. Running+Pod IP ...|                |           | 写回状态，_wait_for_sandbox_ready 确认
+        |                     |<-- sandbox_id+端点 --|                      |                |           | 仅受理：记 ID 日志并拿 execd 端点，进 [3]
+ +-若错 |                     |                      |                      ! Pod失败/超时   |           | [错] 出事层: K8s/Pod 或 Server 超时
+   回滚 |                     |                      X~ delete_workload() ~>@                |           | [错] 第一删箱 [Server] 回滚（败则@24h）
+   抛错 |                     |<~~ raise SDK 异常 ~~~|                      |                |           | [错] 仅瞬态 SDK 错 @retry(x3)，其余上抛
+
+[3]探活 |                     |---- get_info() ----->|                      |                |           | 默认路径循环①：先查终态(Failed快败)
+        |                     |--------------------- is_healthy() 每2s --------------------->|           | 循环②：用 Server 给的端点直连探 execd(吞错)
+        |                     |<---------------------- healthy = True -----------------------|           | 探活通过，退出 _wait_until_ready
+ +-若错 |                     |                      |                      |                ! execd卡住 | [错] 出事层: execd 无响应 / 进 Failed
+   触发 !~~ Timeout/Cancel ~~>|                      |                      |                |           | [错] Trial 600s 取消，或 get_info 快败
+   自删 |                     X~ _safe_kill->kill ~~>|                      |                |           | [错] 第一删箱 [Env]：_sandbox 仍 None
+   落底 |                     |                      |~ delete_workload() ~>@                |           | [错] Server 置删标；失败靠 K8s @24h
+
+[*分界] |                     * self._sandbox=sb     |                      |                |           | 句柄入账！此后删箱权正式移交 Trial
+        |                     |----------------- create_dirs/chmod/upload ------------------>|           | 初始化目录与环境文件(仍在600s内，败归Trial删)
+        |<... start() 返回 ...|                      |                      |                |           | 600s 环境启动超时到此结束，回 Trial._prepare
+
+[4]自检 |. run_healthcheck ..>|                      |                      |                |           | 任务配置了健康检查才执行
+        |                     |---------------------- exec(自检命令) ----------------------->|           | 容器内跑任务自检脚本
+        |                     |<-------------------------- exit 0 ---------------------------|           | 环境就绪，交回 Trial 进图一 [5] Agent
+ +-若错 |                     |                      |                      |                ! 连续非0   | [错] 出事层: 容器任务环境（达 retries）
+   上抛 |                     |<~~~~~~~~~~~~~~~~~~~~~ HealthcheckError ~~~~~~~~~~~~~~~~~~~~~~|           | [错] run_healthcheck 连续非 0 后抛错
+   归类 |<~~ SANDBOX_FAILED ~~|                      |                      |                |           | [错] Trial 归类基建错(分数无效)进finally
+   收尾 X~ _finalize->stop ~~>|                      |                      |                |           | [错] 第一删箱 [Trial]：shield 调 stop()
+   发删 |                     |~~ sandbox.kill() ~~~>|                      |                |           | [错] Env 读 self._sandbox 发删
+   落底 |                     |                      |~ delete_workload() ~>@                |           | [错] Server 置删标；失败靠 K8s @24h
 ```
 
-按顺序读：
+> **注意**：`[2]` 返回的是 `sandbox_id`（逻辑沙箱 ID），不是 Pod 名；可用句柄要到 `[*分界]` 才写入 `self._sandbox`。
 
-- **看为什么探测出错不往外抛。** `_create_sandbox` 带 `@retry`。如果一次探测异常被当成瞬态 SDK 错误抛出去，重试会再创建一份沙箱，前一份就成了孤儿，要等服务端超时（默认 24 小时）才被删。所以探测异常只记为「还没好」。[就绪等待](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/opensandbox.py#L453-L502)
-- **看为什么要 `_safe_kill`。** 就绪失败时，`start()` 还没把沙箱赋给 `self._sandbox`，之后 `stop()` 看到的是 `None`，什么也不删。所以 `_create_sandbox` 必须在抛出前自己删掉它。[_create_sandbox 与 _safe_kill](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/opensandbox.py#L378-L451)
-- **看任务健康检查。** `Trial._prepare` 在环境启动后调用 `run_healthcheck()`。启动期内的失败不计数，之后连续失败达到 `retries` 次抛 `HealthcheckError`，归 `SANDBOX_FAILED`。[_prepare](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L641-L658) · [run_healthcheck](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/base.py#L1560-L1612)
+按图三编号补三处源码细节：
+
+- **`[2]` 为何 `skip_health_check=True` 且区分瞬态重试。** `create()` 过了 Server 侧 `_wait_for_sandbox_ready`（Running 且有 IP）就先返回 `sandbox_id`（SDK 同时取好 `execd` 端点）记日志，避免卡在 `[3]` 时无 ID 可查；`[2]` 失败由 Server 原地回滚删除，抛回后仅瞬态 SDK 异常触发 `@retry(最多 3 次)`。[_create_sandbox](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/opensandbox.py#L378-L435) · [SDK _launch 端点注入](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/sdks/sandbox/python/src/opensandbox/sandbox.py#L750-L790) · [Server 创建回滚](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/services/k8s/kubernetes_service.py#L1163-L1300)
+- **`[3]` 与 `[*分界]` 为何吞探测异常、分界前后删箱人不同。** Harbor 默认 `_skip_health_check=False` 进入 `_wait_until_ready`（查终态 → 用 Server 所给端点直连 `is_healthy()` 探 `execd`，可配 `use_server_proxy=True` 走代理 → 判超时 → `sleep(2.0)`）；探测异常必须吞掉当「还没好」，防止冒泡触发 `@retry` 再起新箱造孤儿。`[*分界]` 前 `self._sandbox` 仍是 `None`，异常必须由 `_create_sandbox` 调 `_safe_kill` 自删；过 `[*分界]` 入账后，`start()` 还会建目录、`chmod 777` 并上传任务环境目录（仍在 600s 超时内），此后任何失败均由 `Trial._finalize -> stop()` 删箱。[start 与 _safe_kill](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/opensandbox.py#L421-L568)
+- **`[4]` 任务健康检查归类。** `Trial._prepare` 在 `start()` 返回后调用 `run_healthcheck()`；启动期内的失败不计数，之后连续失败达到 `retries` 次抛 `HealthcheckError`，归 `SANDBOX_FAILED`，走 `_finalize` 删箱。[_prepare](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L641-L658) · [run_healthcheck](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/base.py#L1560-L1612)
 
 ---
 
 ## 3. 超时 · 几层超时套在一起，哪一层先响，算谁的错？（图一 ②–⑤）
 
-**图五 · `trial-17` 里嵌套的超时**
+沿用与前两节一致的 5 泳道，最左加一道 `SkyRL` 看 RL 训练端的二次裁决。竖线上的 `!` 标出**哪一层的计时器先响**，箭头标出它截断了谁、往左传回什么结果。
+
+**图四 · 嵌套超时的触发层、截断方向与双端归类（5 泳道）**
+
+> 图例：`!` 为计时器触发点，`~~~>` 为超时取消/异常传播，`...>` 为向调用方交回结果或状态。
 
 ```text
-沙箱寿命 sandbox_timeout_sec（默认 24h）→ 服务端 expireTime，到期由控制器删除        最外层兜底
-└─ Trial
-   ├─ 环境启动 asyncio.wait_for(start(), environment_build_timeout)  默认 build_timeout_sec = 600s × 倍率
-   │    └─ _wait_until_ready 的 ready_timeout_sec（默认 24h，实际先被外层 600s 截断）
-   ├─ Agent 执行 asyncio.wait_for(run(...), Agent 超时)
-   │    └─ 单条命令 exec(timeout_sec=...)  交给 SDK 的命令选项
-   └─ Verifier asyncio.wait_for(verify(), Verifier 超时)
+      SkyRL         Harbor Trial            Env / SDK             Server           K8s/execd            | 谁先响 & 算谁的错
+[2]    |                  |                     |<~ 60s create超时 ~~!                 |                | Server(60s) 先于600s响：回滚删CR，Env @retry(x3)
+[2-3]  |                  !~~ 600s 取消start ~~>|                    |                 |                | 截断内层24h ready_timeout -> SANDBOX_FAILED
+       |<.. 无评分结果 ...|                     |                    |                 |                | SkyRL: 换新 Trial 重试(<=2次)，仍败置 mask=[0]
+
+[5]内  |                  |                     |<......... 单命令 exec 超时 ..........!                | 转 ExecResult(rc=1) 回给 Agent，不炸整次 Trial
+[5]外  |                  ! AgentTimeout        |                    |                 |                | Harbor: AGENT_EXHAUSTED_BUDGET -> 【有效分】
+       |<. agent_timeout .|                     |                    |                 |                | SkyRL 二次裁决: 不重试，置 loss_mask=[0] 不进梯度
+[5]评  |                  ! VerifierTimeout     |                    |                 |                | Harbor: VERIFIER_FAILED(无效分)；SkyRL 无评分重试
+
+[任意] |                  ! CancelledError      |                    |                 |                | 外部取消 -> CANCELLED(无效分)，finally shield 删箱
+[7]    |                  |                     |                    |                 ! 24h expireTime | 最外层兜底：调用方崩溃漏删时，K8s 控制器到期强删
 ```
 
-| 哪层先响 | 抛出的异常 | `ErrorPolicy` 归类 | 是否重跑 | 分数是否有效 |
-| :--- | :--- | :--- | :---: | :---: |
-| 环境启动超过 600s | `EnvironmentStartTimeoutError` | `SANDBOX_FAILED` | 是 | 否 |
-| 沙箱进入 Failed（如镜像拉取失败） | `RuntimeError`（快速失败） | 不在表内 → `UNCLASSIFIED` | 是 | 否 |
-| 任务健康检查连续失败 | `HealthcheckError` | `SANDBOX_FAILED` | 是 | 否 |
-| Agent 用完时间 | `AgentTimeoutError` | `AGENT_EXHAUSTED_BUDGET` | 否 | **是**（能力边界） |
-| Verifier 超时 | `VerifierTimeoutError` | `VERIFIER_FAILED` | 否 | 否 |
-| 整个 trial 被取消 | `CancelledError` | `CANCELLED` | 否 | 否 |
+| 哪层先响（图一步骤） | 抛出的异常 / 返回 | Harbor 评测（`ErrorPolicy`） | SkyRL 训练端（`HarborGenerator`） |
+| :--- | :--- | :--- | :--- |
+| **`[2]` Server 创建超 60s** | SDK 超时异常 | 瞬态错由 `Env` `@retry(x3)` | 若最终无评分：换新 Trial 重试（≤2 次），仍败 `loss_mask=[0]` |
+| **`[2]–[3]` 环境启动超 600s** | `EnvironmentStartTimeoutError` | `SANDBOX_FAILED`（无效分，可重跑） | 无评分结果 → 重试 ≤2 次，仍败 `loss_mask=[0]` |
+| **`[5]` 单条 `exec` 超时** | `ExecResult(return_code=1)` | 交回 Agent 自行处理，不终结 Trial | 不直接触发 trajectory 失败 |
+| **`[5]` Agent 用完总预算** | `AgentTimeoutError` | `AGENT_EXHAUSTED_BUDGET`（**有效分**，能力边界） | **不重试，直接置 `loss_mask=[0]` 不进梯度** |
+| **`[5]` Verifier 超时** | `VerifierTimeoutError` | `VERIFIER_FAILED`（无效分，不重跑） | 无评分结果 → 重试 ≤2 次，仍败 `loss_mask=[0]` |
+| **任意步外部取消** | `CancelledError` | `CANCELLED`（无效分，不重跑） | 退出或无评分归入失败 |
 
-- **看外层超时怎样截断内层。** `ready_timeout_sec` 默认 24 小时，但 `_start_agent_environment` 用 `asyncio.wait_for` 包住 `start()`，600 秒到期时取消里面的就绪等待。取消落到 `_wait_until_ready` 的异常分支，先 `_safe_kill`，再由外层改抛 `EnvironmentStartTimeoutError`。[_start_agent_environment](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L1853-L1864) · [build_timeout_sec 默认值](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/models/task/config.py#L436)
-- **看「Agent 超时」和「沙箱超时」为什么分开。** 前者是 Agent 在预算内没做完，分数仍是有效测量；后者是基建没准备好，分数无效、可以重跑。这就是第一条不变量落在代码里的样子。[Agent 超时](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L769-L780) · [ErrorPolicy](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/models/trial/error_policy.py#L39-L130)
-- **看 RL 训练端怎样用这些结果。** SkyRL 的 `HarborGenerator` 自己再判一次：没有评分结果就换一个新 Trial 重来（每条轨迹最多尝试 2 次），仍失败则 loss mask 置 `[0]`，不进梯度；`AgentTimeoutError` 不重试，也置 loss mask。这与 Harbor 把 Agent 超时视为有效分不同，说明「超时算谁的」最终由接入的框架决定。[SkyRL 重试与 loss mask](https://github.com/skyrl-project/SkyRL/blob/0c1a0f02cd5726ffe28f41cb8f1e75f14c573a95/skyrl/integration/harbor/harbor_generator.py#L380-L462)
+- **看两处“短计时器先响 / 截断长计时器”。** `[2]` 里 Server 的 `sandbox_create_timeout_seconds` 默认 **60s**，会先于 Harbor 外层 **600s** 触发并原地回滚；到了 `[3]`，内层 `ready_timeout_sec` 默认 **24h**，但外层 `_start_agent_environment` 用 `asyncio.wait_for(..., 600s)` 包住 `start()`，600s 到期直接取消内层轮询（经 `_safe_kill` 后改抛 `EnvironmentStartTimeoutError`）。（非超时的镜像拉取 `Failed` 与 `HealthcheckError` 已在 §2 与 §4 出口表归类，上表不再重复。）[Server 60s 默认值](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/config.py#L878-L882) · [_start_agent_environment](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L1853-L1864) · [build_timeout_sec 默认值](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/models/task/config.py#L436)
+- **看单命令超时 vs「Agent 超时」vs「沙箱超时」。** 单条 `exec(timeout_sec=...)` 超时在 `opensandbox.py` 里被转成 `ExecResult(return_code=1)` 交回 Agent，不会直接炸掉整次 Trial；整段 `AgentTimeoutError` 是预算耗尽（Harbor 算有效测量），而沙箱/Verifier 超时是基建故障（分数无效）。[exec 返回码兜底](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/opensandbox.py#L710-L727) · [Agent 超时](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L769-L780) · [ErrorPolicy](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/models/trial/error_policy.py#L39-L130)
+- **看 RL 训练端的二次裁决。** SkyRL 的 `HarborGenerator` 拿到 `TrialResult` 后再判一次：无 `verifier_result` 则换新 Trial 重来（最多 2 次），仍失败置 `loss_mask = [0]`；遇到 `AgentTimeoutError` 则直接 `break` 不重试，同样置 `loss_mask = [0]` 不进梯度——说明「超时算不算训练信号」最终由接入的 RL 框架决定。[SkyRL 重试与 loss mask](https://github.com/skyrl-project/SkyRL/blob/0c1a0f02cd5726ffe28f41cb8f1e75f14c573a95/skyrl/integration/harbor/harbor_generator.py#L400-L462)
 
 > **尚未核对：** Agent 超时取消的是本地协程。远端 `execd` 里正在跑的命令是否随之停止，本篇没有核对；Harbor 在 `_finalize` 删除整份沙箱，命令随沙箱一起结束。
 
@@ -150,53 +203,44 @@ _create_sandbox(sdk)
 
 ## 4. 回收 · 删除请求发出之后，沙箱什么时候真的没了？（图一 ⑥–⑦）
 
-**图六 · 正常收尾时的回收接力**
+**图五 · 正常收尾时的回收接力**
 
 ```text
-Harbor · Trial.run()                    OpenSandbox Server                  OpenSandbox 控制器
-───────────────────                     ──────────────────                  ──────────────────
+Harbor · Trial.run()                    OpenSandbox Server                         OpenSandbox 控制器
+--------------------                    ------------------                         ------------------
 finally: _finalize()
- └─ _stop_agent_environment()
-     │  已停过则直接返回（幂等）
-     └─ asyncio.shield(stop(delete=True))
-          └─ sandbox.kill() ──────────► delete_sandbox(id)
-             sandbox.close()             └─ delete_workload()
-                                             提交 BatchSandbox 删除后立即返回 ──► reconcileDeletion()
-             ◄──────── 204 ──────────────                                         ├─ 清理任务
-                                                                                  ├─ 直连 Pod：逐个删除，3 秒后再查
-                                                                                  └─ Pod 都没了 → 移除 finalizer
+ +- _stop_agent_environment()
+     |  已停过则直接返回 (幂等)
+     +- asyncio.shield(stop(delete=True))
+          +- sandbox.kill() ----------> delete_sandbox(id)
+             sandbox.close()             +- delete_workload()
+                                             提交 BatchSandbox 删除后立即返回 ---> reconcileDeletion()
+             <-------- 204 -------------                                            +- 清理任务
+                                                                                    +- 直连 Pod: 逐个删除, 3s 后再查
+                                                                                    +- Pod 都没了 -> 移除 finalizer
 ```
 
 按顺序读：
 
-- **看 `asyncio.shield`。** trial 被取消时，`Trial.run()` 的 `finally` 仍会走 `_finalize`。删除被 `shield` 包住，外面的取消不会打断它；`_is_agent_environment_stopped` 保证只删一次。删除失败时只记录异常，不再抛出。[run](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L601-L667) · [_stop_agent_environment](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L2039-L2060) · [stop](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/opensandbox.py#L557-L568)
+- **看 `asyncio.shield` 与独立 Verifier 沙箱。** trial 被取消时，`Trial.run()` 的 `finally` 仍会走 `_finalize`。删除被 `shield` 包住，外面的取消不会打断它；`_is_agent_environment_stopped` 保证只删一次，删除失败时只记录异常、不再抛出。若任务启用了独立 Verifier 沙箱（`separate` 模式），同样在它自己的 `finally` 里用 `shield(env.stop(...))` 独立回收。[run](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L601-L667) · [_stop_agent_environment](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L2039-L2060) · [separate verifier env](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L1112-L1135) · [stop](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/opensandbox.py#L557-L568)
 - **看 `204` 确认了什么。** `delete_workload` 的文档写明：删除请求在 Kubernetes 里异步执行，方法返回不代表沙箱里的运行已经终止，之后的 404 也只是「受理层面」的结果。真正删 Pod 的是控制器的 `reconcileDeletion`。[delete_workload](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/services/k8s/batchsandbox_provider.py#L928-L949) · [reconcileDeletion](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/kubernetes/internal/controller/batchsandbox_deletion.go#L32-L77) · [已读：Topic 01 Step 003 · destroy()](../../../../repositories/opensandbox/topics/01-sandbox-core/steps/step-003-destroy-sandbox/README.md)
+- **看终极兜底（调用方没删成或进程直接崩溃时）。** 就绪期（`[*分界]` 前后）的分层回滚与 `_safe_kill` 已在 §2 图三讲清；万一 `kill()` 本身失败或调用方进程直接崩溃，控制器会在 `expireTime` 到期后强制删除 `BatchSandbox`（Harbor 默认寿命 **24 小时**，高并发下大量漏删会在这 24 小时内一直占着集群资源）。[expireTime 计算](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/services/k8s/create_helpers.py#L73-L75) · [控制器到期删除](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/kubernetes/internal/controller/batchsandbox_controller.go#L138-L154)
 
-**兜底：调用方没删成时，谁来删？**
+**失败出口总表：按图一的步骤编号 `[1]–[6]`**
 
-| 漏删的情形 | 兜底者 | 依据 |
-| :--- | :--- | :--- |
-| 就绪失败或取消时 `self._sandbox` 还是 `None` | Harbor `_safe_kill` | [_create_sandbox](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/environments/opensandbox.py#L423-L451) |
-| Server 自己等就绪失败 | Server 回滚删除工作负载 | [create_sandbox 回滚](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/services/k8s/kubernetes_service.py#L1238-L1300) |
-| 独立 Verifier 沙箱 | `finally` 里 `shield(env.stop(...))` | [separate verifier env](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/trial/trial.py#L1112-L1135) |
-| `kill()` 本身失败，或调用方进程崩溃 | 控制器在 `expireTime` 到期后删除 BatchSandbox（Harbor 默认寿命 24 小时） | [expireTime 计算](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/server/opensandbox_server/services/k8s/create_helpers.py#L73-L75) · [控制器到期删除](https://github.com/opensandbox-group/OpenSandbox/blob/c86fd198fe45474bfc6394da10b033396e33b3d1/kubernetes/internal/controller/batchsandbox_controller.go#L138-L154) |
-
-最后一行说明：兜底存在，但默认要等 24 小时。高并发下大量漏删的沙箱会在这段时间里占着资源。
-
-**失败出口：按图一的步骤编号**
-
-| 步骤 | 出口 | 异常 → 归类 | 样本去哪 | 沙箱由谁删 |
+| 步骤 | 出口 | 异常 → Harbor 归类 | 样本去哪（Harbor / SkyRL） | 沙箱由谁删 |
 | :--- | :--- | :--- | :--- | :--- |
-| ① | 名额用完 | 不报错，排队等待 | — | 尚未创建 |
-| ② | 创建时 SDK 瞬态错误 | `@retry` 最多 3 次 | 重试成功则继续 | 未拿到 ID 时无需删 |
-| ③ | 沙箱进入 Failed | `RuntimeError` → `UNCLASSIFIED` | 分数无效，可重跑 | `_safe_kill` |
-| ③ | 超过环境启动超时 | `EnvironmentStartTimeoutError` → `SANDBOX_FAILED` | 分数无效，可重跑 | `_safe_kill` |
-| ④ | 任务健康检查失败 | `HealthcheckError` → `SANDBOX_FAILED` | 分数无效，可重跑 | `_finalize` |
-| ⑤ | Agent 超时 | `AgentTimeoutError` → `AGENT_EXHAUSTED_BUDGET` | Harbor：有效分；SkyRL：loss mask `[0]` | `_finalize` |
-| 任意步 | trial 被取消 | `CancelledError` → `CANCELLED` | 分数无效 | `_finalize`（`shield`） |
-| ⑥ | `kill()` 失败 | 记录异常，不再抛出 | 取决于此前是否已有异常 | 控制器到期删除 |
+| `[1]` | 名额用完 | 不报错，排队等待 | — | 尚未创建 |
+| `[2]` | Server 60s 创建超时 / SDK 瞬态错 | `@retry` 最多 3 次；耗尽或非瞬态错上抛 | 重试成功则继续；最终无评分则无效（可重跑） | Server 原地回滚删 CR（未拿 ID 则无需删） |
+| `[3]` | 沙箱进入 `Failed` 终态 | `RuntimeError` → `UNCLASSIFIED` | 分数无效，可重跑 | `Env._safe_kill`（句柄尚为 `None`） |
+| `[3]` | 超过 600s 环境启动超时（`[*分界]` 前） | `EnvironmentStartTimeoutError` → `SANDBOX_FAILED` | 分数无效，可重跑 | `Env._safe_kill`（若在 `[*分界]` 后初始化失败则走 `_finalize`） |
+| `[4]` | 任务健康检查连续失败 | `HealthcheckError` → `SANDBOX_FAILED` | 分数无效，可重跑 | `Trial._finalize`（句柄已在 `[*分界]` 入账） |
+| `[5]` | Agent 用完总时间 | `AgentTimeoutError` → `AGENT_EXHAUSTED_BUDGET` | Harbor：**有效分**；SkyRL：不重试，置 `loss_mask=[0]` | `Trial._finalize` |
+| `[5]` | Verifier 超时 | `VerifierTimeoutError` → `VERIFIER_FAILED` | Harbor：分数无效（不重跑）；SkyRL：无评分重试 ≤2 次，仍败 `mask=[0]` | `Trial._finalize`（独立 Verifier 箱另走自身 `shield(stop)`） |
+| 任意步 | trial 被外部取消 | `CancelledError` → `CANCELLED` | 分数无效 | `[*分界]` 前 `_safe_kill`；`[*分界]` 后 `_finalize`（`shield`） |
+| `[6]` | `kill()` 失败或调用方崩溃 | 记录异常，不再抛出 | 取决于此前是否已有结果 | K8s 控制器 `expireTime`（默认 24h）到期删除 |
 
-「分数无效，可重跑」对应 Harbor 的 `ErrorPolicy`。`TrialQueue` 默认 `max_retries = 0`，是否真的重跑取决于配置；SkyRL 另有自己的重试与 loss mask 规则，见 §3。[RetryConfig](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/models/job/config.py#L292-L324)
+「分数无效，可重跑」对应 Harbor 的 `ErrorPolicy`。`TrialQueue` 默认 `max_retries = 0`，是否真的重跑取决于配置；SkyRL 另有自己的重试（最多 2 次）与 `loss_mask` 规则，见 §3。[RetryConfig](https://github.com/harbor-framework/harbor/blob/fdba28fc411e47e8765420a1a063b4918fce3def/src/harbor/models/job/config.py#L292-L324)
 
 ---
 
