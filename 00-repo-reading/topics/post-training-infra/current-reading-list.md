@@ -66,7 +66,7 @@
 
 ## 二、表外两项硬性基础补充（两方共同提醒）
 
-- [ ] **Python `asyncio` 与并发工程**：任务取消、超时、信号量/队列反压、异常传播与资源清理 → [Python 异步与并发完整课程规划](../../../python-async-reference/curriculum.md)
+- [ ] **Python `asyncio` 与并发工程**：任务取消、超时、信号量/队列反压、异常传播与资源清理 → [Python 异步与并发完整课程规划](../../../python-async-reference/curriculum.md) · [RL Infra 实战异步避坑实验室](asyncio-pitfalls/README.md)
 - [ ] **Kubernetes 与容器集群排障**：Pod 调度与生命周期、镜像/网络/资源配额与 OOM 排障（开源 RL 框架普遍将 K8s 编排剥离到外部沙箱层） → [OpenSandbox 阅读入口](../../repositories/opensandbox/README.md) · [Kubernetes 专题入口](../../repositories/kubernetes/README.md)
 
 ---
@@ -149,8 +149,8 @@
 **19. [#21 增量 / 差分权重同步（Delta Weight Sync）](#reading-21)**　[D04 · 单方推荐 · 已有精读材料]<br>
 └─ 区分差分已发布、主机 checkpoint 已重建、推理 GPU 已切换三个时刻。部分 rank 更新失败时，确认各自还能从哪份基线恢复（首读守住上述三时刻与基线恢复边界即可，不必深陷逐仓实现）。
 
-**20. [#11 Tinker API / 训练服务化接口](#reading-11)**　[D05 · P1]<br>
-└─ 最后回到算法团队的视角：提交训练工作后，接口怎样交回结果、版本与失败信息？用前面读过的实际链路判断哪些状态应向调用方公开。
+**20. [#11 Tinker API / 训练服务化接口](#reading-11)**　[D05 · P1 · **基本确定不读**]<br>
+└─ 最后回到算法团队的视角：提交训练工作后，接口怎样交回结果、版本与失败信息？用前面读过的实际链路判断哪些状态应向调用方公开。（2026-12-10 用户确认：本项基本确定不读；偏底层训练引擎、通信与特定算法 `#10 / #16 / #18 / #19 / #20 / #21` 暂缓保留，后续有空按需回看。）
 
 ### 两条全程并行的基础线
 

@@ -9,12 +9,11 @@
 > 2. **取消必须穿透到远端 + 先刷回包再记轨迹**：客户端超时/断连不会自动停掉后端 GPU 解码，必须凭单轮 `rid` 显式发 `abort`（跨 Router 扇出 `/abort_request`、同进程直调 `engine.abort`，或无法确认停机时租约 Fail-Closed）；必须先确认 HTTP 回包刷写成功再 `record_turn`，严防写入客户端从未收到的“幽灵轮次”。
 > 3. **对外标准 OpenAI 协议，对内原位截留三项训练元数据**：对外给 Agent 返回标准文本与 `tool_calls`，对内必须随响应原位带回真实采样 `output_ids`、`logprobs` 和实际执行本轮的策略版本号（`weight_version` / `global_steps`）。
 >
-> | 线上出什么事 | 脑子里立刻指向哪 | 细节翻哪 |
-> | :--- | :--- | :---: |
-> | 多轮 KV 命中暴跌或引擎槽位冲突 | 查双层 ID：`session_id` 有没有保持粘性、单轮 `rid` 有没有每轮新铸 | `§0 / §1` |
-> | 客户端超时后 GPU 还在白跑（孤儿生成） | 查取消穿透：跨 Router 有没有查 `/workers` 扇出 `abort`，或同进程直调 `engine.abort` | `§1 / §2` |
-> | 训练轨迹多出一轮 Agent 没收到的回复 | 查顺序：是不是先 `record_turn` 后 `_respond` 刷回包（写进了幽灵轮次） | `§1` |
-> | 换权卡顿 5–15s / 断连后显存竞态 | 查准入闸门是否在 `add_request` 即放行（verl）；跨网无法确认停机是否拒扣租约（AReaL） | `§2 / §3` |
+> **线上出事一秒指向**
+> - **多轮 KV 命中暴跌或引擎槽位冲突** → 查双层 ID：`session_id` 有没有保持粘性、单轮 `rid` 有没有每轮新铸（见 `§0 / §1`）
+> - **客户端超时后 GPU 还在白跑（孤儿生成）** → 查取消穿透：跨 Router 有没有查 `/workers` 扇出 `abort`，或同进程直调 `engine.abort`（见 `§1 / §2`）
+> - **训练轨迹多出一轮 Agent 没收到的回复** → 查顺序：是不是先 `record_turn` 后 `_respond` 刷回包，写进了幽灵轮次（见 `§1`）
+> - **换权卡顿 5–15s / 断连后显存竞态** → 查准入闸门是否在 `add_request` 即放行（verl），或跨网无法确认停机是否拒扣租约（AReaL）（见 `§2 / §3`）
 >
 > *明确不用背*：`X-SMG-Routing-Key`、`sock_read=900s`、`499` 状态码、`_park_until_admitted`、`EXECUTION_UNCERTAIN` 等具体字段与行号。
 
@@ -60,9 +59,29 @@
        ──► 正解：必须先成功 flush 回包给客户端，确认未断连后再 record_turn 记入轨迹
 ```
 
-#### 图三 · 三个框架各在哪一层？
+#### 图三 · 共通底座 vs 三家分叉（同一张三列表：第 0 行立共识，列 ② 是分叉根源，列 ③ 被列 ② 决定）
 
-下面把本篇核对的三个框架放在同一张表里，先分清**双层 ID 在哪拆、路由经过谁、取消靠什么停掉远端并带回版本号**。后文 `§1–§3` 依次展开三行。
+先读双横线上方的 **`★ 共通设计`**（全行业共识），再顺着同一列往下看三家落点——**正是因为列 ② 的部署形态不同（隔不隔无状态 HTTP Router），才直接逼出了列 ③ 三种不同的 `abort` 写法**。赶时间不看细则时，只读第 0 行就已拿走骨架。
+
+```text
+               ① 双层 ID 与协议入口              ② 路由与引擎准入（★分叉根源）     ③ 取消穿透与版本回传（被②决定）
+               ──────────────────────────       ───────────────────────────       ──────────────────────────────────
+★ 共通设计     对外：标准 OpenAI 协议            按 session_id 粘性复用前缀 KV；    断连绝不放任 GPU 空跑；
+（三家共识）   对内：session_id(不变)            进引擎前必须与换权窗口互斥         必须原位带回本轮策略版本号 v7
+                    + request_id / rid(每轮新铸)
+════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+Slime          OpenAI HTTP 网关                  隔着独立无状态 sgl-router 进程     不知道分给哪台 → 查 /workers 全员扇出 abort；
+（隔 HTTP 路由）Bearer 令牌作 sid + 新铸 rid     靠 HTTP 头粘性转发给后端引擎       先刷回包再记轨迹(防幽灵)；从响应 meta 拿版本
+
+verl           集群内 RPC 客户端                 同进程直持 AsyncLLM（不隔 HTTP）   不跨网 → 捕获取消直接同进程调 engine.abort；
+（同进程直持）  request_id 作 sid + 新铸 vllm id 换权闭闸挂起，add_request 即放行   直接盖内存态 global_steps 版本号
+
+AReaL          Proxy 代理客户端                  先向 /route 领带版本的租约 Lease   超时无法证明停机 → 拒扣租约并封池(Fail-Closed)；
+（跨网租约兜底）sid + 单次 request_id            发车前与换权/暂停窗口互斥          发车租约直接锁死 weight_version
+```
+
+<details>
+<summary>展开看三家核心类名与字段映射表（改代码 / 查源码时当字典翻，首读无需点开）</summary>
 
 ```text
               ① 双层 ID 与协议入口         ② 路由与引擎准入               ③ 取消穿透与版本回传
@@ -79,6 +98,8 @@ AReaL         OpenAI Proxy / RouteClient   /route 分配带版本的 Lease      
 （租约护栏    session_id + 单次            发车前与 pause/close 互斥      引擎已停时拒扣租约并 fail_pool 封闭池；
  轻对照）     request_id（仅 HTTP 重试复用）                              发车锁死 lease.weight_version
 ```
+
+</details>
 
 ---
 
@@ -149,40 +170,107 @@ Agent / 会话超时器 ──► 取消本地请求（CancelledError / TimeoutE
 
 接着图三第二行。如果 Agent 循环就跑在集群内部的协程里（如 `verl` 的 `ToolAgentLoop`），再走跨进程 HTTP 序列化和 Router 扇出就不划算了。`verl` 把每个推理副本做成 `vLLMHttpServer` Ray Actor，**在同一个进程里直接持有 `self.engine`（`AsyncLLM`）**（[verl 4f35088dd0](https://github.com/verl-project/verl/tree/4f35088dd0e9ff4b914a42db3f6b1ba05e07628e)），对外暴露 HTTP、对内直走 Ray RPC。
 
-**图五-1 · 第一幕：同进程直持引擎后，取消为什么不用跨网扇出？**
+**图五-1 · 第一幕：同进程直持引擎后，准入闸门与取消怎样直达引擎核？**
 
 ```text
-阶段                  发生了什么                                       说明
-──────────────────    ─────────────────────────────────────────────    ──────────────────────
-1. 粘性选定副本       LLMServerClient 按 session_id="task-42"          多轮落回同一台推理副本
-       │              经负载均衡器选中同一台 vLLMHttpServer 副本       尽量复用前缀 KV 缓存
+阶段                  发生了什么                                          说明
+──────────────────    ────────────────────────────────────────────────    ────────────────────────
+1. 粘性选定副本       LLMServerClient 按 session_id="task-42"             多轮落回同一台推理副本
+       │              经负载均衡器选中同一台 vLLMHttpServer 副本          尽量复用前缀 KV 缓存
        ▼
-2. 新铸单轮 ID        默认新铸 _vllm_request_id（每轮不同）            防并发/重试槽位冲突
-       │              经 Ray RPC 调该副本的 generate()                 同集群内走 RPC，免序列化
+2. 新铸单轮 ID        默认新铸 _vllm_request_id（每轮不同）               防并发/重试槽位冲突
+       │              经 Ray RPC 调该副本的 generate()                    同集群内走 RPC，免序列化
        ▼
-3. 过准入闸门进引擎   _park_until_admitted() ──► engine.add_request()  换权闭闸挂起，下线拒单
+3. 过准入闸门         _park_until_admitted() 检查当前副本状态：
+       ├── 下线退役 ──► 立刻返 stop_reason="aborted"                      拒单，让客户端换机重发
+       ├── 正在换权 ──► await _resume_event.wait() 原地挂起               等换权开门再放行
+       └── 正常营业 ──► _admitting += 1，放行进引擎                       锁住“门缝”防换权漏抓
+       ▼
+4. 进引擎队列解码     engine.add_request() 返回 ──► 立刻 _admitting -= 1  已入队，换权必能管住（见图五-2）
        │              循环 await queue.get() 等生成结束
-       ├── ✔ 正常完成 ──► 返回 TokenOutput + global_steps=v7           直接盖内存态版本号
+       ├── ✔ 正常完成 ──► 返回 TokenOutput + global_steps=v7              直接盖内存态版本号
        └── ✘ 协程被取消（CancelledError）
-             ──► 同进程直调 self.engine.abort(queue.request_id)        无需查 /workers 扇出！
-                                                                       毫秒级直达引擎调度核 ✔
+             ──► 同进程直调 self.engine.abort(queue.request_id)           无需查 /workers 扇出！
+                                                                          毫秒级直达引擎调度核 ✔
 ```
 
 **图五-2 · 第二幕：为什么准入计数在 `add_request` 返回就减 1，不等第 1 个 token？**
 
 ```text
-场景：并发请求数 > max_num_seqs，新请求进了引擎但排在 vLLM WAITING 队列；此时训练端触发换权！
+先把请求的位置分成三个区域（换权时，老师喊 pause_generation(mode="abort") 会把教室里全员立刻中止并返回
+stop_reason="aborted"，不用等他们吐完——半截结果怎么续跑交接 #7）：
 
-✘ 早期错误做法（等引擎吐出第 1 个 token 才算“已准入”）：
-  换权想调 pause_generation / abort_all_requests()
-    └─► 必须先等所有“准入中（_admitting > 0）”的请求落定
-    └─► 可排在 WAITING 队列里的请求迟迟没吐第 1 个 token，_admitting 降不到 0！
-    └─► 结果：换权窗口白白卡死 5–15 秒！
+  [区域 1 · 走廊（闸门外）]       [区域 2 · 门缝（await 缝隙）]         [区域 3 · 教室里（已进 vLLM 引擎）]
+  ──────────────────────────      ──────────────────────────────        ────────────────────────────────────
+  换权一关门(_submission_paused)  关门前已过闸门，正 await add_request  ① WAITING 队列（坐后排排队，还没吐字）
+  新来的全挡在这（挂起/拒单）     （因为有 await 会切走协程，           ② RUNNING 队列（正在吐 token）
+                                    请求还在飞往引擎的路上！）
+                                  ★ _admitting 只数“门缝里”的人！       ★ pause_generation 一声令下，①和②全停！
 
-✔ verl 正解（add_request 返回瞬间立刻 self._admitting -= 1）：
-  一旦 add_request() 返回 ──► 请求已在引擎有序输入队列内 ──► 后续 pause_generation 必能覆盖它！
-  立刻释放准入计数 ──► 换权窗口零等待秒切 ✔
+为什么必须留着“区域 2”并等 _admitting == 0？
+  • 过闸门时原子执行 _admitting += 1（中间不插 await，防切走），进教室后执行 _admitting -= 1（离开门缝）。
+  • 若不等门缝清零就抢先按暂停，1ms 后门缝里的请求才抵达引擎 ──► 完美躲过暂停、撞上换权！
+
+现在对比“什么时候把自己从门缝名单划掉（_admitting -= 1）”：
+
+  ✘ 早期错误做法（等吐出第 1 个 token 才 _admitting -= 1）：
+     并发超过 max_num_seqs 时，请求早就坐进教室后排 WAITING 队列了，但 5–15 秒都轮不到它吐第 1 个 token！
+     它一直赖在门缝名单里 ──► 换权看到 _admitting > 0 死不敢按暂停 ──► 换权窗口白白卡死 5–15 秒！
+
+  ✔ verl 正解（await engine.add_request() 一返回，立刻 _admitting -= 1）：
+     只要 add_request() 返回，请求就已经进了教室有序队列（不管是 WAITING 还是 RUNNING），
+     哪怕 1 个 token 还没吐，随后的 pause_generation(mode="abort") 必能把它一网打尽！
+     立刻把自己从门缝名单划掉 ──► _admitting 瞬间归 0 ──► 换权零等待秒切 ✔
 ```
+
+<details>
+<summary>补课 30 秒：两段并排代码亲眼看清“区域 2 · await 门缝”插在哪两行之间？点开看</summary>
+
+教学裁剪自 `verl` `vllm_async_server.py:L1303–1435`（省去超时告警、外置 KV salt 与日志，保留真实变量与执行顺序，按编号 **①→⑥** 跟着走）：
+
+```python
+# ========== 协程 A（来了一个推理请求）==========       # ========== 协程 B（训练端突然触发换权）==========
+
+# [区域 1 · 走廊] 检查大门开没开
+while self._submission_paused:
+    await self._resume_event.wait()
+                                                        # ③ ★ 就在协程 A 停在 ② 的 await 时，协程 B 切进来！
+# ① 中间绝不插 await！原子踏进 [区域 2 · 门缝]          self._submission_paused = True     # 先关走廊门（拦新请求）
+self._admitting += 1     # 门缝人数: 0 → 1
+                                                        # ④ 协程 B 查门缝：发现 _admitting == 1（还有协程 A！）
+# ② ★ 遇到 await！协程 A 停在这里交出 CPU！             while self._admitting > 0:         # ★ 被拦在这乖乖等！
+#    （请求正在跨进程飞往引擎，还没进队列）                 await asyncio.sleep(0.01)      #   绝不抢跑按暂停！
+queue = await self.engine.add_request(...)
+                                                        # ⑥ 协程 A 落地归 0 后，协程 B 立刻过关清场！
+# ⑤ add_request 返回！已坐进 [区域 3 · 教室队列]        await self.engine.pause_generation(mode="abort")
+self._admitting -= 1     # 门缝人数: 1 → 0（离开门缝）
+```
+
+- **② 那一行 `await` 就是【区域 2 · 门缝】**：没有 `await` 的同步代码不会被切走（所以 ① 检查完闸门立刻 `+1` 是原子的）；一遇到 ② 的 `await` 就会切去跑协程 B（③→④），必须靠 `_admitting` 拦住 ④ 直到 ⑤ 落地归零。
+- **早期错误写法**：把 ⑤ 写晚到了“吐出第 1 个 token 之后”，导致已经进教室排在 `WAITING` 的请求一直不归零，把 ④ 卡死 5–15 秒。
+
+**抽象成通用的最小实现（分布式后端「关门 → 排空 → 清场」三步模板）**——工作协程与管理协程在同一条单线程里共享同一块内存（`self.closed` / `self.in_flight`），换权暂停、K8s Pod 优雅停机、数据库连接池关闭全是这套写法：
+
+```python
+async def worker():
+    if self.closed:                 # 关门检查：新请求挡在门外
+        return reject_or_wait()
+    self.in_flight += 1             # ★ 绝不插 await！原子登记
+    try:
+        await do_handoff_or_work()  # 跨 await 的异步交接 / 执行
+    finally:                        # ★ 无论成功、抛错还是取消，必归还计数
+        self.in_flight -= 1
+
+async def shutdown_or_pause():
+    self.closed = True              # 1. 关门（Gate）：封口让 in_flight 只减不增
+    while self.in_flight > 0:       # 2. 排空（Drain）：等关门前已入缝的任务全部落定
+        await asyncio.sleep(0.01)
+    await teardown_or_pause()       # 3. 清场（Teardown）：0 新进 + 0 在途，安全清场
+```
+
+> 本地可直接运行复现竞态与修复：[01_await_race_gate.py](../../asyncio-pitfalls/01_await_race_gate.py) · [更多 asyncio 避坑指南](../../asyncio-pitfalls/README.md)。
+
+</details>
 
 > 想直接看 `vllm_async_server.py` 准入计数与同进程 `engine.abort` 源码，见 [源码切口 §3](implementations/server-mode-cancel-and-admission.md#3-verl--add_request-立刻放准入计数--同进程直调-engineabort)。
 

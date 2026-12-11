@@ -68,10 +68,18 @@ await asyncio.gather(*(abort_worker(url) for url in worker_urls))
 
 固定提交：[verl `4f35088dd0`](https://github.com/verl-project/verl/tree/4f35088dd0e9ff4b914a42db3f6b1ba05e07628e)。
 
-`vLLMHttpServer` 在同一进程内持有 `self.engine`（`AsyncLLM`）：只要 `add_request()` 返回，请求已进入引擎有序输入队列、能被后续 `pause_generation()` 覆盖，因此**立刻执行 `self._admitting -= 1`**（不等第 1 个 token，彻底避免高并发排队时换权卡死 5–15s）；协程取消时直接拿 `queue.request_id` 调 `self.engine.abort`。[vllm_async_server.py · L1409–1455](https://github.com/verl-project/verl/blob/4f35088dd0e9ff4b914a42db3f6b1ba05e07628e/verl/workers/rollout/vllm/vllm_async_server.py#L1409-L1455)：
+`vLLMHttpServer` 在同一进程内持有 `self.engine`（`AsyncLLM`）：先经 `_park_until_admitted` 判定副本状态（下线拒单 / 换权挂起 / 正常营业则 `self._admitting += 1` 锁住门缝）；随后只要 `add_request()` 返回，请求已进入引擎有序输入队列、能被后续 `pause_generation()` 覆盖，因此**立刻执行 `self._admitting -= 1`**（不等第 1 个 token，彻底避免高并发排队时换权卡死 5–15s）；协程取消时直接拿 `queue.request_id` 调 `self.engine.abort`，并在 `finally` 中兜底归还尚未释放的 `_admitting` 计数。[vllm_async_server.py · L1381–1459](https://github.com/verl-project/verl/blob/4f35088dd0e9ff4b914a42db3f6b1ba05e07628e/verl/workers/rollout/vllm/vllm_async_server.py#L1381-L1459)：
 
 ```python
-# verl/workers/rollout/vllm/vllm_async_server.py · L1424–1454
+# verl/workers/rollout/vllm/vllm_async_server.py · L1381–1396（准入闸门三路判定）
+while self._submission_paused:
+    if self._rejecting:
+        return TokenOutput(token_ids=[], stop_reason="aborted", extra_fields={"global_steps": self.global_steps})
+    await self._resume_event.wait()
+self._admitting += 1
+return None
+
+# verl/workers/rollout/vllm/vllm_async_server.py · L1424–1459（入队即减计数 + 同进程 abort + finally 兜底）
 try:
     queue = await self.engine.add_request(
         request_id, prompt, sampling_params, lora_request=lora_request,
@@ -88,6 +96,11 @@ except (asyncio.CancelledError, Exception) as e:
     if queue is not None and not isinstance(e, EngineDeadError):
         await self.engine.abort(queue.request_id, internal=True)
     raise
+finally:
+    if not admitted:
+        self._admitting -= 1
+    if queue is not None:
+        queue.close()
 ```
 
 正常返回时将内存态 `self.global_steps` 写入 `TokenOutput.extra_fields`，供 `LLMServerClient` 汇总多轮 `min_global_steps / max_global_steps`（[llm_server.py · L150–164](https://github.com/verl-project/verl/blob/4f35088dd0e9ff4b914a42db3f6b1ba05e07628e/verl/workers/rollout/llm_server.py#L150-L164)）。

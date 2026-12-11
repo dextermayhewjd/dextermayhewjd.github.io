@@ -27,3 +27,10 @@
 ## 2026-12-09 · 进入 `#4` 冲刺带读，于 `§0` 之上补入「脑内常驻口袋卡」
 
 - 完成 `#5` 勾选已读后转入腾讯 JD 第二篇必收项 `#4 Server Mode`。按用户要求在 [server-mode-rollout-mechanism.md](server-mode-rollout-mechanism.md#L5-L21) `§0` 之上先行补入「脑内常驻口袋卡」（3 条红线 + 4 行故障地图 + 不用背边界），随后经用户确认按 `#12` 双层分幕范式重构 `§0` 图一（去程双 ID + 回程内外分流）及 `§1–§3`（替换为图四-1/2、图五-1/2、图六，4 段 Python 源码下沉至 [implementations/server-mode-cancel-and-admission.md](implementations/server-mode-cancel-and-admission.md)），并同步 [README.md](README.md)。状态仍为 `draft` / `☐`，待逐小块带读与闭卷收口。
+
+## 2026-12-10 · 续读 `#4` 图一/图二并重构图三为「第 0 行共通共识 + 三家白话落点」
+
+- 用户准确复述图一（`session_id` 多轮不变、单轮 `rid` 每轮新铸，引擎返回后对外标准回复、对内截留 `output_ids / logprobs / weight_version`，与 Slime 一致），并追问图二两类脏现场（异常捕获发 `abort` 与先 `_respond` 再 `record_turn`）在下文与源码切口的具体位置。
+- 讨论图三呈现时，用户指出“共通底座与下方分叉表若换列名会割裂，无法从上到下连贯读出同列对应关系”；经确认，先将 [server-mode-rollout-mechanism.md](server-mode-rollout-mechanism.md#L63-L106) 的**图三**替换为「第 0 行 = `★ 共通设计`，双横线下方三行沿完全相同的 ①/②/③ 列写出白话落点，标明列 ② 为分叉根源 → 决定列 ③」，原版带完整英文类名的 3×3 表收进下方 `<details>` 留作字典；随后将顶部口袋卡中的 4 行表格改为无表格箭头列表（保留图二不动）。
+- 续读 `§1 Slime`（用户准确复述图四-1 与图四-2）与 `§2 verl`：澄清每轮新铸单轮 ID 不影响前缀 KV 复用（引擎按 `prompt_token_ids` 前缀树匹配，粘性 `session_id` 送回原机即可命中），并核对本地 `vllm_async_server.py:L1381-1459` 讲清 `_park_until_admitted` 三路判定与 `_admitting +1 / -1` 防门缝竞态。经确认，更新主文 [图五-1](server-mode-rollout-mechanism.md#L173-L195) 展开准入闸门与入队步骤，并在 [切口 §3](implementations/server-mode-cancel-and-admission.md#L67-L105) 补齐 `_park_until_admitted` 与 `finally` 防计数泄漏源码。
+- 深入追问 `图五-2` 的 `_admitting -= 1` 与 `await` 竞态边界：对照 `vllm_async_server.py:L1300-1355` 明确“走廊 / 门缝（`await` 缝隙）/ 教室”三区域及 `pause_generation(mode="abort")` 退回 `stop_reason="aborted"`（后续续跑交接 `#7`）；经用户确认，将 [图五-2](server-mode-rollout-mechanism.md#L197-L250) 替换为三区域对照图 + 默认折叠的 14 行并排协程交错速查。同时记下待办：在 `#4` 收尾后单独整理一份实战 `asyncio` 易错用法清单。待续看 `§3 AReaL`。
